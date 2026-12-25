@@ -1,0 +1,170 @@
+"""Cut an episode: voice timing -> depth-parallax camera moves + atmosphere + captions + mix -> MP4.
+usage: WORK=dir python edit.py EPISODE [preview]"""
+import sys,os,json,subprocess,re,numpy as np,cv2,soundfile as sf
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import story,sound as S
+from PIL import Image,ImageDraw,ImageFont
+from scipy.signal import resample_poly
+E=int(sys.argv[1]); PREV=len(sys.argv)>2; W_=os.environ['WORK']; os.chdir(W_); OUT=os.environ.get('OUT','out'); os.makedirs(OUT,exist_ok=True)
+W,H,FPS=1080,1920,30; SR=S.SR; rng=np.random.default_rng(E); ep=story.EPISODES[E]; LAST=E==max(story.EPISODES)
+# ---------- timeline
+t=.12; L=[]
+for i,(sp,tx,pa,sh) in enumerate(ep['lines']):
+    a,sr=sf.read(f'vo/e{E}_{i:02d}.wav'); a=resample_poly(a,SR//1000,sr//1000)
+    L.append(dict(sp=sp,tx=tx,sh=sh,a=a,t0=t,t1=t+len(a)/SR,words=json.load(open(f'vo/e{E}_{i:02d}.json')),pa=pa)); t+=len(a)/SR+pa
+CARD=t; DUR=t+1.7
+shots=[]
+for l in L:
+    if not shots or shots[-1][0]!=l['sh']: shots.append([l['sh'],max(0,l['t0']-.12),0])
+for a,b in zip(shots,shots[1:]): a[2]=b[1]
+shots[0][1]=0; shots[-1][2]=CARD
+print(f'episode {E}: {DUR:.1f}s, {len(shots)} shots')
+# ---------- mix
+N=int(DUR*SR); vo=np.zeros(N); mus=np.zeros(N); fx=np.zeros(N)
+def put(b,x,at,g=1.):
+    i=int(max(0,at)*SR); n=min(len(x),N-i)
+    if n>0: b[i:i+n]+=x[:n]*g
+rms=lambda x:np.sqrt((x[np.abs(x)>.01]**2).mean()+1e-9)
+for l in L:
+    x=l['a']; x=S.filt(x,75); s=l['sp']
+    if s.endswith('_radio') or s=='dan_whisper': x=S.radio(x)
+    elif s=='dan_wrong': x=S.radio(x*.8+S.pitch(x,-5)*.8+.3*S.pitch(x,-12),1.2); x=S.verb(x,2.5,.3)
+    elif s=='dan': x=S.verb(x,1.4,.15)
+    x=x*.13/rms(x)*(.85 if s=='dan_whisper' else 1); put(vo,x,l['t0'])
+    if s!='eve' and s!='dan': put(fx,S.click(),l['t0']-.14,.12); put(fx,S.static(l['t1']-l['t0']+.5),l['t0']-.25,.022)
+span={}
+for s,a,b in shots: span.setdefault(s,(a,b))
+def bed(f,ids,g):
+    for s,a,b in shots:
+        if s in ids: d=b-a+.5; put(fx,S.fade(f(d),.25,.45),a-.1,g)
+at=lambda i:L[i]['t0']; end=lambda i:L[i]['t1']
+A2,C3,E3,G3,A3,C4,D4,E4,F4,G4,A4=110,130.8,164.8,196,220,261.6,293.7,329.6,349.2,392,440
+if E==1:
+    put(mus,S.fade(S.drone(CARD+1.2),.05,1.),0,.075)
+    bed(S.wind,{'1a','1d','1e'},.11); bed(S.room,{'1b','1c','1f','1g','1h','1i','1j'},.03); bed(S.rain,{'1k','1l'},.05); bed(S.static,{'1g'},.035)
+    put(fx,S.boom(),end(0)-.75,.30); put(fx,S.boom(),at(4)-.1,.24); put(fx,S.creak(),at(5)-.3,.07)
+    for k,f in enumerate((A3,E4,C4,A3)): put(mus,S.piano(f,3.5,.5),at(1)+k*2.1,.09)
+    for k,f in enumerate((E4,C4,A3)): put(mus,S.piano(f,3.5,.5),at(8)+k*.9,.13)
+    put(fx,S.riser(2.2),at(11)-2.4,.10); put(fx,S.heart(CARD-at(9)),at(9),.22); put(fx,S.boom(),end(11)-.1,.42)
+elif E==2:
+    put(mus,S.fade(S.drone(CARD+1.2,38.9,1.6),.05,1.),0,.085)
+    bed(S.rain,{'2a','2b'},.07); bed(S.room,{'2c','2d','2e','2f','2g','2h','2i','2j'},.035)
+    put(fx,S.boom(),.05,.28); put(fx,S.click(),end(2)-.1,.2); put(fx,S.creak(1.6),at(4)+.8,.08); put(fx,S.boom(),end(5)-.2,.32); put(fx,S.boom(),end(6)-.15,.26)
+    put(fx,S.heart(CARD-at(5),82),at(5),.20); put(fx,S.riser(1.6),at(8)-1.5,.07)
+    put(fx,S.knocks(),end(8)+.35,.55); put(fx,S.boom(),end(9)+.05,.42)
+else:
+    k3=at(0); mid=at(7)
+    put(mus,S.fade(S.drone(mid+.6,38.9,1.6),.05,.6),0,.08); put(fx,S.knocks(),.0,.5)
+    bed(S.room,{'3a','3c','3e','3f'},.03); bed(S.static,{'3d'},.03)
+    for k,f in enumerate((A3,C4,E4)): put(mus,S.piano(f,3.,.5),at(1)+k*.7,.12)
+    put(fx,S.boom(),at(3)-.1,.30); put(fx,S.boom(),end(4)-.4,.26); put(fx,S.riser(2.6),mid-2.2,.12); put(fx,S.creak(1.4),mid+.1,.12)
+    q=(at(11)-mid)/4+.05
+    for k,c in enumerate(((A2,E3,A3,C4),(F4/4,C3,F4/2,A3),(C3,G3,C4,E4),(G3/2,D4/2,G3,D4))): put(mus,S.pad(q+1.0,c),mid+.35+k*q,.11)
+    for k,f in enumerate((A4,G4,E4,C4,E4,G4)): put(mus,S.piano(f,3.,.5),at(8)+k*1.35,.11)
+    put(fx,S.boom(),at(9)+.9,.28); bed(S.city,{'3j'},.10)
+    put(mus,S.fade(S.drone(DUR-at(11),38.9,1.8),.4,1.),at(11)-.1,.10); put(fx,S.boom(),end(12)+.05,.42)
+put(fx,S.boom(),CARD+.05,.12)
+env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
+wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
+mix=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.65+.35*duck),.004)
+mix*=np.minimum(1,(DUR-np.arange(N)/SR)/.5)[:,None]; sf.write(f'{OUT}/e{E}_mix.wav',np.tanh(mix*.95),SR)
+# ---------- captions
+FB=os.environ.get('CAPFONT','/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'); f1=ImageFont.truetype(FB,66)
+def groups(l):
+    w=l['tx'].split(); a=l['words']; n=len(w)
+    if len(a)==n: ts=[(x[1],x[2]) for x in a]
+    else:
+        c=np.cumsum([0]+[len(x)+1 for x in w])/sum(len(x)+1 for x in w); d=l['t1']-l['t0']; ts=[(c[i]*d,c[i+1]*d) for i in range(n)]
+    g=[];cur=[]
+    for i,x in enumerate(w):
+        cur.append(i)
+        if len(cur)>=5 or re.search(r'[.,?!]$',x) and len(cur)>1 or re.search(r'[.?!]$',x): g.append(cur);cur=[]
+    if cur:g.append(cur)
+    return w,ts,g
+caps=[]
+for l in L:
+    w,ts,g=groups(l)
+    for j,ix in enumerate(g):
+        b=ts[ix[-1]][1]+.25 if j==len(g)-1 else ts[g[j+1][0]][0]; caps.append((l['t0']+ts[ix[0]][0]-.04,l['t0']+b,[w[i] for i in ix],[l['t0']+ts[i][0] for i in ix],l['sp']))
+def srt(x): return f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
+open(f'{OUT}/e{E}.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
+_c={}
+def cap(words,hot,sp):
+    k=(tuple(words),hot,sp)
+    if k not in _c:
+        im=Image.new('RGBA',(W,260),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]; 
+        for i,x in enumerate(words):
+            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f1)>W-190: rows.append([])
+            rows[-1].append(i)
+        for r,row in enumerate(rows):
+            x=(W-d.textlength(' '.join(words[j] for j in row),f1))/2
+            for j in row:
+                col=(255,196,84) if j==hot else ((190,232,240) if sp!='eve' else (255,255,255))
+                d.text((x,20+r*84),words[j],font=f1,fill=col,stroke_width=6,stroke_fill=(0,0,0,230)); x+=d.textlength(words[j]+' ',f1)
+        a=np.asarray(im).astype(np.float32); _c[k]=(a[...,2::-1],a[...,3:]/255)
+    return _c[k]
+# ---------- picture
+def load(s):
+    f=f'img/final/{s}.png'; im=cv2.resize(cv2.imread(f),(W,H),interpolation=cv2.INTER_LANCZOS4)
+    b=cv2.GaussianBlur(im,(0,0),2.2); im=cv2.addWeighted(im,1.45,b,-.45,0)
+    d=cv2.resize(cv2.imread(f'img/depth/{s}.png',0),(W,H),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255
+    return im,cv2.GaussianBlur(cv2.dilate(d,np.ones((9,9))),(0,0),9)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32); cx,cy=W/2,H/2; vig=(1-.34*np.clip(((xx-cx)/cx)**2*.5+((yy-cy)/cy)**2*.6,0,1))[...,None]
+class Parts:
+    def __init__(s,n): s.p=rng.random((n,5)).astype(np.float32)
+PR=Parts(260).p; fogn=cv2.resize(rng.random((14,16)).astype(np.float32),(W*2,H),interpolation=cv2.INTER_CUBIC); fogn=cv2.GaussianBlur(fogn,(0,0),60); fogn=(fogn-fogn.min())/np.ptp(fogn)
+GR=[(rng.standard_normal((H//2,W//2)).astype(np.float32)*5.5) for _ in range(8)]
+def atmos(im,kind,t,q):
+    if kind=='rain':
+        o=np.zeros((H,W),np.uint8)
+        for a,b,c,d,e in PR[:200]:
+            y=((b+t*(1.5+c*1.3))%1.15-.08)*H; x=a*W+(y*.05); n=40+c*90; cv2.line(o,(int(x),int(y)),(int(x+n*.05),int(y+n)),int(35+70*c),1+int(d>.8),cv2.LINE_AA)
+        return cv2.add(im,cv2.cvtColor(cv2.GaussianBlur(o,(3,3),0),cv2.COLOR_GRAY2BGR))
+    if kind in('dust','gold'):
+        o=np.zeros((H//2,W//2,3),np.uint8); col=(70,150,230) if kind=='gold' else (120,125,125)
+        for a,b,c,d,e in PR[:90 if kind=='gold' else 55]:
+            x=((a+.02*np.sin(t*.7+e*9)+t*.01*(d-.5))%1)*W/2; y=((b-t*(.012+.02*c))%1)*H/2; g=.45+.55*np.sin(t*1.3+e*20)
+            cv2.circle(o,(int(x),int(y)),1+int(c*2.6),tuple(int(v*max(0,g)) for v in col),-1,cv2.LINE_AA)
+        return cv2.add(im,cv2.resize(cv2.GaussianBlur(o,(0,0),1.3),(W,H)))
+    if kind=='fog':
+        o=int(t*26)%W; f=(fogn[:,o:o+W]*(.25+.45*yy/H))[...,None]*.42; return (im*(1-f)+np.array([172,166,156],np.float32)*f).astype(np.uint8)
+    if kind=='glitch':
+        z=im.copy(); fl=1-.10*(np.sin(t*37)*np.sin(t*11)>.45); 
+        if (t*1.35)%1<.10:
+            for _ in range(5): y=rng.integers(0,H-90); n=rng.integers(12,80); z[y:y+n]=np.roll(z[y:y+n],int(rng.integers(-45,45)),1)
+        return (z*fl).astype(np.uint8)
+    return im
+cache={}
+def frame(s,a,b,t):
+    if s not in cache:
+        if len(cache)>3: cache.pop(next(iter(cache)))
+        cache[s]=load(s)
+    im,d=cache[s]; mv,kind=story.SHOTS[s][1:]; q=(t-a)/max(.1,b-a); e=q*q*(3-2*q)*.35+q*.65
+    z=1.055+.075*(1-e if mv=='out' else e); px=(e-.5)*34*(1 if mv=='right' else .45); hx,hy=np.sin(t*.9+E)*3.2,np.sin(t*1.25+1)*3.
+    k=(z-1.055)*.9*(d-.35)     # nearer pixels grow faster than far ones
+    s_=1/(z+k); mx=(xx-cx)*s_+cx-px*(.3+d)-hx; my=(yy-cy)*s_+cy-hy
+    return atmos(cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),kind,t,q)
+def card(t):
+    im=Image.new('RGB',(W,H),(6,8,10)); d=ImageDraw.Draw(im); g=lambda s:ImageFont.truetype(FB,s); mid=lambda y,x,f,c:d.text(((W-d.textlength(x,f))/2,y),x,font=f,fill=c)
+    mid(820,'STORYVOID',g(104),(238,240,240)); mid(960,'Where Every Story Hides a Secret.',g(38),(150,165,170))
+    mid(1090,'THE END' if LAST else f"EPISODE {E+1}: {story.EPISODES[E+1]['name'].upper()}",g(42),(255,196,84)); return np.asarray(im)[...,::-1]*min(1,t/.35)
+name=f'{OUT}/storyvoid_last_voice_e{E}{"_preview" if PREV else ""}.mp4'
+if not PREV:
+    ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',f'{OUT}/e{E}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',name],stdin=subprocess.PIPE)
+def compose(i):
+    t=i/FPS
+    if t>=CARD: im=card(t-CARD).astype(np.float32)
+    else:
+        n=next(j for j,x in enumerate(shots) if x[1]<=t<x[2]); s,a,b=shots[n]; im=frame(s,a,b+.2,t).astype(np.float32)
+        if n+1<len(shots) and b-t<.2: s2,a2,b2=shots[n+1]; u=1-(b-t)/.2; im=im*(1-u)+frame(s2,a2,b2+.2,t)*u
+        im*=vig
+        if CARD-t<.25: im*=(CARD-t)/.25
+        for c0,c1,ws,ts,sp in caps:
+            if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=1290; im[y:y+260]=im[y:y+260]*(1-al)+rgb*al
+    im+=cv2.resize(GR[i%8],(W,H))[...,None]; return np.clip(im,0,255).astype(np.uint8)
+if __name__=='__main__':
+    if PREV:
+        idx=[int(((a+b)/2)*FPS) for _,a,b in shots]+[int((CARD+.9)*FPS)]; cv2.imwrite(f'{OUT}/e{E}_sheet.jpg',np.vstack([np.hstack([cv2.resize(compose(i),(270,480)) for i in (idx+[idx[-1]]*5)[r:r+5]]) for r in range(0,len(idx),5)]))
+    else:
+        for i in range(int(DUR*FPS)): ff.stdin.write(compose(i).tobytes())
+        ff.stdin.close(); ff.wait(); print('wrote',name)

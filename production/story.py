@@ -6,12 +6,13 @@ the man outside is the real Daniel. "You are not alone" (every screen, and the s
 """
 TITLE = "THE LAST VOICE ON EARTH"
 
-EVE = ("Evelyn, a 27-year-old woman with long dark brown hair in a loose messy side braid, hazel eyes, light olive skin, "
-       "a small beauty mark on her left cheek, wearing an olive green parka over a grey hoodie")
-DAN = ("Daniel, a 24-year-old man with short curly dark brown hair, hazel eyes, light olive skin, light stubble, "
-       "a small scar through his left eyebrow, wearing a navy blue rain jacket")
+EVE = ("Evelyn, a 27-year-old adult woman with loose wavy black hair cut to her collarbones, natural realistic almond-shaped brown "
+       "eyes of normal size, light olive skin, defined cheekbones, a small dark mole on her left cheek, "
+       "wearing a long rust-red wool coat over a cream turtleneck sweater")
+DAN = ("Daniel, a slim boyish 24-year-old man with short curly black hair, natural brown eyes, light olive skin, faint stubble, "
+       "clean unbruised skin, wearing a navy blue rain jacket")
 STYLE = ("Photorealistic 3D CGI render, next-generation AAA video game cinematic cutscene, Unreal Engine 5, realistic human "
-         "proportions, detailed skin pores, subsurface scattering, strand-based hair, ray-traced global illumination, "
+         "proportions, realistic adult facial anatomy, detailed skin pores, subsurface scattering, strand-based hair, ray-traced global illumination, "
          "shallow depth of field, cinematic cold teal and amber colour grade, moody lighting, vertical film frame. ")
 
 # shot_id: (prompt, camera move, atmosphere)
@@ -42,14 +43,14 @@ SHOTS = {
  "2j": (f"Tight close-up of {EVE}, holding her breath, looking sideways toward a door, a tear on her cheek, amber light on one side of her face and cold blue light on the other.", "in", "dust"),
  # ---------------- EPISODE 3 - DON'T OPEN THE DOOR
  "3a": (f"{EVE}, her palm resting against the inside of an apartment front door, listening, cold light from under the door.", "in", "dust"),
- "3b": ("Warm faded memory: a 9-year-old girl with dark braided hair and a 6-year-old curly-haired boy sitting on either side of a bedroom wall, the boy knocking on the wall, golden night-light glow.", "in", "gold"),
+ "3b": ("Warm faded memory: a 9-year-old girl with wavy black hair and a 6-year-old curly-haired boy sitting on either side of a bedroom wall, the boy knocking on the wall, golden night-light glow.", "in", "gold"),
  "3c": (f"{EVE}, holding an old metal emergency radio close to her face in the dark, suspicious and brave, amber light.", "in", "dust"),
  "3d": ("An old metal emergency radio on a dark floor, its amber dial glowing red and flaring, black smoke-like shadow spreading out of the speaker grille across the floor.", "in", "glitch"),
  "3e": (f"Close-up of {EVE}, sudden realization, lifting her chin, wet eyes shining, white screen light on her face.", "in", "dust"),
  "3f": ("A dark apartment with an old television glowing, screen black with white capital letters that read \"YOU ARE NOT ALONE\", light flooding across an empty room.", "in", "glitch"),
  "3g": (f"Rear view of {EVE}, pulling open an apartment front door, brilliant warm white light pouring in around her silhouette, darkness reaching from behind.", "in", "gold"),
  "3h": (f"{DAN}, standing in an apartment doorway, soaked by rain, exhausted, crying with relief, warm bright light behind him, medium close-up.", "in", "gold"),
- "3i": ("A wall covered with hundreds of weathered missing person posters, each with the photo of the same 27-year-old woman with a dark side braid, rain-stained paper, the large word \"MISSING\" on each.", "out", "rain"),
+ "3i": ("A wall covered with hundreds of weathered missing person posters, each with the photo of the same 27-year-old woman with wavy black collarbone-length hair, rain-stained paper, the large word \"MISSING\" on each.", "out", "rain"),
  "3j": (f"{EVE}, and {DAN}, hugging tightly on a busy city street in warm morning sunlight, crowds of people and traffic moving around them, she cries on his shoulder.", "out", "gold"),
  "3k": ("An old metal emergency radio alone on a kitchen table in a dark empty apartment, amber dial slowly glowing on, front door standing open in the background.", "in", "glitch"),
 }
