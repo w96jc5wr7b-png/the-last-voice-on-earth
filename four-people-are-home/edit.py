@@ -13,7 +13,7 @@ for i,(sp,tx,pa,sh) in enumerate(ep['lines']):
     L.append(dict(i=i,sp=sp,tx=tx,sh=sh,a=a,t0=t,t1=t+len(a)/SR,words=ws,pa=pa)); t+=len(a)/SR+pa
 CARD=t; DUR=t+1.7; shots=[]
 for l in L:
-    if not shots or shots[-1][0]!=l['sh']: shots.append([l['sh'],max(0,l['t0']-.14),0])
+    if not shots or shots[-1][0]!=l['sh']: shots.append([l['sh'],max(0,l['t0']-.14-story.LEAD.get(l['sh'],0)),0])
 for a,b in zip(shots,shots[1:]): a[2]=b[1]
 shots[0][1]=0; shots[-1][2]=CARD; st={s:a for s,a,b in shots}; dur={s:b-a for s,a,b in shots}
 base=lambda sp:sp.split('_')[0] if sp!='ava_house' else 'house'

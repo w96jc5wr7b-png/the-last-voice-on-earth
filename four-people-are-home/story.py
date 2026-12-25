@@ -9,6 +9,7 @@ she sleeps in the same yellow hoodie, her eyes are the colour of the panel, ligh
 TITLE = "FOUR PEOPLE ARE HOME"
 SLUG = "four_people"
 NARRATOR = "ava"
+LEAD = {"2g": 1.15}              # seconds a shot runs in silence before its first word
 SPOKEN = set()                 # shots in which the narrator's line is said aloud, so her lips move
 EPISODES = {
  1: {"name": "The Count", "lines": [
@@ -30,17 +31,17 @@ EPISODES = {
  ]},
  2: {"name": "One of Us", "lines": [
   ("ava", "My brother was keeping a secret with our house.", .4, "2a"),
-  ("ava", "So on Saturday, I did a test. I sent them outside, one by one.", .5, "2b"),
-  ("ava", "Grandma.", .5, "2c"),
-  ("house", "Three people are home.", .4, "2c"),
-  ("ava", "Mom.", .4, "2d"),
-  ("house", "Two people are home.", .4, "2d"),
-  ("ava", "And Dad.", .9, "2e"),
-  ("ava", "Now it was only me and Theo. That's two people.", .8, "2f"),
-  ("house", "One person is home.", 1.4, "2g"),
-  ("ava", "One of us was not a person.", .9, "2h"),
+  ("ava", "So on Saturday, I did a test. I sent them outside, one by one.", .7, "2b"),
+  ("ava", "Grandma.", .85, "2c"),
+  ("house", "Three people are home.", .6, "2c"),
+  ("ava", "Mom.", .85, "2d"),
+  ("house", "Two people are home.", .6, "2d"),
+  ("ava", "And Dad.", 1.5, "2e"),
+  ("ava", "Now it was only me and Theo. That's two people.", 1.9, "2f"),
+  ("house", "One person is home.", 1.6, "2g"),
+  ("ava", "One of us was not a person.", 1.3, "2h"),
   ("ava", "I thought about Theo. Awake every night. Whispering to the walls.", .7, "2i"),
-  ("theo", "You weren't supposed to count, Ava.", 2.2, "2j"),
+  ("theo", "You weren't supposed to count, Ava.", 2.5, "2j"),
  ]},
  3: {"name": "Good Night, Ava", "lines": [
   ("ava", "I ran to the garage and locked the door.", .5, "3a"),
