@@ -108,6 +108,82 @@ def mix():
         put(fx,S.heart(CARD-st['1i']-1.2,70),st['1i'],.20); put(fx,S.static(dur['1i']),st['1i'],.008); put(fx,R('floor'),st['1i']+1.2,.10)
         put(fx,S.cloth(.4),st['1j']+.1,.05); put(fx,S.riser(2.2),st['1k']+end('1k')-1.9,.09); c=st['1k']+end('1k')+.3; put(fx,S.cloth(.3),c+.24,.16); put(fx,S.boom(),c+.32,.42); put(fx,S.norm(S.riser(.5)),c-.18,.05)
         put(fx,S.buzz(.28),c+1.1,.09); put(fx,R('click'),c+1.35,.55); put(fx,R('sub'),c+1.33,.40)
+    def chirp(at,g=.03):                   # a sparrow in the yard
+        for k in range(3): u=S.T(.07); put(fx,S.fade(np.sin(2*np.pi*(3600*u+9000*u*u*(-1)**k)),.008,.03),at+k*.11,g)
+    def blind(at,d,g=.06):
+        for k in range(int(d/.045)): put(fx,R('tool',k),at+k*.045,g*(.6+.4*(k%2)))
+    if E==2:
+        # score: the same lullaby in the morning, one note short; then it stops when the house counts one
+        for k,f in enumerate((A4,C5,E5,C5,A4)): piano(f,.1+k*.55,.10)
+        for k,f in enumerate((A3,C4,E4,A3,C4,G4,E4,A3)): piano(f,st['2b']+.05+k*.62,.075)
+        for s,f in zip(('2c','2d','2e'),((E4,G4),(C4,E4),(A3,C4))):
+            for k,x in enumerate(f): piano(x,st[s]+.05+k*.3,.12)
+        for k,f in enumerate((A3,E3)): piano(f,st['2f']+.1+k*1.3,.10)
+        put(mus,S.fade(S.drone(st['2f']-st['2b'],55,.45),.6,.8),st['2b'],.028); put(mus,S.fade(S.drone(CARD-st['2f']+.2,38.9,1.5),1.5,.2),st['2f'],.085)
+        bed('fridge',{'2a','2b','2c','2d','2e','2f'},.012); bed('fridge',{'2g','2h','2j'},.03); bed('night',{'2i'},.05)
+        for s,k in (('2c',.3),('2d',.1),('2d',.75),('2e',.5),('2f',2.4)): chirp(st[s]+k)
+        # 2a finger to the lips
+        T=wd('2a','secret',end('2a')*.55)-.25; put(fx,S.cloth(.35),st['2a']+T,.09); put(fx,S.cloth(.25),st['2a']+T+.32,.07)
+        # 2b pencil: five ticks on the page
+        c=wd('2b','sent',end('2b')*.5)-.2; c0=wd('2b','test',1.2)+.35; put(fx,S.cloth(.25),st['2b']+c0-.05,.07)
+        for n in range(1,6):
+            u=(n-.35)/5.4
+            if u<1: put(fx,S.fade(S.static(.11),.01,.05),st['2b']+c0+u*(c-c0)-.06,.05)
+        # 2c, 2d out of the door; the number drops
+        for s,re_ in (('2c','three|3'),('2d','two|2')):
+            h0=span(s,'house')[0]; cut=h0-.3; k=0
+            while (tt:=(np.pi/2+k*np.pi-1)/6)<cut: put(fx,R('step',k),st[s]+tt,.22 if s=='2c' else .16); k+=1
+            chime(st[s]+cut-.12,.05); put(fx,S.beep(1100 if s=='2c' else 980,.07),st[s]+wd(s,re_,h0+.1,'house'),.06); put(fx,S.boom(),st[s]+wd(s,re_,h0+.1,'house'),.12)
+        # 2e Dad looks back, the door shuts by itself
+        put(fx,S.cloth(.35),st['2e']+.28,.08); cut=dur['2e']-.62; put(fx,R('shut'),st['2e']+cut+.24,.55); put(fx,R('knob'),st['2e']+cut+.36,.16)
+        # 2g one
+        h0,h1=span('2g','house'); w=wd('2g','^one|^1',h0+.1,'house'); chime(st['2g']+max(0,h0-.45),.06,1); put(fx,S.buzz(.3),st['2g']+w-.3,.05); put(fx,S.boom(),st['2g']+w,.38); put(fx,S.buzz(dur['2g']-h1-.2),st['2g']+h1+.2,.08); put(fx,S.cloth(.35),st['2g']+h1+.3,.09); put(fx,R('sub'),st['2g']+w,.22)
+        # 2h heartbeats, 2i the nights
+        put(fx,S.heart(dur['2h'],66),st['2h'],.22); put(fx,S.boom(),st['2h']+wd('2h','person',end('2h')*.8),.20)
+        w2=wd('2i','whisper',end('2i')*.6)-.18; put(fx,R('floor'),st['2i']+.5,.10); put(fx,R('swish'),st['2i']+w2-.05,.05)
+        n=int((dur['2i']-w2)*SR); u=np.arange(n)/SR; put(fx,S.fade(S.filt(np.random.default_rng(4).standard_normal(n),1800,5200)*np.clip(np.sin(u*17),0,1)*np.clip(np.sin(u*4.1)+.6,0,1),.05,.1),st['2i']+w2,.012)
+        # 2j the house closes itself
+        a=st['2j']; e2=end('2j'); blind(a+.35,.7); put(fx,R('knob'),a+1.08,.34); put(fx,R('click'),a+1.12,.30); put(fx,S.riser(2.0),a+e2-1.45,.08); put(fx,S.boom(),a+e2+.55,.42); put(fx,S.heart(.9,84),a+e2+.55,.26); put(fx,S.buzz(.25),a+e2+1.2,.08); put(fx,R('click'),a+e2+1.45,.55); put(fx,R('sub'),a+e2+1.43,.40)
+    if E==3:
+        d0=st['3a']; put(mus,S.fade(S.drone(st['3f']-d0+.3,41.2,1.3),.2,1.2),d0,.075); put(mus,S.fade(S.drone(st['3j']-st['3f'],55,.35),1.,1.),st['3f'],.04); put(mus,S.fade(S.drone(CARD-st['3l']+.2,38.9,1.8),.5,.2),st['3l'],.11)
+        bed('fridge',{'3a','3b','3d','3e','3f','3i'},.028); bed('night',{'3h','3j','3k'},.04); bed('fridge',{'3g','3k','3l','3m'},.018)
+        # 3a run, door, bolt
+        B=wd('3a','lock',end('3a')*.6)
+        for k in range(2): put(fx,R('step',k),d0+.06+k*.26,.38)
+        put(fx,R('shut'),d0+.5,.75); put(fx,R('knob'),d0+B-.03,.42); put(fx,R('click'),d0+B+.09,.45); put(fx,S.heart(dur['3a']-.9,104),d0+.9,.20)
+        # 3b lid, then a photo for each age
+        a=st['3b']; put(fx,S.cloth(.4),a+.15,.12); put(fx,R('putfork'),a+.6,.10); c=[wd('3b',r,end('3b')*q)-.32 for r,q in (('baby',.45),('three|3',.65),('six|6',.85))]
+        for k,x in enumerate(c): put(fx,R('swish'),a+x,.12); put(fx,R('barefoot',k),a+x+.23,.20); piano((A4,C5,E5)[k],a+x+.22,.13)
+        # 3c along the row, then three identical faces
+        a=st['3c']; l=next(l for l in L if l['sh']=='3c'); c=next((l['t0']+w[1]-a for w in l['words'][4:] if re.match("^i$|^i'",w[0].strip().lower())),end('3c')*.62)-.1; put(fx,S.cloth(c),a,.03)
+        for k,(x,f) in enumerate(zip((c,wd('3c','never',end('3c')*.75),wd('3c','changed',end('3c')*.9)),(E4,C4,A3))): put(fx,S.boom(),a+x,.16+.08*k); piano(f,a+x,.18)
+        # 3d the lamp fails when she understands
+        a=st['3d']; f=wd('3d','^for',end('3d')*.8)-.1; put(fx,S.cloth(.35),a+wd('3d','hoodie',end('3d')*.6)-.35,.10); put(fx,S.buzz(dur['3d']-f),a+f,.10); put(fx,S.boom(),a+f+.1,.22)
+        # 3e the sheet falls
+        a=st['3e']; put(fx,S.cloth(.7),a+.62,.30); put(fx,S.boom(),a+1.2,.30); u=S.T(1.6); put(fx,S.fade(np.sin(2*np.pi*(110*u+40*u*u))+.4*np.sin(2*np.pi*(220*u+80*u*u)),.4,.5),a+1.15,.045); chime(a+1.75,.05)
+        # 3f Dad; then the first time she opened her eyes
+        a=st['3f']; l=next(l for l in L if l['sh']=='3f'); c=next((l['t0']+w[1]-a for w in l['words'][4:] if re.match('^so$',w[0].strip().lower())),end('3f')*.55)-.12; w=wd('3f','house',end('3f')*.8); put(fx,R('creak'),a-.25,.16)
+        for k,f in enumerate((A3,E4,A4,C5,E5)): piano(f,a+c+.1+k*.42,.11)
+        put(fx,R('swish'),a+c-.05,.06); chime(a+w+.05,.06)
+        # 3g-3i
+        for k,f in enumerate((A3,C4,E4,G4)): piano(f,st['3g']+.1+k*.95,.11)
+        put(fx,S.boom(),st['3g']+.05,.14); chime(st['3g']+end('3g')+.1,.05,1)
+        for k,f in enumerate((F3,A3,C4,E4,F4,A4)): piano(f,st['3h']+.1+k*.72,.11)
+        chime(st['3h']+wd('3h','itself',end('3h')*.85),.05)
+        for k,f in enumerate((A3,C4,E4,A4,C5)): piano(f,st['3i']+.05+k*.5,.12)
+        put(fx,S.cloth(.5),st['3i']+end('3i')+.05,.13)
+        # 3j-3k the good night
+        k=0
+        while (tt:=(np.pi/2+k*np.pi)/5.2)<1.15: put(fx,R('step',k),st['3j']+tt,.20); k+=1
+        h0,h1=span('3k','house'); a=st['3k']; chime(a-.42,.09); w=wd('3k','five|5',h0+1,'house')
+        for k,f in enumerate((A3,E4,A4,C5,E5)): piano(f,a+w+k*.17,.15)
+        put(fx,S.beep(1300,.06),a+w,.05)
+        # 3l the hatch
+        a=st['3l']; c=wd('3l','attic',end('3l')*.6)-.25; put(fx,R('floor'),a+.28,.34); put(fx,R('creak'),a+c+.28,.55); put(fx,R('shut'),a+c+1.42,.30); put(fx,S.riser(1.6),a+c-.2,.08); put(fx,S.boom(),a+c,.24)
+        # 3m six
+        a=st['3m']; w=wd('3m','six|6',.14,'house'); c=end('3m')+.62; put(fx,S.beep(700,.1),a+w,.07); put(fx,S.boom(),a+w,.44); put(fx,R('sub'),a+w,.24); put(fx,S.riser(1.3),a+c-.35,.12)
+        for k in range(2): put(fx,R('floor'),a+c+.24+k*.22,.36); put(fx,R('barefoot',k),a+c+.27+k*.22,.42)
+        put(fx,S.boom(),a+c+.75,.50); put(fx,R('click'),a+dur['3m']-.42,.60); put(fx,R('sub'),a+dur['3m']-.44,.42)
     put(fx,S.boom(),CARD+.05,.10)
     env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1); wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
     m=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.65+.35*duck),.004); m*=np.minimum(1,(DUR-np.arange(N)/SR)/.5)[:,None]; sf.write(f'{OUT}/f{E}_mix.wav',np.tanh(m*.95),SR)
