@@ -98,3 +98,8 @@ def tvon(seed=0): t=T(.5); r=np.random.default_rng(seed); return norm(np.sin(2*n
 def thunder(d=3.2): t=T(d); return norm(fade(filt(noise(d),None,170)*np.exp(-t*1.3)*(1+.8*np.sin(t*9+2*np.sin(t*4)))+filt(noise(d),200,2600)*np.exp(-t*7)*.45,.004,.6))
 def buzz(d): t=T(d); return norm(fade(sum(np.sin(2*np.pi*120*k*t)/k for k in(1,2,3,5,7))*lfo(d,9,.4,1),.05,.1))
 def paper(d=1.2): return norm(fade(filt(noise(d),2200,9000)*np.clip(lfo(d,11,-1,1),0,1),.05,.2))
+def drip(seed=0): t=T(.35); f=1500+seed%3*260; return norm(np.sin(2*np.pi*np.cumsum(f*(1+.5*np.exp(-t*60)))/SR)*np.exp(-t*28))
+def rattle(seed=0):                    # door chain and loose lock
+    r=np.random.default_rng(seed); t=T(.45); x=np.zeros(len(t))
+    for _ in range(9): i=int(r.uniform(0,.26)*SR); u=t[:len(t)-i]; x[i:]+=r.uniform(.3,1)*np.sin(2*np.pi*r.uniform(2600,6200)*u)*np.exp(-u*70)
+    return norm(x+.25*filt(noise(.45),1800,6000)*np.exp(-t*14))

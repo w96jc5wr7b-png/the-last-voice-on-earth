@@ -25,7 +25,7 @@ if len(sys.argv)>2 and sys.argv[2]=='timeline':
     for l in L:
         if l['sp']!='eve' or l['sh'] in story.SPOKEN:
             n=SR//30; x=l['a'][:len(l['a'])//n*n].reshape(-1,n); v=np.sqrt((x**2).mean(1)); v=np.clip(v/(np.percentile(v,92)+1e-6),0,1); i=int(l['t0']*30); env[i:i+len(v)]=v
-    json.dump(dict(shots=[dict(id=s,dur=round(b-a,3),voice=[round(float(q),2) for q in env[int(a*30):int(b*30)+12]]) for s,a,b in shots]),open(f'timeline{E}.json','w')); sys.exit()
+    json.dump(dict(shots=[dict(id=s,dur=round(b-a,3),voice=[round(float(q),2) for q in env[int(a*30):int(b*30)+12]],words=[[w[0],round(l['t0']+w[1]-a,2),round(l['t0']+w[2]-a,2)] for l in L if l['sh']==s and a<=l['t0']<b for w in l['words']],end=round(max(l['t1'] for l in L if l['sh']==s and a<=l['t0']<b)-a,2)) for s,a,b in shots]),open(f'timeline{E}.json','w')); sys.exit()
 # ---------- mix
 N=int(DUR*SR); vo=np.zeros(N); mus=np.zeros(N); fx=np.zeros(N)
 def put(b,x,at,g=1.):
@@ -87,6 +87,26 @@ if V3D:                                # every sound below has a matching move i
         for k in range(9): put(fx,S.click(),st['1g']+.25+k*.33,.05)
         put(fx,S.cloth(.5),st['1h']+1.4,.07); put(fx,S.cloth(.6),st['1j']+1.95,.12); walk('1j',2.0,3.15,'wood',.2); put(fx,S.cloth(.9),st['1k']+.6,.10); walk('1k',.6,1.5,'wood',.13)
         put(fx,S.thunder(),st['1l']+1.78,.34); put(fx,S.buzz(1.7),st['1l'],.03); walk('1l',2.35,2.95,'wet',.24)
+    if E==2:
+        import re as _re
+        dur={x:b-a for x,a,b in shots}; fin={x:max(l['t1'] for l in L if l['sh']==x)-a for x,a,b in shots}
+        def wd(s_,pat,d):              # when a word is spoken, counted from the start of its shot (same rule as part2.js)
+            for l in L:
+                if l['sh']==s_:
+                    for w in l['words']:
+                        if _re.search(pat,w[0].strip().lower()): return l['t0']+w[1]-st[s_]
+            return d
+        e=fin['2b']; c1=min(e*.42,wd('2b','^and',e*.55)-.05); c2=wd('2b','for|you',e*.85)+.25
+        for k in range(4): walk('2b',c1,c1+.9,'wet',.13,k*1.7)
+        put(fx,S.click(),st['2b']+c1+.95,.2); put(fx,S.click(),st['2b']+c1+1.06,.16); put(fx,S.boom(),st['2b']+c1+.9,.2); put(fx,S.cloth(.5),st['2b']+c2+.1,.08)
+        e=fin['2c']; c=wd('2c','curtains',e*.55); put(fx,S.cloth(.85),st['2c']+c-.35,.26); put(fx,S.cloth(.4),st['2c']+.2,.07); c=wd('2c','lights|light',e*.8); put(fx,S.click(),st['2c']+c+.22,.42); put(fx,S.buzz(.35),st['2c']+c+.2,.04)
+        c=max(.75,wd('2e','there',1.0)-.12); U=dur['2e']-c; put(fx,S.buzz(U),st['2e']+c,.035); put(fx,S.creak(max(1.2,U*.6)),st['2e']+c+U*.2,.2); put(fx,S.fade(S.drone(U,34,2.),.6,.3),st['2e']+c,.12)
+        for k in range(5): put(fx,S.drip(k),st['2e']+c+.35+k*.77,.07)
+        walk('2f',0,1.7,'wood',.24); e=fin['2f']; c=wd('2f','building',e*.55)-.2; put(fx,S.cloth(.5),st['2f']+1.55,.08); put(fx,S.cloth(.4),st['2f']+c+min((dur['2f']-c)*.62,wd('2f','basement',e)+.1-c),.09)
+        e=fin['2g']; c=wd('2g','there|were',e*.5); put(fx,S.cloth(.7),st['2g']+.25,.1); put(fx,S.creak(.7),st['2g']+.35,.05); put(fx,S.click(),st['2g']+max(1.0,c-.15),.3); put(fx,S.boom(),st['2g']+c+.25,.25); bed(S.static,{'2g','2h','2d'},.016)
+        walk('2h',.2,1.5,'wood',.2)
+        for k in range(3): put(fx,S.rattle(k),end(8)+.36+k*.52,.16)
+        put(fx,S.creak(.5),end(9)+.93,.13); put(fx,S.rattle(5),end(9)+1.0,.14); put(fx,S.rattle(6),end(9)+1.35,.10)
 env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
 wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
 mix=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.65+.35*duck),.004)
@@ -115,7 +135,7 @@ for l in L:
         b=ts[ix[-1]][1]+.25 if j==len(g)-1 else ts[g[j+1][0]][0]; caps.append((l['t0']+ts[ix[0]][0]-.04,l['t0']+b,[w[i] for i in ix],[l['t0']+ts[i][0] for i in ix],l['sp']))
 caps=[(c[0],min(c[1],caps[i+1][0]) if i+1<len(caps) else c[1],*c[2:]) for i,c in enumerate(caps)]
 CAPY={'1a':900}      # captions sit clear of the subject in these shots
-CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560}   # same for 3D shots, by time inside the shot
+CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2f':lambda u:1560,'2g':lambda u:1500}   # same for 3D shots, by time inside the shot
 def srt(x): return f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 open(f'{OUT}/e{E}.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
 _c={}
@@ -186,7 +206,7 @@ def frame(s,a,b,t):
     k=(z-1.055)*.9*(d-.35)     # nearer pixels grow faster than far ones
     s_=1/(z+k); mx=(xx-cx)*s_+cx-px*(.3+d)-hx; my=(yy-cy)*s_+cy-hy
     return atmos(cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),kind,t,q)
-SOFT={'1b','1c','1f','1g','1i','1j'}      # a change of time or place melts in; everything else is a straight cut
+SOFT={'1b','1c','1f','1g','1i','1j','2d','2e','2f','2g'}      # a change of time or place melts in; everything else is a straight cut
 LOGO=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/storyvoid_logo_round.png')).convert('RGBA').resize((860,860),Image.LANCZOS)
 def card(t):
     im=Image.new('RGB',(W,H),(4,6,12)); im.paste(LOGO,((W-860)//2,430),LOGO); d=ImageDraw.Draw(im)
