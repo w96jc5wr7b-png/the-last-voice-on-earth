@@ -22,9 +22,9 @@ Scripts run from a working folder that holds `models/`. `voice.py` takes that fo
 `encode_prompts.py` and `voice.py` read `story.py` from the folder named in `STORY`.
 Models, environments and build output are not committed.
 
-## Four People Are Home (second series, in production)
+## Four People Are Home (second series)
 - `four-people-are-home/story.py` - script of all three parts (contains the ending)
 - `four-people-are-home/refs.py`, `voice.py`, `fix_voices.py` - voices; `edit.py` - timing, sound, captions, final cut; `thumbnails.py` - covers
 - `four-people-are-home/POSTING.md`, `SOUND_CREDITS.md` - posting text and sound sources
 - `blocky/home.js`, `blocky/part_home*.js` - the family, the house and the scenes
-- Finished: Parts 1 and 2 (`episodes/storyvoid_four_people_part*.mp4`, `thumbnails/four_people_part*.jpg`)
+- Finished: all three parts (`episodes/storyvoid_four_people_part*.mp4`, `thumbnails/four_people_part*.jpg`)

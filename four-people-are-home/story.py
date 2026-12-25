@@ -9,7 +9,7 @@ she sleeps in the same yellow hoodie, her eyes are the colour of the panel, ligh
 TITLE = "FOUR PEOPLE ARE HOME"
 SLUG = "four_people"
 NARRATOR = "ava"
-LEAD = {"2g": 1.15}              # seconds a shot runs in silence before its first word
+LEAD = {"2g": 1.15, "3m": .55}              # seconds a shot runs in silence before its first word
 SPOKEN = set()                 # shots in which the narrator's line is said aloud, so her lips move
 EPISODES = {
  1: {"name": "The Count", "lines": [
@@ -55,7 +55,7 @@ EPISODES = {
   ("theo", "I didn't want you to be sad.", .9, "3i"),
   ("ava", "So that night, I said it myself.", .5, "3j"),
   ("ava_house", "Good night. Five people are home.", 1.4, "3k"),
-  ("ava", "And then I felt the attic door open.", 1.0, "3l"),
-  ("ava_house", "Six.", 2.2, "3m"),
+  ("ava", "And then I felt the attic door open.", 1.5, "3l"),
+  ("ava_house", "Six.", 2.9, "3m"),
  ]},
 }
