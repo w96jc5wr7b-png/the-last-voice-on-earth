@@ -7,3 +7,4 @@ work/
 *.pt
 *.safetensors
 *.log
+node_modules/

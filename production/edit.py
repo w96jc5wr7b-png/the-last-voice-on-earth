@@ -19,6 +19,13 @@ for l in L:
 for a,b in zip(shots,shots[1:]): a[2]=b[1]
 shots[0][1]=0; shots[-1][2]=CARD
 print(f'episode {E}: {DUR:.1f}s, {len(shots)} shots')
+V3D=os.environ.get('V3D')              # folder of rendered 3D shots; without it, stills with camera moves
+if len(sys.argv)>2 and sys.argv[2]=='timeline':
+    env=np.zeros(int(DUR*30)+60)      # loudness of whoever speaks inside the scene, for lips and radio light
+    for l in L:
+        if l['sp']!='eve' or l['sh'] in story.SPOKEN:
+            n=SR//30; x=l['a'][:len(l['a'])//n*n].reshape(-1,n); v=np.sqrt((x**2).mean(1)); v=np.clip(v/(np.percentile(v,92)+1e-6),0,1); i=int(l['t0']*30); env[i:i+len(v)]=v
+    json.dump(dict(shots=[dict(id=s,dur=round(b-a,3),voice=[round(float(q),2) for q in env[int(a*30):int(b*30)+12]]) for s,a,b in shots]),open(f'timeline{E}.json','w')); sys.exit()
 # ---------- mix
 N=int(DUR*SR); vo=np.zeros(N); mus=np.zeros(N); fx=np.zeros(N)
 def put(b,x,at,g=1.):
@@ -64,10 +71,27 @@ else:
     put(fx,S.boom(),at(9)+.9,.28); bed(S.city,{'3j'},.10)
     put(mus,S.fade(S.drone(DUR-at(11),38.9,1.8),.4,1.),at(11)-.1,.10); put(fx,S.boom(),end(12)+.05,.42)
 put(fx,S.boom(),CARD+.05,.12)
+if V3D:                                # every sound below has a matching move in blocky/partN.js
+    st={x:a for x,a,b in reversed(shots)}
+    def walk(s,t0,t1,kind,g,ph0=0.,rate=5.2):       # a foot lands each time the legs are fully apart
+        k=0
+        while (tt:=(np.pi/2+k*np.pi-ph0)/rate)<t1-t0: put(fx,S.step(kind,k),st[s]+t0+tt,g*(1 if k%2 else .85)); k+=1
+    if E==1:
+        walk('1a',0,1.75,'street',.26); put(fx,S.paper(1.6),st['1a']+.6,.035)
+        put(fx,S.cloth(.7),st['1b']+.42,.13); put(fx,S.beep(1200,.09),st['1b']+2.6,.05); put(fx,S.beep(1200,.09),st['1b']+2.8,.05)
+        put(fx,S.creak(1.2),st['1c']+.15,.035); walk('1c',1.75,2.85,'wood',.24)
+        put(fx,S.beep(420,.13),st['1d']+.22,.09); put(fx,S.beep(420,.13),st['1d']+.42,.09); put(fx,S.cloth(.5),st['1d']+1.25,.07); put(fx,S.tvon(),st['1d']+2.4,.28); put(fx,S.buzz(.5),st['1d']+2.4,.05)
+        bed(S.rain,{'1e','1g','1h','1j'},.03); walk('1e',0,1.9,'wet',.22)
+        for i,o in enumerate([4,0,8,2,6,1,7,3,5]): put(fx,S.tvon(i),st['1e']+.12+o*.12,.15)
+        put(fx,S.click(),st['1f']+.03,.22); walk('1f',0,2.0,'wood',.24); put(fx,S.paper(.5),st['1f']+1.1,.05); put(fx,S.cloth(.5),st['1f']+3.8,.08)
+        for k in range(9): put(fx,S.click(),st['1g']+.25+k*.33,.05)
+        put(fx,S.cloth(.5),st['1h']+1.4,.07); put(fx,S.cloth(.6),st['1j']+3.0,.07); put(fx,S.cloth(.9),st['1k']+.6,.10); walk('1k',.6,1.5,'wood',.13)
+        put(fx,S.thunder(),st['1l']+1.78,.34); put(fx,S.buzz(1.7),st['1l'],.03); walk('1l',2.35,2.95,'wet',.24)
 env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
 wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
 mix=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.65+.35*duck),.004)
-mix*=np.minimum(1,(DUR-np.arange(N)/SR)/.5)[:,None]; sf.write(f'{OUT}/e{E}_mix.wav',np.tanh(mix*.95),SR)
+mix*=np.minimum(1,(DUR-np.arange(N)/SR)/.5)[:,None]; mixf=f'{OUT}/e{E}_mix.wav'
+if os.environ.get('SEG','0')[0]=='0': sf.write(mixf,np.tanh(mix*.95),SR)
 # ---------- captions
 FB=os.environ.get('CAPFONT','/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'); f1=ImageFont.truetype(FB,66)
 def groups(l):
@@ -140,7 +164,18 @@ def atmos(im,kind,t,q):
         return (z*fl).astype(np.uint8)
     return im
 cache={}
+def frame3d(s,t):
+    if s not in cache:
+        cache.clear(); c=cv2.VideoCapture(f'{V3D}/{s}.mp4'); cache[s]=[c,-1,None]
+    c=cache[s]; k=int(round(t*FPS))
+    while c[1]<k:
+        r,f=c[0].read()
+        if not r: break
+        c[1]+=1; c[2]=f
+    f=c[2]; g=cv2.resize(f,(W//4,H//4),interpolation=cv2.INTER_AREA).astype(np.float32); g=cv2.GaussianBlur(np.maximum(g-165,0),(0,0),9)*.55      # soft bloom on bright lights
+    return cv2.add(f,cv2.resize(g,(W,H)).astype(np.uint8))
 def frame(s,a,b,t):
+    if V3D: return frame3d(s,t-a)
     if s not in cache:
         if len(cache)>3: cache.pop(next(iter(cache)))
         cache[s]=load(s)
@@ -155,22 +190,29 @@ def card(t):
     x='THE END' if LAST else f"PART {E+1}: {story.EPISODES[E+1]['name'].upper()}"; f=ImageFont.truetype(FB,50)
     d.text((W/2,1400),x,font=f,fill=(240,196,116),anchor='mm'); return np.asarray(im)[...,::-1]*min(1,t/.35)
 name=f'{OUT}/storyvoid_last_voice_e{E}{"_preview" if PREV else ""}.mp4'
-if not PREV:
+SEG=os.environ.get('SEG')              # 'k/n' renders one slice without sound, 'join/n' puts the slices and the mix together
+if SEG and SEG.startswith('join'):
+    n=int(SEG[5:]); open(f'{OUT}/e{E}_seg.txt','w').write(''.join(f"file 'e{E}_seg{k}.mp4'\n" for k in range(n)))
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-i',f'{OUT}/e{E}_seg.txt','-i',f'{OUT}/e{E}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',name],check=True); print('wrote',name); sys.exit()
+if SEG and not PREV:
+    k,n=map(int,SEG.split('/')); F=int(DUR*FPS); R=range(F*k//n,F*(k+1)//n)
+    ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','fast','-crf','19','-maxrate','12M','-bufsize','24M','-pix_fmt','yuv420p',f'{OUT}/e{E}_seg{k}.mp4'],stdin=subprocess.PIPE)
+elif not PREV:
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',f'{OUT}/e{E}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','libx264','-preset','fast','-crf','22','-maxrate','8M','-bufsize','16M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',name],stdin=subprocess.PIPE)
 def compose(i):
     t=i/FPS
     if t>=CARD: im=card(t-CARD).astype(np.float32)
     else:
         n=next(j for j,x in enumerate(shots) if x[1]<=t<x[2]); s,a,b=shots[n]; im=frame(s,a,b+.2,t).astype(np.float32)
-        if n+1<len(shots) and b-t<.2: s2,a2,b2=shots[n+1]; u=1-(b-t)/.2; im=im*(1-u)+frame(s2,a2,b2+.2,t)*u
+        if not V3D and n+1<len(shots) and b-t<.2: s2,a2,b2=shots[n+1]; u=1-(b-t)/.2; im=im*(1-u)+frame(s2,a2,b2+.2,t)*u
         im*=vig
         if CARD-t<.25: im*=(CARD-t)/.25
         for c0,c1,ws,ts,sp in caps:
             if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=CAPY.get(s,1330); im[y:y+260]=im[y:y+260]*(1-al)+rgb*al
-    im+=cv2.resize(GR[i%8],(W,H))[...,None]; return np.clip(im,0,255).astype(np.uint8)
+    im+=cv2.resize(GR[i%8],(W,H))[...,None]*(.45 if V3D else 1); return np.clip(im,0,255).astype(np.uint8)
 if __name__=='__main__':
     if PREV:
         idx=[int(((a+b)/2)*FPS) for _,a,b in shots]+[int((CARD+.9)*FPS)]; cv2.imwrite(f'{OUT}/e{E}_sheet.jpg',np.vstack([np.hstack([cv2.resize(compose(i),(270,480)) for i in (idx+[idx[-1]]*5)[r:r+5]]) for r in range(0,len(idx),5)]))
     else:
-        for i in range(int(DUR*FPS)): ff.stdin.write(compose(i).tobytes())
-        ff.stdin.close(); ff.wait(); print('wrote',name)
+        for i in (R if SEG else range(int(DUR*FPS))): ff.stdin.write(compose(i).tobytes())
+        ff.stdin.close(); ff.wait(); print('slice' if SEG else 'wrote',SEG or name)

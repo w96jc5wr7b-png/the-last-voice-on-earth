@@ -86,3 +86,15 @@ def pitch(x,semi):
         out[i*h:i*h+n]+=y[a:a+n]*w; prev=y[a+h:a+h+n]
         if len(prev)<n: break
     return out[:len(x)]/2
+# ---- sounds tied to a visible action in the 3D scenes
+def step(kind='street',seed=0):
+    r=np.random.default_rng(seed); t=T(.22); n=r.standard_normal(len(t)); f=r.uniform(.9,1.12)
+    x=np.sin(2*np.pi*(95 if kind=='wood' else 70)*f*t)*np.exp(-t*42)*(1.1 if kind=='wood' else .7)+filt(n,500,3200)*np.exp(-t*55)*.8
+    if kind=='wet': x=x*.6+filt(n,1800,8000)*np.exp(-((t-.05)/.045)**2)*.7
+    return norm(fade(x,.002,.04))
+def cloth(d=.6): return norm(fade(filt(noise(d),900,6500)*(np.sin(np.pi*T(d)/d)**2)*lfo(d,14,.3,1),.03,.1))
+def beep(f=880,d=.12): t=T(d); return fade(np.sin(2*np.pi*f*t)+.2*np.sin(4*np.pi*f*t),.004,.03)
+def tvon(seed=0): t=T(.5); r=np.random.default_rng(seed); return norm(np.sin(2*np.pi*(120*t))*np.exp(-t*9)+filt(r.standard_normal(len(t)),2000,9000)*np.exp(-t*30)*.9+np.sin(2*np.pi*np.cumsum(5200+2600*np.exp(-t*14))/SR)*np.exp(-t*10)*.12)
+def thunder(d=3.2): t=T(d); return norm(fade(filt(noise(d),None,170)*np.exp(-t*1.3)*(1+.8*np.sin(t*9+2*np.sin(t*4)))+filt(noise(d),200,2600)*np.exp(-t*7)*.45,.004,.6))
+def buzz(d): t=T(d); return norm(fade(sum(np.sin(2*np.pi*120*k*t)/k for k in(1,2,3,5,7))*lfo(d,9,.4,1),.05,.1))
+def paper(d=1.2): return norm(fade(filt(noise(d),2200,9000)*np.clip(lfo(d,11,-1,1),0,1),.05,.2))

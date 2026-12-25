@@ -20,5 +20,5 @@ SERIF=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/liberation/Liberati
 for e in story.EPISODES:
     im=art.copy(); im.paste(logo,(W//2-107,18),logo)
     gold(im,290,'THE LAST VOICE',SERIF(112)); gold(im,398,'ON EARTH',SERIF(112))
-    gold(im,1628,f'PART {e}',SERIF(180))
+    gold(im,1628,f'PART {e}',SERIF(190))
     im.save(f'{sys.argv[2]}/thumbnail_part{e}.jpg',quality=94)

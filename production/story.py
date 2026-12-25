@@ -65,6 +65,7 @@ SHOTS = {
  "thumb": (f"Dramatic movie poster key art: waist-up shot of {EVE}, centred in the lower half of the frame, looking straight at the camera with wide frightened eyes, clutching an old metal emergency radio with a brightly glowing amber dial against her chest, amber light on her face. Behind her a tall rain-streaked apartment window at night with the black silhouette of a man standing right outside the glass, cold blue backlight, dark empty upper third of the frame, high contrast.", "in", "rain"),
 }
 
+SPOKEN = {'2d','3c','3e'}   # shots where Evelyn's line is said aloud, so her lips move
 EPISODES = {
  1: {"name": "The Empty World", "lines": [
   ("eve", "Every person on Earth is gone. Except me.", .5, "1a"),

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE} from './engine.js';
+window.start=async(part,id,W,H,dur,voice)=>{await document.fonts.ready;const {SHOTS}=await import(`./part${part}.js`);
+ const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;document.body.append(r.domElement);
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,W/H,.1,220),V=t=>voice[Math.min(voice.length-1,Math.max(0,Math.round(t*30)))]||0,tick=SHOTS[id](S,C,dur,V);
+ S.traverse(o=>{if(o.isHemisphereLight)o.intensity*=1.7});
+ const F=new THREE.DirectionalLight(S.userData.fc||'#ffe9d6',S.userData.fill??.7);S.add(F,F.target);const v=new THREE.Vector3();   // soft light that travels with the camera, so faces always read
+ window.frame=(t,q=.93)=>{tick(t);C.getWorldDirection(v);F.position.copy(C.position);F.position.y+=1.5;F.target.position.copy(C.position).addScaledVector(v,10);r.render(S,C);return r.domElement.toDataURL('image/jpeg',q).split(',')[1]}};window.ready=1</script>
