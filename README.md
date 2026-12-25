@@ -4,14 +4,16 @@ A STORYVOID short-form series: 3 vertical episodes (1080x1920, 45-60 s each).
 *Where Every Story Hides a Secret.*
 
 ## Status
-In development: script written, scene rendering being tested. No finished images, voiceover, music or video yet.
+Part 1 is finished (`episodes/`). Parts 2 and 3 are in production.
 
 ## Contents
 - `production/story.py` - full script, character designs and shot list for all three episodes (contains the ending)
 - `production/` - local, CPU-only pipeline scripts
   - `download_models.py` - fetch a model from Hugging Face
-  - `encode_prompts.py`, `generate_images.py` - scene frames (Z-Image-Turbo, Apache-2.0). The first run ran out of memory on a 16 GB machine; decoding is now a separate stage, being tested
-  - `voice.py` - narration and character voices (Kokoro references, Chatterbox reads, transcription check). Written, not yet run
+  - `encode_prompts.py`, `generate_images.py` - scene frames (Z-Image-Turbo, Apache-2.0).
+  - `voice.py` - narration and character voices (Kokoro references, Chatterbox reads, transcription check). Used for part 1
+  - `sound.py`, `edit.py` - original synthesised score and effects, camera moves, captions, final cut
+  - `thumbnails.py`, `depth.py`, `run_all.sh` - covers, depth maps, batch runner
   - `tests/` - small voice model checks (both ran)
 - `drafts/the-room-i-dont-remember/story.py` - an earlier, set-aside story (script and shot list)
 
