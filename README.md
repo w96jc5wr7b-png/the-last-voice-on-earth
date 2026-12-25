@@ -27,4 +27,4 @@ Models, environments and build output are not committed.
 - `four-people-are-home/refs.py`, `voice.py`, `fix_voices.py` - voices; `edit.py` - timing, sound, captions, final cut; `thumbnails.py` - covers
 - `four-people-are-home/POSTING.md`, `SOUND_CREDITS.md` - posting text and sound sources
 - `blocky/home.js`, `blocky/part_home*.js` - the family, the house and the scenes
-- Finished: Part 1 (`episodes/storyvoid_four_people_part1.mp4`, `thumbnails/four_people_part1.jpg`)
+- Finished: Parts 1 and 2 (`episodes/storyvoid_four_people_part*.mp4`, `thumbnails/four_people_part*.jpg`)
