@@ -6,7 +6,7 @@
 Evelyn wakes up to a silent world and the same four words on every screen. Then a voice she hasn't heard in three years comes through the radio, with one warning.
 Part 2: The Voice, coming next.
 STORYVOID: Where Every Story Hides a Secret.
-Made with AI-generated visuals and voices.
+Blocky 3D animation with AI-generated voices. Fan-style animation, not affiliated with Roblox.
 #shorts #horrorstory #scifi
 
 **Facebook Reels caption:**
