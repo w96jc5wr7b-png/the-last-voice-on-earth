@@ -12,14 +12,15 @@ def ref(name,voice,text,speed,rs):
         a=librosa.resample(a,orig_sr=sr,target_sr=int(sr/rs)) if rs!=1 else a   # resample shifts pitch and formants together
         sf.write(f,a,sr)
     return f
-R={'nora':ref('nora','af_heart',"I remember the rain that night. I remember the sound of it on the roof, and how quiet the house was. I kept telling myself that nothing was wrong. But something was wrong. It had been wrong for a very long time.",.86,1),
-   'cole':ref('cole','af_sarah',"Please, take a seat. There is no rush tonight. I have known you for longer than you think, and I promise I will answer every question that you have. But first, I need you to breathe.",.95,.90),
-   'wren':ref('wren','af_jessica',"I made you a picture today. It has our house, and the big tree, and the yellow sun. I wanted to show you, but you were asleep. So I waited by the window until it was morning.",.72,1.27)}
-P={'nora':(.5,.4,.65,'nora'),'nora_tape':(.75,.35,.7,'nora'),'cole':(.4,.45,.6,'cole'),'wren':(.5,.45,.6,'wren'),'wren_radio':(.55,.45,.6,'wren')}
+R={'eve':ref('eve','af_heart',"I remember the rain that night. I remember the sound of it on the roof, and how quiet the house was. I kept telling myself that nothing was wrong. But something was wrong. It had been wrong for a very long time.",.88,1),
+   'dan':ref('dan','am_puck',"Hey, it's me. I know it's late, and I know this is going to sound strange. But I need you to trust me. I've been trying to reach you for so long, and I don't know how much time we have.",.92,1)}
+# speaker: exaggeration, cfg, temperature, reference
+P={'eve':(.5,.4,.65,'eve'),'eve_radio':(.4,.5,.6,'eve'),'dan':(.75,.35,.7,'dan'),'dan_radio':(.6,.4,.65,'dan'),
+   'dan_whisper':(.35,.5,.6,'dan'),'dan_wrong':(.35,.6,.6,'dan')}
 from chatterbox.tts import ChatterboxTTS
 from faster_whisper import WhisperModel
 m=ChatterboxTTS.from_local('models/cb','cpu'); w=WhisperModel('models/fw',device='cpu',compute_type='int8',cpu_threads=4)
-nz=lambda s:re.sub(r'[^a-z0-9 ]','',s.lower().replace('mommy','mommy')).split()
+nz=lambda s:re.sub(r'[^a-z0-9 ]','',s.lower()).split()
 eps=[int(x) for x in sys.argv[1].split(',')]; takes=int(sys.argv[2]) if len(sys.argv)>2 else 2
 for e in eps:
   for i,(sp,tx,pa,sh) in enumerate(story.EPISODES[e]['lines']):
