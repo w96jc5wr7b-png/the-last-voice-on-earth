@@ -8,7 +8,7 @@ from scipy.signal import resample_poly
 E=int(sys.argv[1]); PREV=len(sys.argv)>2; W_=os.environ['WORK']; os.chdir(W_); OUT=os.environ.get('OUT','out'); os.makedirs(OUT,exist_ok=True)
 W,H,FPS=1080,1920,30; SR=S.SR; rng=np.random.default_rng(E); ep=story.EPISODES[E]; LAST=E==max(story.EPISODES)
 # ---------- timeline
-t=.12; L=[]
+t=1.55 if E==3 else .12; L=[]          # part 3 opens on the knocks
 for i,(sp,tx,pa,sh) in enumerate(ep['lines']):
     a,sr=sf.read(f'vo/e{E}_{i:02d}.wav'); a=resample_poly(a,SR//1000,sr//1000)
     L.append(dict(sp=sp,tx=tx,sh=sh,a=a,t0=t,t1=t+len(a)/SR,words=json.load(open(f'vo/e{E}_{i:02d}.json')),pa=pa)); t+=len(a)/SR+pa
@@ -62,20 +62,28 @@ elif E==2:
 else:
     k3=at(0); mid=at(7)
     put(mus,S.fade(S.drone(mid+.6,38.9,1.6),.05,.6),0,.08); put(fx,S.knocks(),.0,.5)
-    bed(S.room,{'3a','3c','3e','3f'},.03); bed(S.static,{'3d'},.03)
+    bed(S.room,{'3a','3c','3e','3f'},.03); bed(S.static,{'3d','3l'},.03); bed(S.static,{'3c','3k'},.014)
     for k,f in enumerate((A3,C4,E4)): put(mus,S.piano(f,3.,.5),at(1)+k*.7,.12)
-    put(fx,S.boom(),at(3)-.1,.30); put(fx,S.boom(),end(4)-.4,.26); put(fx,S.riser(2.6),mid-2.2,.12); put(fx,S.creak(1.4),mid+.1,.12)
+    put(fx,S.boom(),at(3)-.1,.30); put(fx,S.boom(),end(4)-.4,.26); put(fx,S.riser(2.6),mid-2.2,.12); V3D or put(fx,S.creak(1.4),mid+.1,.12)
     q=(at(11)-mid)/4+.05
     for k,c in enumerate(((A2,E3,A3,C4),(F4/4,C3,F4/2,A3),(C3,G3,C4,E4),(G3/2,D4/2,G3,D4))): put(mus,S.pad(q+1.0,c),mid+.35+k*q,.11)
     for k,f in enumerate((A4,G4,E4,C4,E4,G4)): put(mus,S.piano(f,3.,.5),at(8)+k*1.35,.11)
-    put(fx,S.boom(),at(9)+.9,.28); bed(S.city,{'3j'},.10)
-    put(mus,S.fade(S.drone(DUR-at(11),38.9,1.8),.4,1.),at(11)-.1,.10); put(fx,S.boom(),end(12)+.05,.42)
+    V3D or put(fx,S.boom(),at(9)+.9,.28); V3D or bed(S.city,{'3j'},.10)
+    put(mus,S.fade(S.drone(DUR-at(11),38.9,1.8),.4,1.),at(11)-.1,.10); put(fx,S.boom(),end(12)+(.55 if V3D else .05),.42)
 put(fx,S.boom(),CARD+.05,.12)
 if V3D:                                # every sound below has a matching move in blocky/partN.js
     st={x:a for x,a,b in reversed(shots)}
     def walk(s,t0,t1,kind,g,ph0=0.,rate=5.2):       # a foot lands each time the legs are fully apart
         k=0
         while (tt:=(np.pi/2+k*np.pi-ph0)/rate)<t1-t0: put(fx,S.step(kind,k),st[s]+t0+tt,g*(1 if k%2 else .85)); k+=1
+    import re as _re
+    dur={x:b-a for x,a,b in shots}; fin={x:max(l['t1'] for l in L if l['sh']==x)-a for x,a,b in shots}
+    def wd(s_,pat,d):              # when a word is spoken, counted from the start of its shot (same rule as part2.js)
+        for l in L:
+            if l['sh']==s_:
+                for w in l['words']:
+                    if _re.search(pat,w[0].strip().lower()): return l['t0']+w[1]-st[s_]
+        return d
     if E==1:
         walk('1a',0,1.75,'street',.26); put(fx,S.paper(1.6),st['1a']+.6,.035)
         put(fx,S.cloth(.7),st['1b']+.42,.13); put(fx,S.beep(1200,.09),st['1b']+2.6,.05); put(fx,S.beep(1200,.09),st['1b']+2.8,.05)
@@ -88,14 +96,6 @@ if V3D:                                # every sound below has a matching move i
         put(fx,S.cloth(.5),st['1h']+1.4,.07); put(fx,S.cloth(.6),st['1j']+1.95,.12); walk('1j',2.0,3.15,'wood',.2); put(fx,S.cloth(.9),st['1k']+.6,.10); walk('1k',.6,1.5,'wood',.13)
         put(fx,S.thunder(),st['1l']+1.78,.34); put(fx,S.buzz(1.7),st['1l'],.03); walk('1l',2.35,2.95,'wet',.24)
     if E==2:
-        import re as _re
-        dur={x:b-a for x,a,b in shots}; fin={x:max(l['t1'] for l in L if l['sh']==x)-a for x,a,b in shots}
-        def wd(s_,pat,d):              # when a word is spoken, counted from the start of its shot (same rule as part2.js)
-            for l in L:
-                if l['sh']==s_:
-                    for w in l['words']:
-                        if _re.search(pat,w[0].strip().lower()): return l['t0']+w[1]-st[s_]
-            return d
         e=fin['2b']; c1=min(e*.42,wd('2b','^and',e*.55)-.05); c2=wd('2b','for|you',e*.85)+.25
         for k in range(4): walk('2b',c1,c1+.9,'wet',.13,k*1.7)
         put(fx,S.click(),st['2b']+c1+.95,.2); put(fx,S.click(),st['2b']+c1+1.06,.16); put(fx,S.boom(),st['2b']+c1+.9,.2); put(fx,S.cloth(.5),st['2b']+c2+.1,.08)
@@ -107,6 +107,22 @@ if V3D:                                # every sound below has a matching move i
         walk('2h',.2,1.5,'wood',.2)
         for k in range(3): put(fx,S.rattle(k),end(8)+.36+k*.52,.16)
         put(fx,S.creak(.5),end(9)+.93,.13); put(fx,S.rattle(5),end(9)+1.0,.14); put(fx,S.rattle(6),end(9)+1.35,.10)
+    if E==3:
+        for k in range(3): put(fx,S.rattle(k),k*.52+.01,.16)
+        put(fx,S.cloth(.5),1.45,.09); put(fx,S.knocks(3,.42),st['3b']+.35,.26); put(fx,S.cloth(.4),st['3b']+1.6,.05); put(fx,S.cloth(.6),st['3c'],.09)
+        c=fin['3d']+.12; put(fx,S.buzz(c-wd('3d',"don",c*.45)),st['3d']+wd('3d',"don",c*.45),.05); put(fx,S.boom(),st['3d']+c+.27,.42); put(fx,S.click(),st['3d']+c+.28,.35); put(fx,S.rattle(3),st['3d']+c+.29,.14); walk('3d',c+.15,c+.6,'wood',.18)
+        y=st['3e']+wd('3e','you',fin['3e']*.55); put(fx,S.tvon(),y,.26); put(fx,S.buzz(.5),y,.04)
+        ev=wd('3f','every',.6)
+        for k,o in enumerate((.12,ev-.1,ev+.12,ev+.34)): put(fx,S.tvon(k),st['3f']+o,.2)
+        me=st['3f']+wd('3f','for',fin['3f']*.85)-.12; put(fx,S.tvon(),me,.3); put(fx,S.boom(),me,.24)
+        put(fx,S.fade(S.drone(dur['3l'],31,2.4),.3,.2),st['3l'],.2); put(fx,S.creak(1.4),st['3l']+.4,.05); walk('3l',.2,1.1,'wood',.18)
+        o=wd('3g','opened|open',.5); put(fx,S.rattle(4),st['3g']+.03,.2); put(fx,S.click(),st['3g']+max(.05,o-.12),.35); put(fx,S.creak(1.3),st['3g']+o,.16); put(fx,S.boom(),st['3g']+o+.15,.3); put(fx,S.fade(S.wind(2.2),.15,1.4),st['3g']+o,.10); walk('3g',o,o+.8,'wood',.2)
+        bed(S.rain,{'3h'},.012); c3=max(wd('3h',"we've|weve",fin['3h']*.4)+1.15,fin['3h']-.75); put(fx,S.cloth(.5),st['3h']+c3,.10)
+        n=wd('3i','nobody',fin['3i']*.45); I=[w[1]+l['t0']-st['3i'] for l in L if l['sh']=='3i' for w in l['words'] if _re.match(r'i\b',w[0].strip().lower())]; me=I[-1] if I else fin['3i']*.8
+        for k in range(7): put(fx,S.paper(.35),st['3i']+n+.05+k*.085,.09)
+        put(fx,S.paper(.4),st['3i']+me-.28,.16); put(fx,S.boom(),st['3i']+me,.36)
+        c=wd('3j','and|whole',fin['3j']*.4)-.02; put(fx,S.cloth(.4),st['3j']+.2,.12); put(fx,S.riser(min(1.2,c)),st['3j']+max(0,c-1.2),.08); put(fx,S.boom(),st['3j']+c,.3); put(fx,S.fade(S.city(dur['3j']-c+.3),.12,.4),st['3j']+c,.13); put(fx,S.cloth(.6),st['3j']+c+.05,.10)
+        z=st['3k']; put(fx,S.tvon(2),z+wd('3k','still',1.4),.16); put(fx,S.creak(.95),z+fin['3k']-.35,.18); put(fx,S.rattle(5),z+fin['3k']+.56,.2); put(fx,S.click(),z+fin['3k']+.56,.3)
 env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
 wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
 mix=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.65+.35*duck),.004)
@@ -206,7 +222,7 @@ def frame(s,a,b,t):
     k=(z-1.055)*.9*(d-.35)     # nearer pixels grow faster than far ones
     s_=1/(z+k); mx=(xx-cx)*s_+cx-px*(.3+d)-hx; my=(yy-cy)*s_+cy-hy
     return atmos(cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),kind,t,q)
-SOFT={'1b','1c','1f','1g','1i','1j','2d','2e','2f','2g'}      # a change of time or place melts in; everything else is a straight cut
+SOFT={'1b','1c','1f','1g','1i','1j','2d','2e','2f','2g','3b','3c','3i','3k'}      # a change of time or place melts in; everything else is a straight cut
 LOGO=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/storyvoid_logo_round.png')).convert('RGBA').resize((860,860),Image.LANCZOS)
 def card(t):
     im=Image.new('RGB',(W,H),(4,6,12)); im.paste(LOGO,((W-860)//2,430),LOGO); d=ImageDraw.Draw(im)

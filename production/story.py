@@ -54,6 +54,7 @@ SHOTS = {
  "3b": ("Warm faded memory: a 9-year-old girl with wavy black hair and a 6-year-old curly-haired boy sitting on either side of a bedroom wall, the boy knocking on the wall, golden night-light glow.", "in", "gold"),
  "3c": (f"{EVE}, holding an old metal emergency radio close to her face in the dark, suspicious and brave, amber light.", "in", "dust"),
  "3d": ("An old metal emergency radio on a dark floor, its amber dial glowing red and flaring, black smoke-like shadow spreading out of the speaker grille across the floor.", "in", "glitch"),
+ "3l": ("The radio on the hallway floor, black shadow creeping out of it toward her.", "in", "dust"),
  "3e": (f"Close-up of {EVE}, sudden realization, lifting her chin, wet eyes shining, white screen light on her face.", "in", "dust"),
  "3f": ("Dark empty living room at night, an old television glowing in the corner, its black screen shows large white capital letters reading \"YOU ARE NOT ALONE\", white light flooding across the empty sofa and floor.", "in", "glitch"),
  "3g": (f"Wide shot from behind: a woman in a long rust-red coat with black hair pulls open an apartment front door, brilliant warm golden light bursts in around her silhouette, black smoky darkness reaching for her from behind in the hallway.", "in", "gold"),
@@ -65,7 +66,7 @@ SHOTS = {
  "thumb": (f"Dramatic movie poster key art: waist-up shot of {EVE}, centred in the lower half of the frame, looking straight at the camera with wide frightened eyes, clutching an old metal emergency radio with a brightly glowing amber dial against her chest, amber light on her face. Behind her a tall rain-streaked apartment window at night with the black silhouette of a man standing right outside the glass, cold blue backlight, dark empty upper third of the frame, high contrast.", "in", "rain"),
 }
 
-SPOKEN = {'2d','3c','3e'}   # shots where Evelyn's line is said aloud, so her lips move
+SPOKEN = {'2d','3c','3e','3h'}   # shots where Evelyn's line is said aloud, so her lips move
 EPISODES = {
  1: {"name": "The Empty World", "lines": [
   ("eve", "Every person on Earth is gone. Except me.", .5, "1a"),
@@ -100,7 +101,7 @@ EPISODES = {
   ("dan_wrong", "It means, don't open the door.", .8, "3d"),
   ("eve", "Wrong. It means, you are not alone.", .8, "3e"),
   ("eve", "The message on every screen. It was never a threat. It was for me.", .6, "3f"),
-  ("dan_wrong", "Stay. It's so quiet here without you.", .6, "3d"),
+  ("dan_wrong", "Stay. It's so quiet here without you.", .6, "3l"),
   ("eve", "I opened the door.", .8, "3g"),
   ("dan", "Three years, Evie. We've been looking for you for three years.", .7, "3h"),
   ("eve", "Danny never disappeared. Nobody did. I did.", .8, "3i"),

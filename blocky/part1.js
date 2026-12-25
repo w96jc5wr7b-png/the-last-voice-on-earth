@@ -6,11 +6,11 @@ export function pt(S,c,i,p,d=14){const l=new THREE.PointLight(c,i,d,1.5);l.posit
 export const shot=(C,p,t,f=38)=>{C.fov=f;C.position.set(...p);C.up.set(0,1,0);C.lookAt(...t);C.updateProjectionMatrix()};
 export const hand=(t,a=.012)=>[Math.sin(t*1.1)*a+Math.sin(t*2.3)*a*.5,Math.sin(t*1.5+1)*a];
 const mix=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
-function city(S,o={}){street(S,13,150);streetLife(S,{side:7.3,front:10.05,z0:26,n:7});const r=rand(21);for(let i=0;i<9;i++)for(const s of[-1,1])tower(S,s*(17+r()*2),36-i*13,14+r()*3,30+r()*38,11,i*7+s+9,.03,r()<.6);tower(S,0,-88,26,74,10,77,.02);
+export function city(S,o={}){street(S,13,150);streetLife(S,{side:7.3,front:10.05,z0:26,n:7});const r=rand(21);for(let i=0;i<9;i++)for(const s of[-1,1])tower(S,s*(17+r()*2),36-i*13,14+r()*3,30+r()*38,11,i*7+s+9,.03,r()<.6);tower(S,0,-88,26,74,10,77,.02);
   [[-4.6,8,.1,'#a7b0b3',1],[4.4,2,3.3,'#7b2f2a',0],[-4.2,-6,-.25,'#3f5a70',0],[4.8,-13,2.95,'#c7b48c',1],[-4.8,-20,.15,'#5c6a5d',0],[4.2,-28,3.4,'#8d9599',0],[-3.8,-36,.5,'#6d4a3a',0],[4.6,17,3.0,'#b9bfc0',0]].forEach(c=>car(S,...c));for(let i=0;i<8;i++){lamp(S,-7,24-i*13,0,0);lamp(S,7,17-i*13,3.14,0)}
   const p=r2=>0,rr=rand(2);for(let i=0;i<40;i++){const b=new THREE.Mesh(new THREE.PlaneGeometry(.45,.6),mat('#d9d4c5',{side:2}));b.rotation.set(-1.57,0,rr()*6);b.position.set((rr()-.5)*12,.03,20-rr()*60);b.receiveShadow=true;S.add(b)}
   if(o.billboard){const m=new THREE.MeshStandardMaterial({color:'#000',emissive:'#fff',emissiveMap:screenTex(['YOU ARE','NOT ALONE']),emissiveIntensity:0});for(const[x,y,z,ry,w]of[[-3.4,13.5,-10,.22,9],[7.5,21,-26,-.35,11],[-9.4,24,-40,.4,12]]){const q=group(S,x,y,z);q.rotation.y=ry;box(q,w+.4,w*.64+.4,.3,'#14181b',0,0,-.2,.05);box(q,14,.3,.3,'#20262a',x>0?6:-6,w*.2,-.4,0);box(q,14,.3,.3,'#20262a',x>0?6:-6,-w*.2,-.4,0);const b=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.625),m);q.add(b)}S.bbs=S.bbs||S.children.slice(-3);S.bb=m}}
-const DAY={bg:'#a9bfc6',fog:['#a9bfc6',22,115],hemi:['#cfe0e6','#5a5148',1.5],sun:{c:'#ffe2b8',i:2.6,p:[16,26,14],r:20}};
+export const DAY={bg:'#a9bfc6',fog:['#a9bfc6',22,115],hemi:['#cfe0e6','#5a5148',1.5],sun:{c:'#ffe2b8',i:2.6,p:[16,26,14],r:20}};
 
 export const SHOTS={
 '1a'(S,C,d){S.userData.fill=1.5;light(S,DAY);city(S);const e=new Char(S,EVE),pp=papers(S,34),D=dust(S,40,[14,8,14],'#fff',.25);
