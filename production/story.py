@@ -15,44 +15,52 @@ STYLE = ("Photorealistic 3D CGI render, next-generation AAA video game cinematic
          "proportions, realistic adult facial anatomy, detailed skin pores, subsurface scattering, strand-based hair, ray-traced global illumination, "
          "shallow depth of field, cinematic cold teal and amber colour grade, moody lighting, vertical film frame. ")
 
+# for shots with no character: nothing about faces or skin, or the model adds a stranger
+STYLE_ENV = ("Photorealistic 3D CGI environment render, next-generation AAA video game cinematic, Unreal Engine 5, detailed realistic "
+             "materials, ray-traced global illumination, cinematic cold teal and amber colour grade, moody lighting, vertical film frame. ")
+def full_prompt(k):
+    """what we see comes first, look comes second"""
+    p=SHOTS[k][0]; people="Evelyn" in p or "Daniel" in p or k=="3b"
+    return p+" "+(STYLE if people else STYLE_ENV+"There are no people's faces anywhere in the picture.")
+
 # shot_id: (prompt, camera move, atmosphere)
 SHOTS = {
  # ---------------- EPISODE 1 - THE EMPTY WORLD
- "1a": (f"Wide shot from behind: {EVE}, standing completely alone in the middle of a vast empty city avenue between tall buildings, abandoned cars with open doors, no other people, cold misty morning.", "in", "fog"),
- "1b": (f"{EVE}, sitting up in bed in a small apartment at dawn, listening, uneasy, pale window light.", "in", "dust"),
- "1c": ("Interior of an empty cafe, steaming coffee cups on every table, chairs pulled out, coats left on chairs, no people at all, cold morning light.", "right", "dust"),
+ "1a": (f"Extreme wide establishing shot, camera far away: a tiny lone woman with black hair in a long rust-red coat seen from behind, small in the frame, standing in the middle of a gigantic deserted city avenue between towering skyscrapers, dozens of abandoned cars with doors hanging open, papers drifting, cold morning mist, total emptiness.", "in", "fog"),
+ "1b": (f"Wide shot of a small messy apartment bedroom at dawn: a woman has just woken and is sitting bolt upright in bed under rumpled grey blankets, listening nervously toward the window, no coat, she wears a plain grey t-shirt as sleepwear. The woman is "+EVE.replace("wearing a long rust-red wool coat over a cream turtleneck sweater","in a plain grey t-shirt")+".", "in", "dust"),
+ "1c": ("Completely deserted cafe interior, empty chairs pulled out, steaming coffee cups abandoned on every table, a half-eaten croissant, coats left hanging on empty chairs, cold morning light through big windows, nobody there, still life of a vanished crowd.", "right", "dust"),
  "1d": (f"{EVE}, on an empty street holding up a smartphone, searching for signal, worried face, medium close-up.", "in", "fog"),
- "1e": ("Row of many television screens in a dark electronics shop window at dusk on an empty street, every screen black with white glowing capital letters that read \"YOU ARE NOT ALONE\", reflections on wet pavement.", "in", "glitch"),
- "1f": (f"{EVE}, inside a dark abandoned police station, flashlight beam lighting an old metal military-style emergency radio on a desk, papers scattered on the floor.", "in", "dust"),
+ "1e": ("Deserted electronics shop window at dusk on an empty street, filled with a wall of many television screens, each screen black with glowing white capital letters reading \"YOU ARE NOT ALONE\", white glow reflecting on the empty wet pavement.", "in", "glitch"),
+ "1f": (f"Over-the-shoulder shot in a pitch-dark ransacked police station: a woman aims a flashlight, its bright beam hits an old metal emergency radio standing on a dusty desk in the centre of the frame, scattered case files, overturned chairs, police badge emblem on the wall. The woman, seen partly from behind at the edge of the frame, is {EVE}.", "in", "dust"),
  "1g": (f"{EVE}, sitting at a kitchen table at night in a dim apartment, leaning toward an old metal emergency radio with a glowing amber dial, exhausted.", "in", "dust"),
  "1h": (f"Extreme close-up of {EVE}, eyes suddenly wide with shock and hope, amber radio light on her face, dark background.", "in", "dust"),
- "1i": (f"Close-up of a framed photograph on a shelf showing {EVE}, laughing beside a curly-haired 21-year-old young man in a navy blue jacket, dim light, dust on the glass.", "in", "dust"),
- "1j": ("Close-up of an old metal emergency radio with a glowing amber dial on a dark kitchen table, needle trembling, black background.", "in", "glitch"),
- "1k": (f"{EVE}, standing beside a tall apartment window at night, frozen, turning her head slowly toward the glass, half her face in shadow.", "in", "rain"),
- "1l": ("View from a high apartment window down to an empty rainy street at night: one lone dark human silhouette standing perfectly still under a single streetlight, face hidden in shadow, looking up at the camera.", "in", "rain"),
+ "1i": (f"Close-up of a wooden picture frame standing on a dusty shelf. Inside the frame is a printed photograph of two smiling siblings side by side, both faces fully visible: on the left {EVE}, on the right her 21-year-old brother with short curly black hair in a navy blue rain jacket. Dim room around the frame, dust on the glass.", "in", "dust"),
+ "1j": ("Extreme close-up still life of an old metal emergency radio with a brightly glowing amber dial and speaker grille on a dark wooden kitchen table, needle trembling, thin dust in the air, pure darkness behind it, no people.", "in", "glitch"),
+ "1k": (f"A terrified woman stands right beside a tall dark rain-streaked window at night, back pressed to the wall, eyes wide with fear, slowly turning to look out through the glass, cold blue light from outside on half of her face, old radio glowing amber in her hand. She is {EVE}.", "in", "rain"),
+ "1l": ("High angle view looking down from an upper floor through a rain-streaked window onto a deserted wet street at night. Far below, one single small black human silhouette stands perfectly still in the cone of light of one streetlight, casting a long shadow. Empty road, dark buildings, no faces.", "in", "rain"),
  # ---------------- EPISODE 2 - THE VOICE
- "2a": ("Street level at night in the rain: a dark human silhouette of a man standing motionless under a streetlight, backlit, face completely hidden in black shadow, water running off his shoulders.", "in", "rain"),
- "2b": (f"{EVE}, crouching on the floor below a window in a dark apartment, holding an old metal emergency radio against her chest, terrified.", "in", "rain"),
+ "2a": ("Street level at night in heavy rain: the pure black silhouette of a man standing motionless under a streetlight in the middle distance, strongly backlit by mist, completely featureless black shape, long reflection on the wet empty road.", "in", "rain"),
+ "2b": (f"High angle shot of a dark apartment: a woman crouches on the floor hiding directly below a window, hugging an old metal emergency radio with a glowing amber dial to her chest, looking up toward the window, terrified, streetlight stripes on the wall above her. She is {EVE}.", "in", "rain"),
  "2c": (f"{EVE}, pulling heavy curtains closed at night, the last strip of streetlight falling across her frightened face.", "in", "dust"),
  "2d": (f"{EVE}, sitting in darkness lit only by the amber dial of an old metal emergency radio in her hands, whispering to it, tears in her eyes, close-up.", "in", "dust"),
  "2e": ("A long dark apartment building hallway at night ending in an old rusted metal door standing slightly open, pure blackness behind it, one flickering ceiling light.", "in", "glitch"),
- "2f": (f"{EVE}, standing in a dark hallway, face draining with dread, staring at something ahead, one light above her.", "in", "dust"),
- "2g": ("Close-up of two hands holding the back of an old metal emergency radio, its battery compartment open and completely empty, amber glow from the front, dark room.", "in", "dust"),
+ "2f": (f"Full-length shot down a long dark apartment hallway: a woman stands still and small under a single ceiling light, dread on her face, darkness on both sides. She is {EVE}.", "in", "dust"),
+ "2g": ("Close-up of two hands in rust-red wool coat sleeves turning an old metal emergency radio around, its rear battery compartment is open and completely empty with bare metal springs, amber glow leaking from the front, dark room, only the hands are visible.", "in", "dust"),
  "2h": (f"Close-up of {EVE}, backing away in the dark, staring down in horror at a glowing amber light below frame.", "out", "dust"),
- "2i": ("Inside view of an apartment front door in the dark with a chain lock, a thin line of cold light under the door with the shadow of two feet standing outside.", "in", "dust"),
+ "2i": ("Low angle view of the inside of a closed wooden apartment front door in a dark hallway, chain lock fastened, bright cold light in the gap under the door broken by the shadow of two feet of someone standing outside, nobody inside.", "in", "dust"),
  "2j": (f"Tight close-up of {EVE}, holding her breath, looking sideways toward a door, a tear on her cheek, amber light on one side of her face and cold blue light on the other.", "in", "dust"),
  # ---------------- EPISODE 3 - DON'T OPEN THE DOOR
- "3a": (f"{EVE}, her palm resting against the inside of an apartment front door, listening, cold light from under the door.", "in", "dust"),
+ "3a": (f"A woman stands close to the inside of an apartment front door with her palm flat against the wood, listening with her ear near the door, cold light shining from the gap under it, dark hallway. She is {EVE}.", "in", "dust"),
  "3b": ("Warm faded memory: a 9-year-old girl with wavy black hair and a 6-year-old curly-haired boy sitting on either side of a bedroom wall, the boy knocking on the wall, golden night-light glow.", "in", "gold"),
  "3c": (f"{EVE}, holding an old metal emergency radio close to her face in the dark, suspicious and brave, amber light.", "in", "dust"),
  "3d": ("An old metal emergency radio on a dark floor, its amber dial glowing red and flaring, black smoke-like shadow spreading out of the speaker grille across the floor.", "in", "glitch"),
  "3e": (f"Close-up of {EVE}, sudden realization, lifting her chin, wet eyes shining, white screen light on her face.", "in", "dust"),
- "3f": ("A dark apartment with an old television glowing, screen black with white capital letters that read \"YOU ARE NOT ALONE\", light flooding across an empty room.", "in", "glitch"),
- "3g": (f"Rear view of {EVE}, pulling open an apartment front door, brilliant warm white light pouring in around her silhouette, darkness reaching from behind.", "in", "gold"),
+ "3f": ("Dark empty living room at night, an old television glowing in the corner, its black screen shows large white capital letters reading \"YOU ARE NOT ALONE\", white light flooding across the empty sofa and floor.", "in", "glitch"),
+ "3g": (f"Wide shot from behind: a woman in a long rust-red coat with black hair pulls open an apartment front door, brilliant warm golden light bursts in around her silhouette, black smoky darkness reaching for her from behind in the hallway.", "in", "gold"),
  "3h": (f"{DAN}, standing in an apartment doorway, soaked by rain, exhausted, crying with relief, warm bright light behind him, medium close-up.", "in", "gold"),
- "3i": ("A wall covered with hundreds of weathered missing person posters, each with the photo of the same 27-year-old woman with wavy black collarbone-length hair, rain-stained paper, the large word \"MISSING\" on each.", "out", "rain"),
- "3j": (f"{EVE}, and {DAN}, hugging tightly on a busy city street in warm morning sunlight, crowds of people and traffic moving around them, she cries on his shoulder.", "out", "gold"),
- "3k": ("An old metal emergency radio alone on a kitchen table in a dark empty apartment, amber dial slowly glowing on, front door standing open in the background.", "in", "glitch"),
+ "3i": ("A brick city wall covered edge to edge with hundreds of identical weathered paper posters, rain-stained and torn, each poster has the big printed word \"MISSING\" and a small photo of a woman with black hair and a red coat, one lit candle on the ground.", "out", "rain"),
+ "3j": (f"Wide shot on a busy sunny city street full of walking people and yellow taxis: a sister and brother hug tightly in the centre of the crowd, crying with relief, warm morning sunlight. She is {EVE}. He is {DAN}.", "out", "gold"),
+ "3k": ("An old metal emergency radio alone on a kitchen table in a dark empty apartment, its amber dial glowing on by itself, the front door standing wide open in the background with light outside, nobody there.", "in", "glitch"),
  # ---------------- SERIES COVER (shared by all parts; gives nothing away)
  "thumb": (f"Dramatic movie poster key art: waist-up shot of {EVE}, centred in the lower half of the frame, looking straight at the camera with wide frightened eyes, clutching an old metal emergency radio with a brightly glowing amber dial against her chest, amber light on her face. Behind her a tall rain-streaked apartment window at night with the black silhouette of a man standing right outside the glass, cold blue backlight, dark empty upper third of the frame, high contrast.", "in", "rain"),
 }

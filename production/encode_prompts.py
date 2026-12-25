@@ -14,7 +14,7 @@ import os
 f='embeds.pt'; d=torch.load(f) if os.path.exists(f) else {}
 with torch.inference_mode():
     for k in only:
-        p=story.STYLE+story.SHOTS[k][0]
+        p=story.full_prompt(k)
         e=pipe._encode_prompt(p,device='cpu',max_sequence_length=512)
         d[k]=[x.clone() for x in e]
 torch.save(d,f); print('encoded',len(only),time.time()-t)
