@@ -144,10 +144,11 @@ def frame(s,a,b,t):
     k=(z-1.055)*.9*(d-.35)     # nearer pixels grow faster than far ones
     s_=1/(z+k); mx=(xx-cx)*s_+cx-px*(.3+d)-hx; my=(yy-cy)*s_+cy-hy
     return atmos(cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),kind,t,q)
+LOGO=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/storyvoid_logo_round.png')).convert('RGBA').resize((860,860),Image.LANCZOS)
 def card(t):
-    im=Image.new('RGB',(W,H),(6,8,10)); d=ImageDraw.Draw(im); g=lambda s:ImageFont.truetype(FB,s); mid=lambda y,x,f,c:d.text(((W-d.textlength(x,f))/2,y),x,font=f,fill=c)
-    mid(820,'STORYVOID',g(104),(238,240,240)); mid(960,'Where Every Story Hides a Secret.',g(38),(150,165,170))
-    mid(1090,'THE END' if LAST else f"EPISODE {E+1}: {story.EPISODES[E+1]['name'].upper()}",g(42),(255,196,84)); return np.asarray(im)[...,::-1]*min(1,t/.35)
+    im=Image.new('RGB',(W,H),(4,6,12)); im.paste(LOGO,((W-860)//2,430),LOGO); d=ImageDraw.Draw(im)
+    x='THE END' if LAST else f"PART {E+1}: {story.EPISODES[E+1]['name'].upper()}"; f=ImageFont.truetype(FB,50)
+    d.text((W/2,1400),x,font=f,fill=(240,196,116),anchor='mm'); return np.asarray(im)[...,::-1]*min(1,t/.35)
 name=f'{OUT}/storyvoid_last_voice_e{E}{"_preview" if PREV else ""}.mp4'
 if not PREV:
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',f'{OUT}/e{E}_mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',name],stdin=subprocess.PIPE)

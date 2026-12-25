@@ -53,6 +53,8 @@ SHOTS = {
  "3i": ("A wall covered with hundreds of weathered missing person posters, each with the photo of the same 27-year-old woman with wavy black collarbone-length hair, rain-stained paper, the large word \"MISSING\" on each.", "out", "rain"),
  "3j": (f"{EVE}, and {DAN}, hugging tightly on a busy city street in warm morning sunlight, crowds of people and traffic moving around them, she cries on his shoulder.", "out", "gold"),
  "3k": ("An old metal emergency radio alone on a kitchen table in a dark empty apartment, amber dial slowly glowing on, front door standing open in the background.", "in", "glitch"),
+ # ---------------- SERIES COVER (shared by all parts; gives nothing away)
+ "thumb": (f"Dramatic movie poster key art: waist-up shot of {EVE}, centred in the lower half of the frame, looking straight at the camera with wide frightened eyes, clutching an old metal emergency radio with a brightly glowing amber dial against her chest, amber light on her face. Behind her a tall rain-streaked apartment window at night with the black silhouette of a man standing right outside the glass, cold blue backlight, dark empty upper third of the frame, high contrast.", "in", "rain"),
 }
 
 EPISODES = {
