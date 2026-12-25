@@ -43,8 +43,9 @@ if mode=='dec':
     from safetensors.torch import load_file
     w={k[8:]:v.float() for k,v in load_file('models/tae/lighttaew2_2_v2.safetensors').items() if k.startswith('decoder.')}
     def conv(x,k): return Fn.conv2d(x,w[k+'.weight'],w.get(k+'.bias'),padding=w[k+'.weight'].shape[-1]//2)
+    past={}                                          # last frame seen by each block, so clips decode in small pieces
     def mem(x,i):
-        h=torch.cat([x,torch.cat([torch.zeros_like(x[:1]),x[:-1]])],1)
+        h=torch.cat([x,torch.cat([past.get(i,torch.zeros_like(x[:1])),x[:-1]])],1); past[i]=x[-1:].clone()
         return Fn.relu(conv(Fn.relu(conv(Fn.relu(conv(h,f'{i}.conv.0')),f'{i}.conv.2')),f'{i}.conv.4')+x)
     def grow(x,i,n): x=conv(x,f'{i}.conv'); return x.reshape(-1,x.shape[1]//n,*x.shape[2:])
     up=lambda x:Fn.interpolate(x,scale_factor=2)
@@ -56,8 +57,9 @@ if mode=='dec':
         x=conv(grow(up(x),13,2),'14')
         for i in(15,16,17): x=mem(x,i)
         x=conv(grow(up(x),19,2),'20'); x=torch.cat([conv(Fn.relu(c),'22') for c in x.split(8)])
-        return Fn.pixel_shuffle(x,2).clamp(0,1)[3:]
+        return (Fn.pixel_shuffle(x,2).clamp(0,1)*255).round().byte()
     for n in J:
         if os.path.exists(f'vid/{n}.mp4') or not os.path.exists(f'vid/{n}.lat.pt'): continue
-        a=(decode(torch.load(f'vid/{n}.lat.pt')[0].permute(1,0,2,3)*s+m)*255).byte().permute(0,2,3,1).numpy()
+        past.clear(); z=torch.load(f'vid/{n}.lat.pt')[0].permute(1,0,2,3)*s+m
+        a=torch.cat([decode(c) for c in z.split(2)])[3:].permute(0,2,3,1).contiguous().numpy()
         p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{a.shape[2]}x{a.shape[1]}','-r','24','-i','-','-c:v','libx264','-crf','14','-pix_fmt','yuv420p',f'vid/{n}.mp4'],stdin=subprocess.PIPE); p.communicate(a.tobytes()); log('decoded',n,a.shape)

@@ -1,5 +1,6 @@
 """What moves in every shot. Each prompt names the character's action first, then the background."""
-LOOK="Photorealistic cinematic film scene, natural human proportions, natural realistic motion, consistent face and clothes. "
+# fast turns smear faces, so everything is asked to move slowly
+LOOK="Photorealistic cinematic film scene, sharp high-definition detail, steady tripod camera, slow subtle natural movement, stable face, consistent anatomy. "
 MOTION={
 '1a':"Seen from behind, the woman in the red coat walks slowly forward down the middle of the deserted avenue, looking left and right, her coat and hair moving in the wind. Papers blow across the road, mist drifts between the towers, car doors sway. Slow camera follow.",
 '1b':"The woman sits up in bed, breathing, blinks, slowly turns her head toward the window and listens, worried. Curtains move in the breeze, morning light shifts, dust floats.",
@@ -39,4 +40,4 @@ def shot_frames(ep,work):
     """frames each shot needs (24 fps) from the recorded lines, as 4n+1; long shots are capped and eased in the edit"""
     import story,soundfile as sf; d={}
     for i,(sp,tx,pa,sh) in enumerate(story.EPISODES[ep]['lines']): d[sh]=max(d.get(sh,0),0)+sf.info(f'{work}/vo/e{ep}_{i:02d}.wav').duration+pa
-    return {k:min(117,max(49,(int((v+.3)*24)+6+3)//4*4+1)) for k,v in d.items()}
+    return {k:min(97,max(49,(int((v+.3)*24)+6+3)//4*4+1)) for k,v in d.items()}
