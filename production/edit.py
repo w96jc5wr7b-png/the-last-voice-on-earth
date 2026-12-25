@@ -85,7 +85,7 @@ if V3D:                                # every sound below has a matching move i
         for i,o in enumerate([4,0,8,2,6,1,7,3,5]): put(fx,S.tvon(i),st['1e']+.12+o*.12,.15)
         put(fx,S.click(),st['1f']+.03,.22); walk('1f',0,2.0,'wood',.24); put(fx,S.paper(.5),st['1f']+1.1,.05); put(fx,S.cloth(.5),st['1f']+3.8,.08)
         for k in range(9): put(fx,S.click(),st['1g']+.25+k*.33,.05)
-        put(fx,S.cloth(.5),st['1h']+1.4,.07); put(fx,S.cloth(.6),st['1j']+3.0,.07); put(fx,S.cloth(.9),st['1k']+.6,.10); walk('1k',.6,1.5,'wood',.13)
+        put(fx,S.cloth(.5),st['1h']+1.4,.07); put(fx,S.cloth(.6),st['1j']+1.95,.12); walk('1j',2.0,3.15,'wood',.2); put(fx,S.cloth(.9),st['1k']+.6,.10); walk('1k',.6,1.5,'wood',.13)
         put(fx,S.thunder(),st['1l']+1.78,.34); put(fx,S.buzz(1.7),st['1l'],.03); walk('1l',2.35,2.95,'wet',.24)
 env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
 wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
@@ -167,7 +167,8 @@ def atmos(im,kind,t,q):
 cache={}
 def frame3d(s,t):
     if s not in cache:
-        cache.clear(); c=cv2.VideoCapture(f'{V3D}/{s}.mp4'); cache[s]=[c,-1,None]
+        if len(cache)>1: cache.pop(next(iter(cache)))
+        c=cv2.VideoCapture(f'{V3D}/{s}.mp4'); cache[s]=[c,-1,None]
     c=cache[s]; k=int(round(t*FPS))
     while c[1]<k:
         r,f=c[0].read()
@@ -185,6 +186,7 @@ def frame(s,a,b,t):
     k=(z-1.055)*.9*(d-.35)     # nearer pixels grow faster than far ones
     s_=1/(z+k); mx=(xx-cx)*s_+cx-px*(.3+d)-hx; my=(yy-cy)*s_+cy-hy
     return atmos(cv2.remap(im,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),kind,t,q)
+SOFT={'1b','1c','1f','1g','1i','1j'}      # a change of time or place melts in; everything else is a straight cut
 LOGO=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/storyvoid_logo_round.png')).convert('RGBA').resize((860,860),Image.LANCZOS)
 def card(t):
     im=Image.new('RGB',(W,H),(4,6,12)); im.paste(LOGO,((W-860)//2,430),LOGO); d=ImageDraw.Draw(im)
@@ -206,6 +208,7 @@ def compose(i):
     else:
         n=next(j for j,x in enumerate(shots) if x[1]<=t<x[2]); s,a,b=shots[n]; im=frame(s,a,b+.2,t).astype(np.float32)
         if not V3D and n+1<len(shots) and b-t<.2: s2,a2,b2=shots[n+1]; u=1-(b-t)/.2; im=im*(1-u)+frame(s2,a2,b2+.2,t)*u
+        if V3D and n and s in SOFT and t-a<.27: p,pa,_=shots[n-1]; u=(t-a)/.27; u=u*u*(3-2*u); im=im*u+frame3d(p,t-pa).astype(np.float32)*(1-u)
         im*=vig
         if CARD-t<.25: im*=(CARD-t)/.25
         for c0,c1,ws,ts,sp in caps:
