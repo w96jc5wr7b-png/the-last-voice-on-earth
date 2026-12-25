@@ -135,7 +135,7 @@ for l in L:
         b=ts[ix[-1]][1]+.25 if j==len(g)-1 else ts[g[j+1][0]][0]; caps.append((l['t0']+ts[ix[0]][0]-.04,l['t0']+b,[w[i] for i in ix],[l['t0']+ts[i][0] for i in ix],l['sp']))
 caps=[(c[0],min(c[1],caps[i+1][0]) if i+1<len(caps) else c[1],*c[2:]) for i,c in enumerate(caps)]
 CAPY={'1a':900}      # captions sit clear of the subject in these shots
-CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2f':lambda u:1560,'2g':lambda u:1500}   # same for 3D shots, by time inside the shot
+CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2d':lambda u:1540,'2f':lambda u:1560,'2g':lambda u:1500,'2h':lambda u:1540}   # same for 3D shots, by time inside the shot
 def srt(x): return f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 open(f'{OUT}/e{E}.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
 _c={}
