@@ -23,7 +23,7 @@ export class Char{
     const T=box(this.torso,1.72,1.9,.95,top,0,.95,0,.13);
     const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.56,1.78),new THREE.MeshStandardMaterial({map:tex(320,364,k.front),roughness:.85,transparent:true}));fr.position.set(0,.95,.482);fr.receiveShadow=true;this.torso.add(fr);
     if(k.collar)box(this.torso,.86,.3,.8,k.collar,0,1.98,.02,.12);
-    if(k.skirt){this.skirt=group(this.hips,0,.12,0);box(this.skirt,1.84,1.15,1.08,top,0,-.5,-.02,.12);box(this.skirt,.05,1.0,.02,'#5d160f',0,-.5,.53,0);box(this.torso,1.78,.2,1.01,mat('#7e2016',{roughness:.7}),0,.12,0,.05)}
+    if(k.skirt){this.skirt=group(this.hips,0,.12,0);box(this.skirt,1.84,1.15,1.08,top,0,-.5,-.02,.12);box(this.skirt,.05,1.0,.02,k.seam||'#5d160f',0,-.5,.53,0);box(this.torso,1.78,.2,1.01,mat(k.belt||'#7e2016',{roughness:.7}),0,.12,0,.05)}
     if(k.hood)box(this.torso,1.3,.55,.4,k.hood,0,1.75,-.55,.18);
     cyl(this.torso,.36,.4,.42,skin,0,2.02,-.02,20);this.neck=group(this.torso,0,2.02,0);this.head=group(this.neck,0,.06,0);box(this.head,1.26,1.26,1.2,skin,0,.68,0,.24);
     this.fc=tex(320,320,()=>{});const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshStandardMaterial({map:this.fc,transparent:true,roughness:.5}));f.position.set(0,.67,.607);f.receiveShadow=true;this.head.add(f);
