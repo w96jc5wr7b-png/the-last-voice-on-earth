@@ -56,7 +56,7 @@ if E==1:
 elif E==2:
     put(mus,S.fade(S.drone(CARD+1.2,38.9,1.6),.05,1.),0,.085)
     bed(S.rain,{'2a','2b'},.07); bed(S.room,{'2c','2d','2e','2f','2g','2h','2i','2j'},.035)
-    put(fx,S.boom(),.05,.28); put(fx,S.click(),end(2)-.1,.2); put(fx,S.creak(1.6),at(4)+.8,.08); put(fx,S.boom(),end(5)-.2,.32); put(fx,S.boom(),end(6)-.15,.26)
+    put(fx,S.boom(),.05,.28); V3D or (put(fx,S.click(),end(2)-.1,.2),put(fx,S.creak(1.6),at(4)+.8,.08)); put(fx,S.boom(),end(5)-.2,.32); put(fx,S.boom(),end(6)-.15,.26)
     put(fx,S.heart(CARD-at(5),82),at(5),.20); put(fx,S.riser(1.6),at(8)-1.5,.07)
     put(fx,S.knocks(),end(8)+.35,.55); put(fx,S.boom(),end(9)+.05,.42)
 else:
