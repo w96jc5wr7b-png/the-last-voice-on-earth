@@ -4,11 +4,11 @@ A STORYVOID short-form series: 3 vertical episodes (1080x1920, 45-60 s each).
 *Where Every Story Hides a Secret.*
 
 ## Status
-Parts 1 and 2 are finished as blocky, Roblox-style 3D animations (`episodes/`). Part 3 is in production.
+All three parts are finished as blocky, Roblox-style 3D animations (`episodes/`), with posting text in `episodes/POSTING.md`.
 
 ## Contents
 - `production/story.py` - full script, character designs and shot list for all three episodes (contains the ending)
-- `blocky/` - the 3D engine (three.js), Part 1 and 2 scenes and renderer: `npm install`, then `render_all.sh`; `production/cut3d.sh` edits the result
+- `blocky/` - the 3D engine (three.js), the scenes of all three parts and renderer: `npm install`, then `render_all.sh`; `production/cut3d.sh` edits the result
 - `production/` - local, CPU-only pipeline scripts
   - `download_models.py` - fetch a model from Hugging Face
   - `encode_prompts.py`, `generate_images.py` - scene frames (Z-Image-Turbo, Apache-2.0).

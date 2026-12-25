@@ -151,7 +151,7 @@ for l in L:
         b=ts[ix[-1]][1]+.25 if j==len(g)-1 else ts[g[j+1][0]][0]; caps.append((l['t0']+ts[ix[0]][0]-.04,l['t0']+b,[w[i] for i in ix],[l['t0']+ts[i][0] for i in ix],l['sp']))
 caps=[(c[0],min(c[1],caps[i+1][0]) if i+1<len(caps) else c[1],*c[2:]) for i,c in enumerate(caps)]
 CAPY={'1a':900}      # captions sit clear of the subject in these shots
-CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2d':lambda u:1540,'2f':lambda u:1560,'2g':lambda u:1500,'2h':lambda u:1540,'3c':lambda u:1560 if u<2.1 else 1330,'3d':lambda u:1560,'3f':lambda u:1440,'3i':lambda u:1600,'3k':lambda u:1130 if u<2.9 else 1560 if u<6.5 else 1080}   # same for 3D shots, by time inside the shot
+CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2d':lambda u:1540,'2f':lambda u:1560,'2g':lambda u:1500,'2h':lambda u:1540,'3c':lambda u:1560 if u<2.1 else 1330,'3d':lambda u:1560,'3f':lambda u:1440,'3i':lambda u:1470,'3k':lambda u:1130 if u<2.9 else 1560 if u<6.5 else 1080}   # same for 3D shots, by time inside the shot
 def srt(x): return f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 open(f'{OUT}/e{E}.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
 _c={}
@@ -248,7 +248,7 @@ def compose(i):
         im*=vig
         if CARD-t<.25: im*=(CARD-t)/.25
         for c0,c1,ws,ts,sp in caps:
-            if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=(CAPY3.get(s,lambda u:1330)(t-a) if V3D else CAPY.get(s,1330)); im[y:y+260]=im[y:y+260]*(1-al)+rgb*al
+            if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=(CAPY3.get(s,lambda u:1330)(t-a) if V3D else CAPY.get(s,1330)); im[y-60:y+200]=im[y-60:y+200]*(1-(.72 if s=='3i' else 0)*al.max()*np.clip(np.minimum(np.arange(260),259-np.arange(260))/70,0,1)[:,None,None]); im[y:y+260]=im[y:y+260]*(1-al)+rgb*al
     im+=cv2.resize(GR[i%8],(W,H))[...,None]*(.45 if V3D else 1); return np.clip(im,0,255).astype(np.uint8)
 if __name__=='__main__':
     if PREV:
