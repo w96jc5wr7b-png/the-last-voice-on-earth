@@ -121,7 +121,7 @@ if V3D:                                # every sound below has a matching move i
         n=wd('3i','nobody',fin['3i']*.45); I=[w[1]+l['t0']-st['3i'] for l in L if l['sh']=='3i' for w in l['words'] if _re.match(r'i\b',w[0].strip().lower())]; me=I[-1] if I else fin['3i']*.8
         for k in range(7): put(fx,S.paper(.35),st['3i']+n+.05+k*.085,.09)
         put(fx,S.paper(.4),st['3i']+me-.28,.16); put(fx,S.boom(),st['3i']+me,.36)
-        c=wd('3j','and|whole',fin['3j']*.4)-.02; put(fx,S.cloth(.4),st['3j']+.2,.12); put(fx,S.riser(min(1.2,c)),st['3j']+max(0,c-1.2),.08); put(fx,S.boom(),st['3j']+c,.3); put(fx,S.fade(S.city(dur['3j']-c+.3),.12,.4),st['3j']+c,.13); put(fx,S.cloth(.6),st['3j']+c+.05,.10)
+        c=wd('3j','whole',fin['3j']*.4)-.02; put(fx,S.cloth(.4),st['3j']+.2,.12); put(fx,S.riser(min(1.2,c)),st['3j']+max(0,c-1.2),.08); put(fx,S.boom(),st['3j']+c,.3); put(fx,S.fade(S.city(dur['3j']-c+.3),.12,.4),st['3j']+c,.13); put(fx,S.cloth(.6),st['3j']+c+.05,.10)
         z=st['3k']; put(fx,S.tvon(2),z+wd('3k','still',1.4),.16); put(fx,S.creak(.95),z+fin['3k']-.35,.18); put(fx,S.rattle(5),z+fin['3k']+.56,.2); put(fx,S.click(),z+fin['3k']+.56,.3)
 env=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.45*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.05,0,1)
 wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
@@ -151,7 +151,7 @@ for l in L:
         b=ts[ix[-1]][1]+.25 if j==len(g)-1 else ts[g[j+1][0]][0]; caps.append((l['t0']+ts[ix[0]][0]-.04,l['t0']+b,[w[i] for i in ix],[l['t0']+ts[i][0] for i in ix],l['sp']))
 caps=[(c[0],min(c[1],caps[i+1][0]) if i+1<len(caps) else c[1],*c[2:]) for i,c in enumerate(caps)]
 CAPY={'1a':900}      # captions sit clear of the subject in these shots
-CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2d':lambda u:1540,'2f':lambda u:1560,'2g':lambda u:1500,'2h':lambda u:1540}   # same for 3D shots, by time inside the shot
+CAPY3={'1a':lambda u:900 if u<1.75 else 1330,'1b':lambda u:1330 if u<2.55 else 1560,'2d':lambda u:1540,'2f':lambda u:1560,'2g':lambda u:1500,'2h':lambda u:1540,'3c':lambda u:1560 if u<2.1 else 1330,'3d':lambda u:1560,'3f':lambda u:1440,'3i':lambda u:1600,'3k':lambda u:1130 if u<2.9 else 1560 if u<6.5 else 1080}   # same for 3D shots, by time inside the shot
 def srt(x): return f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 open(f'{OUT}/e{E}.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
 _c={}

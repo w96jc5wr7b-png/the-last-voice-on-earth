@@ -31,3 +31,20 @@ The radio has no batteries. So who has she been talking to? 📻🚪 Missed Part
 #StoryVoid #HorrorStory #SciFi #Mystery #Reels
 
 **Pinned comment:** Who do you trust: the voice on the radio, or the one knocking? 👇 The ending is in Part 3.
+
+# Part 3: Don't Open the Door
+
+**YouTube Shorts title:** Three Knocks Changed Everything… | The Last Voice on Earth (Part 3, Ending)
+
+**YouTube description:**
+Her brother's voice is on the radio. Her brother's knock is at the door. Only one of them is real.
+The ending of THE LAST VOICE ON EARTH.
+STORYVOID: Where Every Story Hides a Secret.
+Blocky 3D animation with AI-generated voices. Fan-style animation, not affiliated with Roblox.
+#shorts #horrorstory #scifi
+
+**Facebook Reels caption:**
+The voice said "don't open the door." The knock said something else. 🚪 Watch until the last second. Parts 1 and 2 are on our page. Follow STORYVOID for the next story.
+#StoryVoid #HorrorStory #SciFi #Mystery #Reels
+
+**Pinned comment:** Did you see it coming? Go back to Part 1 and look at the screens again. 👀📻
