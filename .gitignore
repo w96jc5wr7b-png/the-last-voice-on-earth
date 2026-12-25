@@ -1,0 +1,9 @@
+.env*
+__pycache__/
+*.pyc
+venv/
+models/
+work/
+*.pt
+*.safetensors
+*.log
