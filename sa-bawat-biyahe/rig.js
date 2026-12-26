@@ -29,7 +29,7 @@ const BACK={ // hair that hangs behind the head
 };
 function face(g,k,f,t){
  const T=(f.turn||0)*34,wet=f.wide||0;g.save();g.translate(T,(f.nod||0)*16);
- const bl=((t*.29+(k.seed||0)*.17)%1),blink=bl<.03&&f.eye!==0?.06:1,E=f.eye??1;
+ const bl=((t*.29+(k.seed||0)*.17)%1),bq=bl<.05?Math.abs(bl/.025-1):1,blink=f.eye!==0?.06+.94*bq*bq*(3-2*bq):1,E=f.eye??1;
  if(f.blush??k.blush){for(const s of[-1,1]){const q=g.createRadialGradient(s*82,44,0,s*82,44,40);q.addColorStop(0,`rgba(235,96,96,${.34*(f.blush??1)})`);q.addColorStop(1,'rgba(235,96,96,0)');g.fillStyle=q;g.fillRect(s*82-44,0,88,88)}}
  for(const s of[-1,1]){const x=s*54,y=2;
   if(E<0){line(g,[[x-28,y+6],[x,y-24,x+28,y+6]],9,INK)}                         // happy arc
@@ -69,7 +69,22 @@ export function head(g,k,f={},t=0){const T=(f.turn||0)*34;
 const knit=(g,x0,y0,x1,y1)=>{g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=1.5;for(let y=y0;y<y1;y+=5){g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}for(let x=x0;x<x1;x+=5){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()}};
 // person: feet on (0,0). p: {hip:[x,y], lean, tilt, f, hL,hR,fL,fR (targets; hands are relative to the hips, feet to the ground), bL,bR,kL,kR bends, front:'L'|'R'|'both'|''}
 export const HIP=-262,HS=.87;
-export function person(g,k,x,y,s,p={},t=0){
+// ---- motion: every pose target runs through a spring, so changes flow, overshoot a little and settle; living noise and speech energy go on top
+export const M={now:0,dt:0,key:'',tag:'',n:{},st:{},gain:1};
+const wob=(t,a,b=0)=>Math.sin(t*.83+a*2.1+b)*.5+Math.sin(t*1.37+a*5.3+b*2)*.32+Math.sin(t*2.21+a*1.7)*.18;
+const FK={turn:12,nod:14,px:20,py:20,brow:14,bh:12,c:13,eye:26,wide:16,tear:5,sweat:6,fever:3,wideM:14};
+function alive(k,x,y,s,p,t){
+ const id=M.key+M.tag+'/'+k.seed,i=M.n[id]=(M.n[id]||0)+1,key=id+'#'+i;let S=M.st[key];const dt=M.dt;
+ if(!S||dt<=0||dt>.2||Math.abs(S.x-x)>110||Math.abs(S.s/s-1)>.12||S.rot!==!!p.rot||S.flip!==!!p.flip)S=M.st[key]={v:{},x,y,s,rot:!!p.rot,flip:!!p.flip,vx:0,E:0};
+ const sp=(n,T,w,z=.82)=>{let q=S.v[n];if(!q){S.v[n]=[T,0];return T}const m=Math.max(1,Math.round(dt*120)),h=dt/m;for(let j=0;j<m;j++){q[1]+=((T-q[0])*w*w-2*z*w*q[1])*h;q[0]+=q[1]*h}return q[0]};
+ S.vx=dt>0?S.vx+((x-S.x)/dt-S.vx)*Math.min(1,dt*10):0;S.x=x;S.y=y;S.s=s;const f0=p.f||{},E=S.E=sp('E',f0.say||0,7,1),L=p.rot?.35:1,z=k.seed||0,R0=62;
+ const rest=q=>[q*((k.w||62)+16),24],ge=q=>[q*(92+18*wob(t*2.1,z,q)),-58-46*Math.max(0,wob(t*2.6,z+3,q*2))];
+ const hand=(n,T,q)=>{let A=T;if(!A){const e=E*(q>0?1:.75)*(p.rot||p.sit?0:.9),a=rest(q),b=ge(q);A=[a[0]+(b[0]-a[0])*e+wob(t,z,q)*3,a[1]+(b[1]-a[1])*e]}return[sp(n+'x',A[0],15,.78),sp(n+'y',A[1],15,.78)]};
+ const o={...p,hL:hand('L',p.hL,-1),hR:hand('R',p.hR,1),lean:sp('lean',(p.lean||0)+wob(t*.8,z,1)*.012*L+E*wob(t*2.3,z,4)*.035*L,9),hip:[sp('hpx',(p.hip?.[0]||0)+wob(t*.6,z,2)*4*L,10),sp('hpy',p.hip?.[1]||0,14)]};
+ const tl=(p.tilt||0)+wob(t,z)*.022*L+E*wob(t*2.6,z,7)*.075*L;o.tilt=sp('tilt',tl,11,.7);o.hx=sp('hx',(p.hx||0)+wob(t*.9,z,3)*2.5*L,12);o.hy=sp('hy',(p.hy||0)-E*3,14);
+ const f={...f0};f.turn=(f0.turn||0)+wob(t*.7,z,5)*.07;f.nod=(f0.nod||0)+E*wob(t*3.4,z,6)*.4;f.bh=(f0.bh||0)+E*(.35+.4*wob(t*2.9,z,8));for(const n in FK)if(f[n]!==undefined&&!(n==='eye'&&f.eye===0&&S.v.eye===undefined))f[n]=sp(n,+f[n]||0,FK[n],1);
+ if(f0.eye===0&&Math.abs(f.eye)<.1)f.eye=0;f.sway=(sp('sway',clamp(S.vx*(p.flip?-1:1)*.06,-26,26)+(S.v.tilt[1]||0)*26,7,.45));o.f=f;return o}
+export function person(g,k,x,y,s,p={},t=0){p=alive(k,x,y,s,p,t);
  g.save();g.translate(x,y);g.scale(s*(p.flip?-1:1)*(k.size||1),s*(k.size||1));if(p.rot){g.translate(0,p.pivot??0);g.rotate(p.rot);g.translate(0,-(p.pivot??0))}
  const br=Math.sin(t*2.1+(k.seed||0)*2)*2*(p.still?0:1),hip=[p.hip?.[0]||0,HIP+(p.hip?.[1]||0)],lean=p.lean||0,legs=k.legs||'#46536e';
  if(p.shadow!==0&&!p.rot){g.fillStyle=`rgba(10,10,30,${p.shadow??.3})`;g.beginPath();g.ellipse(hip[0]+36,2,140,19,0,0,7);g.fill()}

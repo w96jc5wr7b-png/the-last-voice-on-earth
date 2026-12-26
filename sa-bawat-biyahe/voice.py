@@ -1,45 +1,34 @@
-"""Tagalog voices: Kokoro (Apache-2.0) fed Tagalog phonemes. WORK = folder with m/kok. python voice.py [speaker|shot_line ...]"""
-import os,re,sys,json,numpy as np,soundfile as sf,librosa
-from script import S
-W=os.environ['WORK'];os.makedirs(W+'/vo',exist_ok=True)
-# words whose stress is not on the second-to-last vowel
-FINAL='''ako ikaw kayo kami sila akin iyan hindi magandang nagpaparaya bibili manok mukhang nagkakasiyahan diyan natira ngayon kapag tagal naghihintay lagnat magpahinga nagpapakamatay gusto huwag mandamay ilang linggo nasaan ulan sakit pagod bunso darating dalawang limang daan isa uuwi sasakay gagalaw lahat kapatid nabili kasi binili aanhin wala tabi naman maging nasusuklian likod responsibilidad inihahatid hinihintay ligtas uwi noh ito iyan'''.split()
-RESP=dict(birthday='bˈɜɾtdA',dress='dɾˈɛs',fried='fɾˈId',chicken='tʃˈɪkɛn',delivery='dɛlˈivɛɾi',school='ɪskˈul',teacher='tˈitʃɛɾ',surprise='sʊɾpɾˈIs',sorry='sˈɔɾi',order='ˈɔɾdɛɾ',sir='sˈɛɾ',angel='ˈAndʒɛl',ivan='ˈIvan',gela='dʒˈɛla',jaja='dʒˈadʒa',traffic='tɾˈafik',aling='ˈalɪŋ',miss='mˈis',**{"ma'am":'mˈæm'},kuya='kˈujA'[:-1]+'a',mga='maŋa',ng='naŋ',iho='ˈiho',maria='maɾˈia',tuition='tʊjˈiʃɔn',rider='ɹˈIdɛɾ')
-SOFT=set('ang sa na at si ni ay ko mo ka po ba ha lang kung may pa rin din e o ah kay daw'.split())   # little words carry no beat of their own
-def g2p(tx):
-    out=[]
-    for tok in re.findall(r"[a-zA-Z']+|[.,!?]",tx.replace('-',' ')):
-        if tok in '.,!?': out.append(tok);continue
-        w=tok.lower()
-        if w in RESP: out.append(' '+RESP[w]);continue
-        v=[i for i,c in enumerate(w) if c in 'aeiou'];st=-1 if w in SOFT else (v[-1] if len(v)==1 or w in FINAL else v[-2]) if v else -1
-        p='';i=0
-        while i<len(w):
-            c=w[i];n=w[i:i+2]
-            if i==st:p+='ˈ'
-            if n=='ng':p+='ŋ';i+=2;continue
-            if n=='ts':p+='tʃ';i+=2;continue
-            if n=='iy' and w[i+2:i+3] in('a',''): p+='ij';i+=2;continue
-            if c in 'aeiou' and i and w[i-1] in 'aeiou':p=p[:-1]+'ʔˈ' if p.endswith('ˈ') else p+'ʔ'
-            p+={'y':'j','r':'ɾ','e':'ɛ','o':'ɔ','g':'ɡ','c':'k','j':'dʒ','f':'f','v':'v'}.get(c,c);i+=1
-        out.append(' '+p)
-    return ''.join(out).strip()
-# speaker: engine/voice, speed, pitch (semitones), gain
-P={'ivan':('am_michael',1.0,0),'ivang':('am_michael',1.1,1.8),'ivans':('am_michael',.8,-.2),'ivanf':('am_michael',1.08,1.6),'ivanp':('am_michael',1.0,0),'nar':('bm_george',.88,-2.0),
- 'gela':('af_heart',.95,0),'gelas':('af_heart',.78,0),'jaja':('af_bella',1.02,1.4),'jajas':('af_bella',.86,1.4),
- 'angel':('jf_alpha',1.0,2.6),'angels':('jf_alpha',.82,2.4),'angelx':('jf_alpha',.62,3.4),'bata':('jf_nezumi',1.02,3),
- 'nena':('ef_dora',1.0,0),'suki':('em_alex',1.0,0),'pare':('im_nicola',1.02,-.8),'rider':('pm_alex',1.1,0),'bf':('am_puck',.95,0),'lola':('af_nicole',.9,-2.5),
- 'maam':('bf_emma',1.08,0),'sir':('am_fenrir',1.06,0),'titser':('bf_isabella',.98,0),'seller':('af_sarah',1.0,.5),'hold':('am_onyx',.92,-2),'crowd':('em_santa',1.12,1)}
-SR=48000
+"""Tagalog voices by ElevenLabs (Eleven v3 acts out the note in brackets). WORK=dir python voice.py list | cast | [speaker ...]
+The key is never here: the session's proxy adds it to requests for api.elevenlabs.io, or set ELEVENLABS_API_KEY."""
+import os,sys,json,base64,io,time,urllib.request,urllib.error,concurrent.futures as cf,numpy as np,soundfile as sf
+from script import S,key
+W=os.environ['WORK'];H=os.path.dirname(os.path.abspath(__file__));API='https://api.elevenlabs.io/v1/';CAST=json.load(open(H+'/cast.json')) if os.path.exists(H+'/cast.json') else {}
+def call(p,b=None):
+    r=urllib.request.Request(API+p,json.dumps(b).encode() if b else None,{'content-type':'application/json','xi-api-key':os.environ.get('ELEVENLABS_API_KEY','set-by-proxy'),'user-agent':'film-voices'})
+    for k in range(5):
+        try:return json.load(urllib.request.urlopen(r,timeout=90))
+        except urllib.error.HTTPError as e:
+            m=e.read().decode()[:400]
+            if e.code in(429,500,502,503) and k<4:time.sleep(3*2**k);continue
+            raise SystemExit(f'{e.code} {m}')
+def make(who,tag,tx,out=None,seed=7,stab=.5):
+    v=CAST[who.strip('~#')];r=call(f"text-to-speech/{v['id']}/with-timestamps?output_format=mp3_44100_128",dict(text=f'[{tag}] {tx}',model_id='eleven_v3',seed=seed,voice_settings=dict(stability=stab,similarity_boost=.8,speed=v.get('speed',1.))))
+    f=out or f'{W}/vo2/{key(who,tag,tx)}';a,sr=sf.read(io.BytesIO(base64.b64decode(r['audio_base64'])));a=a if a.ndim==1 else a.mean(1)
+    al=r.get('alignment') or {};cs=list(zip(al.get('characters',[]),al.get('character_start_times_seconds',[]),al.get('character_end_times_seconds',[])));o=[];dep=0
+    for c,s,e in cs:                                   # the acting note is not spoken: keep it out of the captions
+        dep+=c=='[';o+=[] if dep else [[c,s,e]];dep-=c==']'
+    while o and o[0][0].isspace():o.pop(0)
+    n=np.abs(a);on=np.nonzero(n>n.max()*.03)[0];i,j=max(0,on[0]-int(.04*sr)),min(len(a),on[-1]+int(.12*sr));a=a[i:j]/max(1e-6,n.max())*.5
+    k=int(.01*sr);a[:k]*=np.linspace(0,1,k);a[-k*3:]*=np.linspace(1,0,k*3)
+    rms=np.sqrt((a[np.abs(a)>.02]**2).mean());a=np.tanh(a*min(3,.115/rms)*1.0);sf.write(f+'.wav',a,sr)
+    if ''.join(c for c,_,_ in o).split()==tx.split():json.dump([[c,max(0,s-i/sr),max(0,e-i/sr)] for c,s,e in o],open(f+'.json','w'))
+    elif os.path.exists(f+'.json'):os.remove(f+'.json')
+    return f,len(a)/sr,os.path.exists(f+'.json')
 if __name__=='__main__':
-    from kokoro_onnx import Kokoro
-    k=Kokoro(W+'/m/kok/onnx/model.onnx',W+'/m/kok/v.npz');only=sys.argv[1:]
-    for sid,_,_,ls in S:
-        for i,l in enumerate(ls):
-            if only and f'{sid}_{i}' not in only and l[0] not in only: continue
-            v,sp,ps=P[l[0]]
-            a,sr=k.create(g2p(l[1]),voice=v,speed=sp,is_phonemes=True)
-            a=librosa.resample(np.asarray(a,dtype=np.float32),orig_sr=sr,target_sr=SR)
-            if ps:a=librosa.effects.pitch_shift(a,sr=SR,n_steps=ps)
-            a,_=librosa.effects.trim(a,top_db=36);r=np.sqrt((a[np.abs(a)>.02*np.abs(a).max()]**2).mean());a=a*.11/r;a=np.tanh(a*1.1)/1.1
-            sf.write(f'{W}/vo/{sid}_{i}.wav',np.pad(a,(1200,2400)),SR)
+    q=sys.argv[1:]
+    if q[:1]==['list']:
+        for v in call('voices')['voices']:print(v['voice_id'],v['name'],v.get('category'),v.get('labels'))
+        raise SystemExit
+    J=[l for s in S for l in s[3] if (not q or l[0].strip('~#') in q) and not os.path.exists(f'{W}/vo2/{key(*l)}.wav')]
+    with cf.ThreadPoolExecutor(2) as x:
+        for r in x.map(lambda l:make(*l),J):print(*r,flush=True)

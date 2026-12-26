@@ -1,10 +1,20 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}
 @font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}@font-face{font-family:Poppins;font-weight:900;src:url(fonts/poppins-latin-900-normal.woff2)}
 @font-face{font-family:PopX;font-weight:800 900;src:url(fonts/poppins-latin-ext-900-normal.woff2)}</style><canvas id="c" width="1080" height="1920"></canvas><script type="module">
-import {S,POST,IMG,BLUR,captions} from './shots.js';const g=c.getContext('2d');
+import {S,POST,IMG,BLUR,captions} from './shots.js';import {M,ease} from './rig.js';const out=c.getContext('2d'),A=document.createElement('canvas'),B=document.createElement('canvas');for(const q of[A,B]){q.width=1080;q.height=1920}const ga=A.getContext('2d'),gb=B.getContext('2d');
 window.load=async(names,T)=>{for(const n of names){const i=new Image;i.src='/bg/'+n+'.jpg';await i.decode();IMG[n]=i;const b=document.createElement('canvas');b.width=i.width/2;b.height=i.height/2;const q=b.getContext('2d');q.filter='blur(5px)';q.drawImage(i,-6,-6,b.width+12,b.height+12);BLUR[n]=b}
  await document.fonts.load('900 50px PopX','₱');await document.fonts.load('900 50px Poppins');await document.fonts.load('800 50px Poppins');
- const by=Object.fromEntries(T.shots.map(s=>[s.id,s]));
- const ctx=(s,t)=>({d:s.d,L:s.lines,v:w=>{let m=0;for(const l of s.lines)if(l.who===w&&t>=l.s&&t<l.e){const k=(t-l.s)*T.fps,a=l.env[k|0]||0,b=l.env[(k|0)+1]||a;m=a+(b-a)*(k%1)}return m},of:id=>({...ctx(by[id],-1)})});
- window.draw=(id,t,cap=1)=>{const s=by[id];g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.reset();g.save();S[id](g,t,ctx(s,t));g.restore();if(POST[id]){g.globalCompositeOperation='multiply';g.fillStyle=POST[id];g.fillRect(0,0,1080,1920);g.globalCompositeOperation='source-over'}if(cap)captions(g,t,s)};
- window.frame=(id,t,q=.94)=>{draw(id,t);return c.toDataURL('image/jpeg',q).split(',')[1]}};window.ready=1</script>
+ const N=T.shots,by=Object.fromEntries(N.map(s=>[s.id,s])),last={};
+ const ctx=(s,t)=>{const at=(w,j)=>{for(const l of s.lines)if(l.who===w&&t>=l.s&&t<l.e){const k=(t-l.s)*T.fps,i=k|0,a=l.m[i]?.[j]||0,b=l.m[i+1]?.[j]??a;return a+(b-a)*(k%1)}return 0};return{d:s.in+s.d,L:s.lines,v:w=>at(w,0),wide:w=>at(w,1),say:w=>s.lines.some(l=>l.who===w&&t>=l.s-.1&&t<l.e)?1:0,of:id=>({...ctx(by[id],-1)})}};
+ const paint=(g,s,t)=>{const p=last[s.id];M.key=s.id;M.now=t;M.dt=p===undefined?0:t-p;last[s.id]=t;M.n={};if(M.dt<0||M.dt>.2)M.dt=0;
+  const u=(t-s.in)/s.d,h=[...s.id].reduce((a,q)=>a*31+q.charCodeAt(0)|0,7),dir=h&1?u:1-u,n=(a,b)=>Math.sin(t*a+h)*.6+Math.sin(t*b+h*2)*.4,sh=/^(13d|17c|19b|19d|10c)$/.test(s.id)?1.9:1,z=1.018+.038*dir;     // a slow push or pull and a hand-held drift, never a dead frame
+  g.reset();g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.save();g.translate(540+n(.7,1.31)*4.5*sh,900+n(.9,1.73)*5*sh);g.scale(z,z);g.rotate(n(.5,1.1)*.0016*sh);g.translate(-540,-900);S[s.id](g,t,ctx(s,t));g.restore();
+  if(POST[s.id]){g.globalCompositeOperation='multiply';g.fillStyle=POST[s.id];g.fillRect(0,0,1080,1920);g.globalCompositeOperation='source-over'}};
+ const LEN={dis:.55,fade:.8,flash:.5};
+ window.film=(X,cap=1)=>{let i=N.findIndex(s=>X<s.t0+s.d-1e-6);if(i<0)i=N.length-1;const s=N[i],l=X-s.t0,k=LEN[s.tr],nx=N[i+1];
+  if(k&&s.tr==='dis'&&l<k&&i){const p=N[i-1];paint(ga,p,p.in+p.d+l);paint(gb,s,s.in+l);out.reset();out.drawImage(A,0,0);out.globalAlpha=ease(l,0,k);out.drawImage(B,0,0);out.globalAlpha=1}
+  else{paint(ga,s,s.in+l);out.reset();out.drawImage(A,0,0);let b=0,w=0;if(s.tr==='fade'&&l<.5)b=1-ease(l,.05,.5);if(nx?.tr==='fade')b=Math.max(b,ease(l,s.d-.4,s.d-.03));if(s.tr==='flash'&&l<.45)w=1-ease(l,0,.45);if(nx?.tr==='flash')w=Math.max(w,ease(l,s.d-.25,s.d));
+   if(b){out.fillStyle=`rgba(0,0,0,${b})`;out.fillRect(0,0,1080,1920)}if(w){out.fillStyle=`rgba(255,246,228,${w})`;out.fillRect(0,0,1080,1920)}}
+  if(cap)captions(out,N.slice(Math.max(0,i-1),i+2),X)};
+ window.frame=(X,q=.93)=>{film(X);return c.toDataURL('image/jpeg',q).split(',')[1]};
+ window.still=(id,t)=>{const s=by[id],X=s.t0+t;for(let q=Math.max(0,X-.5);q<X;q+=1/60)film(q,0);return frame(X)}};window.ready=1</script>

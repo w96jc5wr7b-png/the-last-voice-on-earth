@@ -28,7 +28,7 @@ def track(a,b,fn,g=1.,fi=.4,fo=1.2):
     for t,on,c,n,v in sorted(E,key=lambda x:(x[0],x[1])):
         k=int(t*960);tr.append(mido.Message('note_on' if on else 'note_off',channel=c,note=n,velocity=v,time=k-last));last=k
     f=f'{W}/cue_{a}';mf.save(f+'.mid');subprocess.run(['fluidsynth','-ni','-q','-g','.7','-r',str(SR),'-F',f+'.wav','/usr/share/sounds/sf2/FluidR3_GM.sf2',f+'.mid'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    x,_=sf.read(f+'.wav');os.remove(f+'.wav');n=min(len(x),int((d+.8)*SR));x=x[:n];m=int(d*SR);env=np.ones(n);q=int(fi*SR);env[:q]=np.linspace(0,1,q);q=int(fo*SR);z=min(m,n);env[z-q:z]=np.linspace(1,.0,q)**1.3;env[z:]=0
+    x,_=sf.read(f+'.wav');os.remove(f+'.wav');n=min(len(x),int((d+.8)*SR));x=x[:n];m=int((d+.75)*SR);env=np.ones(n);q=int(fi*SR);env[:q]=np.linspace(0,1,q);q=int(fo*SR);z=min(m,n);env[z-q:z]=np.linspace(1,.0,q)**1.3;env[z:]=0
     i=int(s*SR);x=(x*env[:,None])[:N-i];mus[i:i+len(x)]+=x*g/max(1e-6,np.percentile(np.abs(x),99.5))*.30
 def happy(bpm=112,mel=1,drum=1,prog=('C','G','Am','F')):
     def f(ev,d):
@@ -90,14 +90,15 @@ def tense(root=36.7,hb=78,rise=0):
                 for m in(b+24,b+25,b+30):ev('trm',m+int(j/6),t,.16,min(110,36+j*2))
     return f
 print('music',flush=True)
-track('title','1g',happy(112,2),1.0,.1,.6);track('2a','3d',happy(104,1),.62,.4,1.4)
-track('4a','4c',slow(72,['Am','F','C','G']),.62);track('5a','6b',happy(118,0),.5,.3,.8);track('7a','7b',slow(84,['Am','F','C','G'],pad=0),.45)
-track('act2','8d',drive,.72,.1,1.2);track('9a','9c',slow(56,['Am','Em','F','Em'],inst='piano'),.6);track('10a','10c',tense(41.2,92),.6)
-track('11a','11e',drive,.55,.2,1.5);track('12a','12b',slow(56,['Dm','Am','Fm','E'],inst='piano'),.55);track('13a','13d',tense(36.7,0),.42,.8,1.5)
-track('13e','13i',slow(62,['F','G','Em','Am','Dm','G','C','C'],1,'piano'),.85,.6,1.5);track('14a','14d',happy(96,0,0),.6,.6,1.2)
-track('act3','act3',tense(41.2,0),.6,.2,.5);track('15a','15d',slow(88,['C','G','Am','F'],1,'pluck',oct=0),.75);track('16a','16b',tense(36.7,0),.55,.6,.4);track('17a','17b',tense(34.6,96,4),.95,.3,.2);track('17c','17c',tense(34.6,132,5),.95,.05,.1)
-track('18a','18c',slow(50,['F','C','Dm','Am'],1,'piano'),.8,1.5,2.4);track('19a','19c',tense(41.2,0),.5,1.0,.6)
-track('20a','20b',slow(54,['F','G','Em','Am','F','G','C','C'],1,'piano'),1.0,.8,2.4);track('21a','23b',slow(76,['C','G','Am','F'],1,'pluck'),.85,1.0,2.0)
+track('h1','h2',tense(36.7,84,2.2),.55,.8,.25);track('title','title',slow(56,['Am','F','C','E'],None,'piano'),.6,.5,.8)
+track('1a','2a',happy(112,2),.9,.5,1.2);track('3a','3d',happy(104,1,0),.55,.6,1.4)
+track('4a','4c',slow(66,['Am','F','C','G'],None,'piano'),.55,.6,1.2);track('5a','6b',happy(118,0),.42,.5,1.);track('7a','7b',slow(80,['Am','F','C','G'],pad=0),.42,.5,1.)
+track('8a','8d',drive,.62,.5,1.2);track('9a','9c',slow(54,['Am','Em','F','Em'],inst='piano'),.62,.8,1.);track('10a','10c',tense(41.2,92),.55,.5,.8)
+track('11a','11e',drive,.5,.5,1.4);track('12a','12b',slow(56,['Dm','Am','Fm','E'],inst='piano'),.55,.6,1.);track('13a','13d',tense(36.7,0),.4,1.,1.2)
+track('13e','13i',slow(60,['F','G','Em','Am','Dm','G','C','C'],1,'piano'),.85,.8,1.6);track('14a','14d',slow(92,['C','G','Am','F'],None,'pluck'),.6,.8,1.4)
+track('15a','15d',slow(88,['C','G','Am','F'],1,'pluck',oct=0),.72,.6,1.2);track('16a','16b',tense(36.7,0),.5,.8,.6);track('17a','17c',tense(34.6,96,5),.9,.4,.3)
+track('w1','w1',slow(58,['C','Am','F','G'],None,'piano',pad=0),.4,1.,.8);track('18a','18c',slow(50,['F','C','Dm','Am'],1,'piano'),.8,1.2,2.2);track('19a','19c',tense(41.2,0),.5,1.0,.6)
+track('20a','20b',slow(54,['F','G','Em','Am','F','G','C','C'],1,'piano'),1.0,.8,2.2);track('21a','23b',slow(72,['C','G','Am','F'],1,'pluck'),.85,1.0,2.0)
 # ---- effects: real recordings
 print('fx',flush=True)
 def clip(i,a=0,b=5,peak=1.):
@@ -107,14 +108,17 @@ def loop(k,d,lo=0,hi=5,speed=1.):                    # cross-faded loop over the
     while p<d*SR:
         x,sr=sf.read(f"{W}/esc/{CLIPS[k][j%len(CLIPS[k])]}.wav");nz=np.nonzero(np.abs(x)>1e-4)[0];x=x[:nz[-1]] if len(nz) else x;x=librosa.resample(x[int(lo*sr):int(hi*sr)],orig_sr=sr*speed,target_sr=SR);x=x/(np.sqrt((x**2).mean())+1e-9)*.2;m=min(q,len(x)//3);x[:m]*=np.sin(np.linspace(0,np.pi/2,m));x[-m:]*=np.cos(np.linspace(0,np.pi/2,m));out[p:p+len(x)]+=x;p+=len(x)-m;j+=1
     return np.tanh(out[:int(d*SR)])
-def on(i,x,t=0,g=.2,p=0.):put(fx,x,SH[i]['t0']+t,g,p)
+def on(i,x,t=0,g=.2,p=0.):
+    q=SH[i];t-=q['in']
+    if t<0:x=fade(x[int(-t*SR):],.03,.06) if len(x)>-t*SR+4000 else x[:0];t=0
+    if t<q['d']+.1:put(fx,x[:int((q['d']+1.2-t)*SR)],q['t0']+t,g,p)
 def bed(a,b,k,g,**o):s,e=SH[a]['t0'],SH[b]['t0']+SH[b]['d'];put(fx,fade(loop(k,e-s,**o),.4,.4),s,g)
-bed('title','2a','birds',.10);bed('3a','3a','birds',.12);bed('5a','5b','birds',.10);bed('14b','14b','birds',.10);bed('21a','21a','birds',.06)
-bed('1a','1c','traffic',.10);bed('1f','1f','traffic',.10);bed('8a','8b','traffic',.30);bed('10b','10c','traffic',.28);bed('11a','11e','traffic',.17);bed('16a','16b','traffic',.06);bed('19a','19a','traffic',.12);bed('21b','21c','traffic',.10)
+bed('h1','h2','wind',.10);bed('h1','title','crickets',.04);bed('1a','2a','birds',.10);bed('3a','3a','birds',.12);bed('5a','5b','birds',.10);bed('14b','14b','birds',.10);bed('21a','21a','birds',.06)
+bed('1a','1b','traffic',.10);bed('1f','1f','traffic',.10);bed('8a','8b','traffic',.30);bed('10b','10c','traffic',.28);bed('11a','11e','traffic',.17);bed('16a','16b','traffic',.06);bed('19a','19a','traffic',.12);bed('21b','21c','traffic',.10)
 bed('8c','8d','rain',.42);bed('9a','9a','rainroof',.22);bed('9b','9c','rainroof',.09);bed('9a','9c','crickets',.05);bed('13a','13i','crickets',.045);bed('16b','18c','crickets',.07);bed('19a','20b','crickets',.05);bed('21d','21d','crickets',.05);bed('23a','23a','crickets',.05)
-bed('17a','17d','wind',.12);bed('18a','18c','wind',.14);bed('20a','20b','wind',.09);bed('19b','20b','siren',.05)
-def ride(i,g,a=0,d=None,sp=1.35):d=d or SH[i]['d']-a;on(i,fade(filt(loop('moto2',d,speed=sp)+.7*loop('moto',d,speed=sp*1.3),70,4200),.35,.35),a,g)
-for i,g in dict(title=.10,**{'1a':.26,'1b':.14,'1c':.22,'1d':.22,'1f':.26,'8a':.16,'8c':.26,'10b':.32,'11b':.28,'11d':.24,'17a':.34,'17b':.32,'21a':.16}).items():ride(i,g,sp=1.35 if i[0]!='1' or len(i)<3 else 1.5)
+bed('17a','17d','wind',.12);bed('18a','18c','wind',.14);bed('20a','20b','wind',.09);bed('w1','w1','crickets',.03);bed('19b','20b','siren',.05)
+def ride(i,g,a=0,d=None,sp=1.35):d=d or SH[i]['d']+SH[i]['in']-a+.25;on(i,fade(filt(loop('moto2',d,speed=sp)+.7*loop('moto',d,speed=sp*1.3),70,4200),.35,.35),a,g)
+for i,g in dict(title=.09,h1=.24,h2=.3,**{'1a':.26,'1b':.14,'1c':.22,'1d':.22,'1f':.26,'8a':.16,'8c':.26,'10b':.32,'11b':.28,'11d':.24,'17a':.34,'17b':.32,'21a':.16}).items():i in SH and ride(i,g,sp=1.35 if i[0]!='1' or len(i)<3 else 1.5)
 ride('1e',.2,0,1.1);ride('16b',.24,0,1.2);on('10c',loop('moto',SH['10c']['d']),0,.10)
 g0=loop('moto2',3.4,speed=1.7);on('17d',filt(g0,80,4500)*np.linspace(1,.03,len(g0))**1.5,2.3,.42);on('8a',loop('truck',SH['8a']['d']),0,.10)
 H=CLIPS['horn'];hn=lambda k:clip(H[k],*[(0,.75),(1.3,3.1),(0,.3),(.1,1.4),(0,.95)][k])
@@ -140,15 +144,21 @@ for i,t in(('3b',.5),('4c',.9),('14a',1.6),('15c',3.2),('5a',1.3),('7b',5.0),('1
 on('17c',Z.boom(),.05,.3);on('17d',Z.boom(),1.3,.7);on('17d',clip('1-81001-A',.42,.62),1.3,.5);on('17d',norm(filt(noise(.5),40,420)*np.exp(-T(.5)*10)),2.95,.5)
 on('17d',fade(np.sin(2*np.pi*3900*T(4.)),.5,3.),2.2,.022);on('19c',Z.boom(),2.3,.35);on('19d',Z.boom(),.65,.4)
 for i,k,g,sp in(('5b','steps',.22,1.),('14b','steps',.22,1.),('19a','steps',.24,1.),('13a','steps',.14,.9),('9a','steps',.16,.85),('1g','steps',.14,.8)):on(i,loop(k,min(SH[i]['d'],4.5) if i!='9a' else 2.2,speed=sp),.05,g)
-for i in('act2','act3'):on(i,Z.boom(),.15,.35)
+on('title',Z.boom(),.02,.6);on('18b',Z.boom(),.0,.2)
+for t in(0,.42):on('h1',ding((76,79,76)),t,.1);on('18a',ding((76,79,76)),t*2.1,.16)
+for t in(1.,1.42):on('w1',filt(ding((69,)),300,900),t,.05)
 # ---- voices
 for s in TL['shots']:
     for l in s['lines']:
-        a,_=sf.read(f"{W}/vo/{l['wav']}")
-        if l['who'] in('phone','titser'):a=norm(np.tanh(filt(a,380,3000,3)*5),.42)
-        elif s['id'][:2] in('19','20') or l['who']=='nar':a=verb(a,1.6,.16)
-        else:a=verb(a,.5,.08)
-        i=int((s['t0']+l['s'])*SR);a=a[:N-i];vo[i:i+len(a)]+=a*{'angelx':1.2}.get(l['who'],1.)
+        f=f"{W}/vo2/{l['wav']}"
+        if not os.path.exists(f):continue
+        a,r0=sf.read(f);a=a if a.ndim==1 else a.mean(1);a=librosa.resample(a,orig_sr=r0,target_sr=SR) if r0!=SR else a;who=l['who']
+        if '#' in who or who=='titser':a=norm(np.tanh(filt(a,380,3000,3)*5),.42)
+        elif '~' in who:a=verb(a,1.4,.22)
+        elif s['id'][:2] in('19','20','17') or who=='nar':a=verb(a,1.3,.11)
+        else:a=verb(a,.4,.06)
+        i=int((s['t0']-s['in']+l['s'])*SR);a=a[:N-i];vo[i:i+len(a)]+=a
 e=np.abs(vo);h=int(.05*SR);e=np.convolve(e,np.ones(h)/h,'same')[::480];e=np.array([e[max(0,i-20):i+35].max() for i in range(len(e))]);duck=1-.52*np.clip(np.repeat(e,480)[:N]/.05,0,1);duck=np.pad(duck,(0,N-len(duck)),mode='edge');k=int(.12*SR);cs=np.cumsum(np.insert(duck,0,np.full(k,duck[0])));duck=(cs[k:]-cs[:-k])/k
+duck=duck if len(duck)==N else np.resize(duck,N)
 m=mus*duck[:,None]*1.0+fx*(.4+.6*duck[:,None])+vo[:,None]*1.55
 m=np.tanh(m*1.15)*.93;sf.write(W+'/mix.wav',m[:int(TL['total']*SR)],SR);print('mix',round(len(m)/SR),'peak',round(np.abs(m).max(),2),'rms',round(np.sqrt((m**2).mean()),3))
