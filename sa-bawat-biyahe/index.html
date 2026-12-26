@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}
+@font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}@font-face{font-family:Poppins;font-weight:900;src:url(fonts/poppins-latin-900-normal.woff2)}
+@font-face{font-family:PopX;font-weight:800 900;src:url(fonts/poppins-latin-ext-900-normal.woff2)}</style><canvas id="c" width="1080" height="1920"></canvas><script type="module">
+import {S,POST,IMG,BLUR,captions} from './shots.js';const g=c.getContext('2d');
+window.load=async(names,T)=>{for(const n of names){const i=new Image;i.src='/bg/'+n+'.jpg';await i.decode();IMG[n]=i;const b=document.createElement('canvas');b.width=i.width/2;b.height=i.height/2;const q=b.getContext('2d');q.filter='blur(5px)';q.drawImage(i,-6,-6,b.width+12,b.height+12);BLUR[n]=b}
+ await document.fonts.load('900 50px PopX','₱');await document.fonts.load('900 50px Poppins');await document.fonts.load('800 50px Poppins');
+ const by=Object.fromEntries(T.shots.map(s=>[s.id,s]));
+ const ctx=(s,t)=>({d:s.d,L:s.lines,v:w=>{let m=0;for(const l of s.lines)if(l.who===w&&t>=l.s&&t<l.e){const k=(t-l.s)*T.fps,a=l.env[k|0]||0,b=l.env[(k|0)+1]||a;m=a+(b-a)*(k%1)}return m},of:id=>({...ctx(by[id],-1)})});
+ window.draw=(id,t,cap=1)=>{const s=by[id];g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.reset();g.save();S[id](g,t,ctx(s,t));g.restore();if(POST[id]){g.globalCompositeOperation='multiply';g.fillStyle=POST[id];g.fillRect(0,0,1080,1920);g.globalCompositeOperation='source-over'}if(cap)captions(g,t,s)};
+ window.frame=(id,t,q=.94)=>{draw(id,t);return c.toDataURL('image/jpeg',q).split(',')[1]}};window.ready=1</script>
