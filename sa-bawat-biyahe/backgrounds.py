@@ -32,6 +32,7 @@ WIDE={
 'w_sunset':'side view of rice fields, coconut palm trees and distant mountains at golden sunset, orange sky, asphalt road at the bottom',
 }
 NEG='people, person, human, man, woman, child, animal, text, letters, watermark, logo, blurry, lowres, frame, border'
+LIFT=dict(darkroad=1.75,bedroom=1.7,alley=1.3,homenight=1.35,w_night=1.4)   # night sets are opened up so the action reads
 if __name__=='__main__':
     p=StableDiffusionXLPipeline.from_pretrained(W+'/m/xl',torch_dtype=torch.bfloat16,variant='fp16');p.scheduler=EulerDiscreteScheduler.from_config(p.scheduler.config,timestep_spacing='trailing');p.unet.to(memory_format=torch.channels_last);p.set_progress_bar_config(disable=True)
     q=sys.argv[1:] or [k for k in [*P,*WIDE]]
@@ -41,4 +42,4 @@ if __name__=='__main__':
         t=time.time();w=n in WIDE;g=torch.Generator().manual_seed(int(s or 5))
         lat=p((WIDE if w else P)[n]+', '+ST,negative_prompt=NEG,width=1536 if w else 768,height=768 if w else 1344,num_inference_steps=5,guidance_scale=1.0,generator=g,output_type='latent').images;t1=time.time()
         with torch.no_grad(): im=p.vae.decode(lat/p.vae.config.scaling_factor).sample.float()
-        p.image_processor.postprocess(im)[0].save(f,quality=94);print(n,round(t1-t),round(time.time()-t),'s',flush=True)
+        p.image_processor.postprocess(im)[0].point(lambda v:round(255*(v/255)**(1/LIFT.get(n,1)))).save(f,quality=94);print(n,round(t1-t),round(time.time()-t),'s',flush=True)

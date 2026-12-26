@@ -20,3 +20,9 @@ for sid,tag,mn,ls in S:
     hold={'20a':1.6,'13e':1.2,'13d':1.5,'19d':2.2,'13g':1.2,'13h':2.2,'17c':.5,'15c':1.6,'10c':.4}.get(sid,.45)
     d=np.ceil(max(mn,end+hold-.28)*FPS)/FPS;out.append(dict(id=sid,tag=tag,d=d,t0=round(T,4),lines=L));T+=d
 json.dump(dict(fps=FPS,total=T,shots=out),open(W+'/timeline.json','w'));print(len(out),round(T,1),'s')
+
+# subtitles next to the film
+import json as _j,os as _o
+_T=_j.load(open(_o.environ['WORK']+'/timeline.json'));_f=lambda x:(lambda m:'%02d:%02d:%02d,%03d'%(m//3600000,m//60000%60,m//1000%60,m%1000))(round(x*1000))
+_L=[(s['t0'],l) for s in _T['shots'] for l in s['lines']]
+open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'sa_bawat_biyahe.srt'),'w').write('\n'.join(f"{i+1}\n{_f(t+l['s'])} --> {_f(t+l['e'])}\n{' '.join(w['w'] for w in l['words'])}\n" for i,(t,l) in enumerate(_L)))
