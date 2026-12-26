@@ -17,15 +17,18 @@ function visual(id,t,d,h){const Y=1090;
  if(id=='n3'){c.save();c.globalCompositeOperation='lighter';const p=eo((t-3.5)/2.5);[[-1,350],[0,45],[1,205]].forEach(([k,hh],i)=>{const x0=540+k*430,x1=540+k*(1-p)*330+Math.sin(t*1.5+i)*12*(1-p);const g=c.createLinearGradient(0,790,0,Y+200);g.addColorStop(0,col(hh,60,.75));g.addColorStop(1,col(hh,50,.12));c.fillStyle=g;c.beginPath();c.moveTo(x0-22,790);c.lineTo(x0+22,790);c.lineTo(x1+190,Y+180);c.lineTo(x1-190,Y+180);c.fill();c.fillStyle=col(hh,45,.4);c.beginPath();c.ellipse(x1,Y+180,190,50,0,0,7);c.fill()});c.restore();txt('3 GENERATIONS',540,Y+50,100,'#fff',{a:cl((t-5.8)*2)});txt('1 BIG SCREAM',540,Y+285,76,col(h,75),{a:cl((t-7)*2)})}
  if(id=='n2'){const a=t<4.2?170*eo(t/1):170*Math.exp(-(t-4.2)*2.2);wave(t,a,h,Y-20);txt('THEATERS WENT SILENT',540,Y+225,76,'#fff',{a:cl((t-6)*1.2)*.9})}
  if(id=='n1'){const a=30+190*eo((t-4)/3);wave(t,a,h,Y-10);txt('10+ YEARS. ONE CHEER.',540,Y+255,70,'#fff',{a:cl((t-6.5)*2)});}}
-function frame(T0,TL){const seg=TL.segs.find(s=>T0<s.end)||TL.segs.at(-1),id=seg.id,t=Math.max(0,T0-seg.start),d=seg.end-seg.start,o=D[id],h=o.h;
+function frame(T0,TL,bgImg){const seg=TL.segs.find(s=>T0<s.end)||TL.segs.at(-1),id=seg.id,t=Math.max(0,T0-seg.start),d=seg.end-seg.start,o=D[id],h=o.h;
  const quiet=id=='n2'?cl((t-4.2)/2):0;
  c.globalAlpha=1;const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,`hsl(${h},60%,${9-quiet*4}%)`);bg.addColorStop(1,`hsl(${h+25},65%,4%)`);c.fillStyle=bg;c.fillRect(0,0,W,H);
+ if(bgImg){const low=!['n5','n4','outro'].includes(id);c.save();c.globalAlpha=low?.95:id=='outro'?.4:.75;c.globalCompositeOperation='lighter';c.drawImage(bgImg,0,0);c.restore();
+  if(low){const g=c.createLinearGradient(0,1015,0,1420);g.addColorStop(0,`hsl(${h+12},60%,6%)`);g.addColorStop(1,`hsla(${h+12},60%,6%,0)`);c.fillStyle=g;c.fillRect(0,1015,W,405)}
+  c.save();c.globalCompositeOperation='color';c.fillStyle=col(h,45,id=='n4'?.9:.28);c.fillRect(0,0,W,H);c.restore()}
  glow(540+Math.sin(T0*.6)*160,800,950,h,.34*(1-quiet*.75));
  c.save();c.globalCompositeOperation='lighter';// projector beam from top
  for(let i=0;i<5;i++){const a=(i-2)*.2+Math.sin(T0*.5+i)*.07;const g=c.createLinearGradient(0,0,0,1700);g.addColorStop(0,col(h,75,.13*(1-quiet)));g.addColorStop(1,col(h,60,0));c.fillStyle=g;c.beginPath();c.moveTo(540,-60);c.lineTo(540+Math.tan(a-.045)*1700,1700);c.lineTo(540+Math.tan(a+.045)*1700,1700);c.fill()}
  for(let i=0;i<70;i++){const y=(R(i)*H-T0*(20+R(i+5)*50)*(1-quiet*.0))%H;c.fillStyle=col(h,80,.12+R(i+2)*.4);c.beginPath();c.arc(R(i+7)*W+Math.sin(T0+i)*25,(y+H)%H,1.5+R(i+4)*4,0,7);c.fill()}c.restore();
  let sh=o.n?Math.exp(-t*7)*22:0;c.save();c.translate(Math.sin(t*90)*sh,Math.cos(t*77)*sh);
- crowd(T0,id=='n1'?cl((t-4)/1.5):id=='n3'?cl((t-7)/1):id=='intro'?.45:id=='n2'?0:id=='outro'?.7:.12,h);
+ if(!bgImg)crowd(T0,id=='n1'?cl((t-4)/1.5):id=='n3'?cl((t-7)/1):id=='intro'?.45:id=='n2'?0:id=='outro'?.7:.12,h);
  if(id=='n1'&&t>4||id=='outro'){const tc=id=='n1'?t-4:t+8;for(let i=0;i<120;i++){const y=(R(i)*2200+tc*(260+R(i+1)*260))-2200;if(y<-20)continue;c.save();c.translate(R(i+3)*W+Math.sin(tc*2+i)*40,y%H);c.rotate(tc*4+i);c.fillStyle=col(R(i+8)*360,62,.9);c.scale(1,Math.cos(tc*6+i));c.fillRect(-10,-16,20,32);c.restore()}}
  if(o.n){const p=back(t/.45),mv=eo((t-.75)/.5);// number slams in, then docks
   c.save();c.translate(540+(-355)*mv,820+(-510)*mv);const z=(3-2*p)*(1-.62*mv);c.scale(z,z);c.globalAlpha=cl(t*8);txt('#'+o.n,0,0,560,col(h,64),{max:1400});c.restore();
