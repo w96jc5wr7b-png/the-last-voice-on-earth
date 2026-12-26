@@ -25,7 +25,7 @@ out=[];T=0;miss=0
 for sid,mn,o,ls in S:
     z=o.get('in',0);t=o.get('start',z+.3);L=[];end=0
     for who,tag,tx in ls:
-        k=key(who,tag,tx);f=f'{W}/vo2/{k}'
+        k=key(who,tag,tx);f=f'{W}/vo3/{k}'
         if os.path.exists(f+'.wav'):a,sr=sf.read(f+'.wav');d=len(a)/sr
         else:miss+=1;d=len(tx)*.063+.25;sr=1000;a=.3*np.ones(int(d*sr))
         n=int(d*FPS)+2;q=int(.03*sr);e=np.array([np.sqrt((a[max(0,int(i*sr/FPS)-q):int(i*sr/FPS)+q]**2).mean()) if int(i*sr/FPS)<len(a) else 0 for i in range(n)]);e=np.clip(e/(np.percentile(e,90)+1e-6),0,1)**.7;e[e<.16]=0

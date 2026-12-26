@@ -4,11 +4,16 @@
 import {S,POST,IMG,BLUR,captions} from './shots.js';import {M,ease} from './rig.js';const out=c.getContext('2d'),A=document.createElement('canvas'),B=document.createElement('canvas');for(const q of[A,B]){q.width=1080;q.height=1920}const ga=A.getContext('2d'),gb=B.getContext('2d');
 window.load=async(names,T)=>{for(const n of names){const i=new Image;i.src='/bg/'+n+'.jpg';await i.decode();IMG[n]=i;const b=document.createElement('canvas');b.width=i.width/2;b.height=i.height/2;const q=b.getContext('2d');q.filter='blur(5px)';q.drawImage(i,-6,-6,b.width+12,b.height+12);BLUR[n]=b}
  await document.fonts.load('900 50px PopX','₱');await document.fonts.load('900 50px Poppins');await document.fonts.load('800 50px Poppins');
+ const WHO={ivan:1,gela:2,jaja:3,angel:4,bf:5,pare:6,rider:7,nena:8,maam:9,suki:10,sir:11,lola:12,hold:13,seller:14},COV=new Set('1e 1g 2a 3a 3b 4b 5a 6a 6b 7b 8b 8d 10a 10c 13b 13h 15a 15b 16b 17a 19a'.split(' ')),HD={},CV={};
  const N=T.shots,by=Object.fromEntries(N.map(s=>[s.id,s])),last={};
  const ctx=(s,t)=>{const at=(w,j)=>{for(const l of s.lines)if(l.who===w&&t>=l.s&&t<l.e){const k=(t-l.s)*T.fps,i=k|0,a=l.m[i]?.[j]||0,b=l.m[i+1]?.[j]??a;return a+(b-a)*(k%1)}return 0};return{d:s.in+s.d,L:s.lines,v:w=>at(w,0),wide:w=>at(w,1),say:w=>s.lines.some(l=>l.who===w&&t>=l.s-.1&&t<l.e)?1:0,of:id=>({...ctx(by[id],-1)})}};
  const paint=(g,s,t)=>{const p=last[s.id];M.key=s.id;M.now=t;M.dt=p===undefined?0:t-p;last[s.id]=t;M.n={};if(M.dt<0||M.dt>.2)M.dt=0;
   const u=(t-s.in)/s.d,h=[...s.id].reduce((a,q)=>a*31+q.charCodeAt(0)|0,7),dir=h&1?u:1-u,n=(a,b)=>Math.sin(t*a+h)*.6+Math.sin(t*b+h*2)*.4,sh=/^(13d|17c|19b|19d|10c)$/.test(s.id)?1.9:1,z=1.018+.038*dir;     // a slow push or pull and a hand-held drift, never a dead frame
-  g.reset();g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.save();g.translate(540+n(.7,1.31)*4.5*sh,900+n(.9,1.73)*5*sh);g.scale(z,z);g.rotate(n(.5,1.1)*.0016*sh);g.translate(-540,-900);S[s.id](g,t,ctx(s,t));g.restore();
+  g.reset();g.fillStyle='#000';g.fillRect(0,0,1080,1920);g.save();g.translate(540+n(.7,1.31)*4.5*sh,900+n(.9,1.73)*5*sh);g.scale(z,z);g.rotate(n(.5,1.1)*.0016*sh);g.translate(-540,-900);
+  // coverage: the first line plays wide, each answer cuts to a close view of whoever is speaking
+  if(COV.has(s.id)){let j=-1;s.lines.forEach((l,i)=>{if(t>=l.s-.1)j=i});const o=s.lines[j],wide=j<1||(s.id==='13h'&&t>s.lines[1].e-.3),q=!wide&&HD[s.id]?.[WHO[o.who]];let cv=CV[s.id];if(M.dt<=0||wide||!q)CV[s.id]=null;
+   if(q){const zz=Math.min(1.75,Math.max(1.12,2.55/q[2])),X=Math.min(1080-540/zz,Math.max(540/zz,q[0]+(540-q[0])*.18)),Y=Math.min(1920-960/zz,Math.max(960/zz,q[1]+330/zz));if(!cv||cv[3]!==j)cv=[X,Y,zz,j];else{cv[0]+=(X-cv[0])*.05;cv[1]+=(Y-cv[1])*.05;cv[2]+=(zz-cv[2])*.05}CV[s.id]=cv;M.cam=cv;const zt=cv[2]*(1+.03*Math.min(1,(t-o.s)/3));M.inv=null;g.translate(540,960);g.scale(zt,zt);g.translate(-cv[0],-cv[1])}}
+  M.heads={};M.inv=g.getTransform().inverse();S[s.id](g,t,ctx(s,t));HD[s.id]=M.heads;g.restore();
   if(POST[s.id]){g.globalCompositeOperation='multiply';g.fillStyle=POST[s.id];g.fillRect(0,0,1080,1920);g.globalCompositeOperation='source-over'}};
  const LEN={dis:.55,fade:.8,flash:.5};
  window.film=(X,cap=1)=>{let i=N.findIndex(s=>X<s.t0+s.d-1e-6);if(i<0)i=N.length-1;const s=N[i],l=X-s.t0,k=LEN[s.tr],nx=N[i+1];

@@ -70,7 +70,7 @@ const knit=(g,x0,y0,x1,y1)=>{g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=1.5;for
 // person: feet on (0,0). p: {hip:[x,y], lean, tilt, f, hL,hR,fL,fR (targets; hands are relative to the hips, feet to the ground), bL,bR,kL,kR bends, front:'L'|'R'|'both'|''}
 export const HIP=-262,HS=.87;
 // ---- motion: every pose target runs through a spring, so changes flow, overshoot a little and settle; living noise and speech energy go on top
-export const M={now:0,dt:0,key:'',tag:'',n:{},st:{},gain:1};
+export const M={now:0,dt:0,key:'',tag:'',n:{},st:{},heads:{},inv:null};
 const wob=(t,a,b=0)=>Math.sin(t*.83+a*2.1+b)*.5+Math.sin(t*1.37+a*5.3+b*2)*.32+Math.sin(t*2.21+a*1.7)*.18;
 const FK={turn:12,nod:14,px:20,py:20,brow:14,bh:12,c:13,eye:26,wide:16,tear:5,sweat:6,fever:3,wideM:14};
 function alive(k,x,y,s,p,t){
@@ -85,6 +85,7 @@ function alive(k,x,y,s,p,t){
  const f={...f0};f.turn=(f0.turn||0)+wob(t*.7,z,5)*.07;f.nod=(f0.nod||0)+E*wob(t*3.4,z,6)*.4;f.bh=(f0.bh||0)+E*(.35+.4*wob(t*2.9,z,8));for(const n in FK)if(f[n]!==undefined&&!(n==='eye'&&f.eye===0&&S.v.eye===undefined))f[n]=sp(n,+f[n]||0,FK[n],1);
  if(f0.eye===0&&Math.abs(f.eye)<.1)f.eye=0;f.sway=(sp('sway',clamp(S.vx*(p.flip?-1:1)*.06,-26,26)+(S.v.tilt[1]||0)*26,7,.45));o.f=f;return o}
 export function person(g,k,x,y,s,p={},t=0){p=alive(k,x,y,s,p,t);
+ {const h=M.inv?M.inv.multiply(g.getTransform()):0;if(h&&!p.rot){const q=h.transformPoint(new DOMPoint(x+(p.hip[0]+(p.hx||0))*s*(p.flip?-1:1),y+(HIP+p.hip[1]-205*(k.tall||1)-134)*s*(k.size||1)));const z=s*(k.size||1)*h.d;if(!M.heads[k.seed]||z>M.heads[k.seed][2])M.heads[k.seed]=[q.x,q.y,z]}}
  g.save();g.translate(x,y);g.scale(s*(p.flip?-1:1)*(k.size||1),s*(k.size||1));if(p.rot){g.translate(0,p.pivot??0);g.rotate(p.rot);g.translate(0,-(p.pivot??0))}
  const br=Math.sin(t*2.1+(k.seed||0)*2)*2*(p.still?0:1),hip=[p.hip?.[0]||0,HIP+(p.hip?.[1]||0)],lean=p.lean||0,legs=k.legs||'#46536e';
  if(p.shadow!==0&&!p.rot){g.fillStyle=`rgba(10,10,30,${p.shadow??.3})`;g.beginPath();g.ellipse(hip[0]+36,2,140,19,0,0,7);g.fill()}

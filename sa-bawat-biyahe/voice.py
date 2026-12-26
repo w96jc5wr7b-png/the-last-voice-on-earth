@@ -12,11 +12,13 @@ def call(p,b=None):
             if e.code in(429,500,502,503) and k<4:time.sleep(3*2**k);continue
             raise SystemExit(f'{e.code} {m}')
 def make(who,tag,tx,out=None,seed=7,stab=.5):
-    v=CAST[who.strip('~#')];r=call(f"text-to-speech/{v['id']}/with-timestamps?output_format=mp3_44100_128",dict(text=f'[{tag}] {tx}',model_id='eleven_v3',seed=seed,voice_settings=dict(stability=stab,similarity_boost=.8,speed=v.get('speed',1.))))
+    v=CAST[who.strip('~#')];r=call(f"text-to-speech/{v['id']}/with-timestamps?output_format=mp3_44100_128",dict(text=f'[{tag}] '+tx.replace('Ivan','Iván'),model_id='eleven_v3',seed=seed,voice_settings=dict(stability=stab,similarity_boost=.8,speed=v.get('speed',1.))))
     f=out or f'{W}/vo2/{key(who,tag,tx)}';a,sr=sf.read(io.BytesIO(base64.b64decode(r['audio_base64'])));a=a if a.ndim==1 else a.mean(1)
+    if v.get('pitch'):                                  # younger voices: raised, same length
+        import subprocess;sf.write(f+'.t.wav',a,sr);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f+'.t.wav','-af',f"rubberband=pitch={2**(v['pitch']/12)}:pitchq=quality:formant=shifted",f+'.u.wav'],check=True);a,sr=sf.read(f+'.u.wav');os.remove(f+'.t.wav');os.remove(f+'.u.wav')
     al=r.get('alignment') or {};cs=list(zip(al.get('characters',[]),al.get('character_start_times_seconds',[]),al.get('character_end_times_seconds',[])));o=[];dep=0
     for c,s,e in cs:                                   # the acting note is not spoken: keep it out of the captions
-        dep+=c=='[';o+=[] if dep else [[c,s,e]];dep-=c==']'
+        dep+=c=='[';o+=[] if dep else [[{'á':'a'}.get(c,c),s,e]];dep-=c==']'
     while o and o[0][0].isspace():o.pop(0)
     n=np.abs(a);on=np.nonzero(n>n.max()*.03)[0];i,j=max(0,on[0]-int(.04*sr)),min(len(a),on[-1]+int(.12*sr));a=a[i:j]/max(1e-6,n.max())*.5
     k=int(.01*sr);a[:k]*=np.linspace(0,1,k);a[-k*3:]*=np.linspace(1,0,k*3)

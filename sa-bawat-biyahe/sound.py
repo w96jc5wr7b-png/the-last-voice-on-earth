@@ -150,7 +150,7 @@ for t in(1.,1.42):on('w1',filt(ding((69,)),300,900),t,.05)
 # ---- voices
 for s in TL['shots']:
     for l in s['lines']:
-        f=f"{W}/vo2/{l['wav']}"
+        f=f"{W}/vo3/{l['wav']}"
         if not os.path.exists(f):continue
         a,r0=sf.read(f);a=a if a.ndim==1 else a.mean(1);a=librosa.resample(a,orig_sr=r0,target_sr=SR) if r0!=SR else a;who=l['who']
         if '#' in who or who=='titser':a=norm(np.tanh(filt(a,380,3000,3)*5),.42)

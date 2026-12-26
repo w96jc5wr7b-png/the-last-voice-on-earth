@@ -1,379 +1,379 @@
 1
-00:00:00,900 --> 00:00:05,119
+00:00:00,900 --> 00:00:04,480
 Kuya, nasaan ka na? Hinihintay ka na namin! 'Yung dress ko, ha!
 
 2
-00:00:05,279 --> 00:00:09,435
+00:00:04,640 --> 00:00:08,803
 Pauwi na, bunso. Isang booking na lang, tapos uuwi na si Kuya.
 
 3
-00:00:13,650 --> 00:00:17,365
+00:00:13,017 --> 00:00:16,406
 Hindi niya alam... iyon na pala ang huling biyahe niya.
 
 4
-00:00:23,267 --> 00:00:24,840
+00:00:22,317 --> 00:00:24,126
 Kuya Ivan! Kuya Ivan!
 
 5
-00:00:26,167 --> 00:00:28,559
+00:00:25,217 --> 00:00:27,305
 Uy, Ivan! Ang aga mo na naman, ha!
 
 6
-00:00:28,719 --> 00:00:32,371
+00:00:27,465 --> 00:00:30,684
 Kailangan po, Aling Nena! Tatlo ang pinapaaral ko, eh!
 
 7
-00:00:32,983 --> 00:00:35,249
+00:00:31,300 --> 00:00:33,448
 Pare! Ang pogi natin ngayon, ah!
 
 8
-00:00:35,409 --> 00:00:38,305
+00:00:33,608 --> 00:00:36,198
 Matagal na, pare! Ngayon mo lang napansin?
 
 9
-00:00:38,917 --> 00:00:40,805
+00:00:36,800 --> 00:00:38,338
 Dahan-dahan lang po, Lola.
 
 10
-00:00:40,965 --> 00:00:43,672
+00:00:38,498 --> 00:00:42,045
 Naku, salamat, iho. Ang bait mong bata.
 
 11
-00:00:44,283 --> 00:00:45,289
+00:00:42,650 --> 00:00:43,581
 Delivery po!
 
 12
-00:00:45,449 --> 00:00:48,975
+00:00:43,741 --> 00:00:48,411
 O, Ivan! Ikaw pala ulit. Heto, sa'yo na 'yang sukli.
 
 13
-00:00:49,135 --> 00:00:51,275
+00:00:48,571 --> 00:00:50,474
 Uy, salamat po! Ingat po kayo!
 
 14
-00:00:51,883 --> 00:00:53,330
+00:00:51,083 --> 00:00:52,781
 Andiyan na si Kuya!
 
 15
-00:00:53,490 --> 00:00:55,882
+00:00:52,941 --> 00:00:54,945
 Sino'ng gutom? May pasalubong ako!
 
 16
-00:00:56,583 --> 00:00:59,668
+00:00:55,650 --> 00:00:58,312
 O, baon n'yo bukas. 'Wag puro softdrinks, ha.
 
 17
-00:00:59,828 --> 00:01:01,401
+00:00:58,472 --> 00:01:00,494
 Opo, Kuya! Thank you!
 
 18
-00:01:02,017 --> 00:01:06,677
+00:01:01,100 --> 00:01:04,863
 Kuya, malapit na 'yung birthday ko! Gusto ko, 'yung pink na dress, ha?
 
 19
-00:01:06,837 --> 00:01:10,552
+00:01:05,023 --> 00:01:08,639
 Oo naman! Basta para sa bunso ko. Promise 'yan ni Kuya.
 
 20
-00:01:14,167 --> 00:01:17,189
+00:01:12,250 --> 00:01:15,074
 Kuya... may babayaran po sana ako sa school.
 
 21
-00:01:17,349 --> 00:01:21,631
+00:01:15,234 --> 00:01:19,970
 Naku, Gela, sa susunod na linggo na lang, ha? Kapos pa tayo, eh.
 
 22
-00:01:21,791 --> 00:01:23,238
+00:01:20,130 --> 00:01:21,867
 Sige po. Okay lang.
 
 23
-00:01:24,350 --> 00:01:28,254
+00:01:22,983 --> 00:01:28,150
 Pag si Angel, oo agad. Pag ako, laging sa susunod na lang.
 
 24
-00:01:28,414 --> 00:01:31,184
+00:01:28,310 --> 00:01:31,035
 Hayaan mo na. Nandito naman ako, 'di ba?
 
 25
-00:01:32,000 --> 00:01:35,589
+00:01:31,850 --> 00:01:34,933
 Ibabalik ko rin naman 'to... bago pa malaman ni Kuya.
 
 26
-00:01:36,200 --> 00:01:37,899
+00:01:35,533 --> 00:01:37,154
 Kuya, 'yung baon ko po!
 
 27
-00:01:38,059 --> 00:01:40,451
+00:01:37,314 --> 00:01:39,663
 O, heto. Mag-aral kang mabuti, ha?
 
 28
-00:01:40,611 --> 00:01:41,113
+00:01:39,823 --> 00:01:40,302
 Opo!
 
 29
-00:01:47,617 --> 00:01:49,379
+00:01:46,817 --> 00:01:48,350
 Jaja, nasa school ka na?
 
 30
-00:01:49,539 --> 00:01:53,632
+00:01:48,510 --> 00:01:53,020
 Ah, o-opo, Kuya! Nagsisimula na po 'yung klase! Sige po, bye!
 
 31
-00:01:54,133 --> 00:01:57,722
+00:01:53,533 --> 00:01:57,841
 Gulay na naman? Ayoko niyan! Gusto ko, fried chicken!
 
 32
-00:01:57,802 --> 00:01:59,879
+00:01:57,921 --> 00:01:59,392
 Kumain ka na lang, puwede ba?
 
 33
-00:01:59,959 --> 00:02:01,784
+00:01:59,472 --> 00:02:01,744
 Oo nga! Ang arte-arte mo!
 
 34
-00:02:02,500 --> 00:02:04,388
+00:02:02,450 --> 00:02:05,451
 Kuya, o! Inaaway nila ako!
 
 35
-00:02:04,548 --> 00:02:08,137
+00:02:05,611 --> 00:02:09,724
 O, tama na 'yan. Sige na, bibili na si Kuya ng manok.
 
 36
-00:02:09,350 --> 00:02:14,766
+00:02:10,933 --> 00:02:16,113
 O, Ivan! Mukhang ang saya n'yo diyan, ah! Baka naman... mabayaran mo na 'ko, pare.
 
 37
-00:02:15,267 --> 00:02:20,494
+00:02:16,617 --> 00:02:20,538
 Pare, pasensya ka na. Heto lang muna ang kaya ko. Mahina ang biyahe ngayon, eh.
 
 38
-00:02:20,654 --> 00:02:24,054
+00:02:20,698 --> 00:02:24,556
 Sige, pare, okay lang. Basta pag nakaluwag ka, ha.
 
 39
-00:02:26,167 --> 00:02:28,370
+00:02:26,667 --> 00:02:29,063
 Naku, late na late na 'ko nito.
 
 40
-00:02:28,883 --> 00:02:32,598
+00:02:29,567 --> 00:02:32,931
 Ano ba 'yan, Kuya! Isang oras na 'kong naghihintay, oh!
 
 41
-00:02:32,758 --> 00:02:36,032
+00:02:33,091 --> 00:02:35,971
 Sorry po talaga, ma'am. Sobrang traffic po kasi.
 
 42
-00:02:38,833 --> 00:02:41,981
+00:02:38,783 --> 00:02:41,692
 Tapon na lahat 'to, oh! Sino'ng kakain niyan?!
 
 43
-00:02:42,141 --> 00:02:45,289
+00:02:41,852 --> 00:02:44,781
 Pasensya na po, sir. Ako na po ang magbabayad.
 
 44
-00:02:50,000 --> 00:02:52,959
+00:02:49,483 --> 00:02:53,935
 Kuryente... tubig... renta. Kaya ko pa 'to.
 
 45
-00:02:55,467 --> 00:02:58,552
+00:02:56,450 --> 00:02:59,387
 Kuya, ang init mo! 'Wag ka na kayang pumasok?
 
 46
-00:02:58,712 --> 00:03:01,041
+00:02:59,547 --> 00:03:01,966
 Kaya ko 'to. Sayang ang araw, eh.
 
 47
-00:03:05,350 --> 00:03:08,813
+00:03:06,267 --> 00:03:09,151
 Hoy! Magpapakamatay ka ba?! 'Wag kang mandamay, ha!
 
 48
-00:03:08,973 --> 00:03:11,050
+00:03:09,311 --> 00:03:11,614
 S-sorry po, boss... sorry po.
 
 49
-00:03:19,050 --> 00:03:22,072
+00:03:19,617 --> 00:03:22,156
 Kuya, malapit na ba tayo? Kanina pa 'to, ah.
 
 50
-00:03:22,232 --> 00:03:25,380
+00:03:22,316 --> 00:03:24,865
 Malapit na po, ma'am. Konting tiis na lang po.
 
 51
-00:03:28,783 --> 00:03:33,380
+00:03:28,267 --> 00:03:32,228
 Hello po? Adviser po ito ni Jaja. Tatlong linggo na po siyang absent.
 
 52
-00:03:33,540 --> 00:03:37,255
+00:03:32,388 --> 00:03:35,658
 Po? Ma'am... araw-araw ko po siyang binibigyan ng baon.
 
 53
-00:03:39,067 --> 00:03:42,404
+00:03:37,467 --> 00:03:42,641
 Milk tea... sine... Pang-tuition 'to ni Gela, ah.
 
 54
-00:03:47,217 --> 00:03:48,412
+00:03:47,450 --> 00:03:48,508
 Saan ka galing?
 
 55
-00:03:48,812 --> 00:03:50,637
+00:03:48,908 --> 00:03:51,594
 Sa... sa school po, Kuya.
 
 56
-00:03:51,037 --> 00:03:55,760
+00:03:51,994 --> 00:03:55,616
 Tumawag 'yung teacher mo. Tatlong linggo ka nang hindi pumapasok, Jaja!
 
 57
-00:03:56,167 --> 00:03:58,937
+00:03:56,017 --> 00:03:59,283
 Kuya, ayoko ng ulam! Ang pangit ng lasa!
 
 58
-00:03:59,237 --> 00:04:02,259
+00:03:59,583 --> 00:04:02,222
 At ikaw, Gela. Nasaan 'yung pang-tuition mo?
 
 59
-00:04:02,559 --> 00:04:04,006
+00:04:02,522 --> 00:04:04,499
 Kuya... ano kasi...
 
 60
-00:04:04,217 --> 00:04:12,027
+00:04:04,700 --> 00:04:13,019
 Araw-araw akong nasa kalsada! Umaraw, umulan, kahit inaapoy na 'ko ng lagnat, bumibiyahe ako! Para kanino? Para sa inyo!
 
 61
-00:04:13,833 --> 00:04:18,682
+00:04:14,833 --> 00:04:19,982
 Hindi ako nakatapos, alam n'yo 'yan. Kasi gusto ko... kayo ang makatapos.
 
 62
-00:04:19,182 --> 00:04:22,204
+00:04:20,482 --> 00:04:23,655
 Pagod na pagod na 'ko. Tao lang din si Kuya.
 
 63
-00:04:26,517 --> 00:04:28,531
+00:04:27,967 --> 00:04:30,970
 Kuya, sorry... sorry talaga.
 
 64
-00:04:28,691 --> 00:04:32,532
+00:04:31,130 --> 00:04:36,053
 Papasok na po ako, Kuya. Promise po. 'Wag ka nang umiyak.
 
 65
-00:04:33,633 --> 00:04:35,647
+00:04:37,167 --> 00:04:39,613
 Kuya, inom ka muna ng tubig.
 
 66
-00:04:36,047 --> 00:04:38,628
+00:04:40,013 --> 00:04:42,958
 Salamat, bunso. Halika nga kayo rito.
 
 67
-00:04:50,833 --> 00:04:53,477
+00:04:55,167 --> 00:04:57,515
 Ako naman ang magpapakain sa'yo, Kuya!
 
 68
-00:04:54,783 --> 00:04:57,616
+00:04:58,967 --> 00:05:01,251
 Birthday na ni bunso... 'yung dress niya.
 
 69
-00:04:58,517 --> 00:05:01,980
+00:05:02,167 --> 00:05:05,029
 Darating si Kuya, 'di ba? Dala niya 'yung dress ko?
 
 70
-00:05:02,140 --> 00:05:05,036
+00:05:05,189 --> 00:05:07,904
 Oo naman. Kailan ba hindi tumupad si Kuya?
 
 71
-00:05:05,650 --> 00:05:08,231
+00:05:08,517 --> 00:05:10,539
 Miss, magkano po 'yung pink na dress?
 
 72
-00:05:08,391 --> 00:05:11,161
+00:05:10,699 --> 00:05:13,299
 Two-five po, sir. Last piece na po 'yan.
 
 73
-00:05:14,667 --> 00:05:16,807
+00:05:16,800 --> 00:05:19,898
 Sakto! Matutuwa si bunso nito!
 
 74
-00:05:20,217 --> 00:05:23,806
+00:05:23,300 --> 00:05:26,825
 Isa pa? On the way naman sa bahay. Sige, last na 'to.
 
 75
-00:05:25,717 --> 00:05:27,416
+00:05:28,800 --> 00:05:31,005
 Kayo po ba si... Maria?
 
 76
-00:05:27,816 --> 00:05:29,578
+00:05:31,405 --> 00:05:33,576
 Ako na'ng sasakay. Tara.
 
 77
-00:05:31,083 --> 00:05:35,176
+00:05:35,083 --> 00:05:39,311
 Boss, saan po tayo banda? Parang wala nang dumadaan dito, ah.
 
 78
-00:05:35,776 --> 00:05:36,845
+00:05:39,911 --> 00:05:41,301
 Diretso lang.
 
 79
-00:05:40,950 --> 00:05:43,657
+00:05:45,417 --> 00:05:47,623
 'Wag kang gagalaw! Akin na'ng motor mo!
 
 80
-00:05:43,907 --> 00:05:50,142
+00:05:47,873 --> 00:05:53,999
 Kunin n'yo na po lahat! 'Wag n'yo lang po akong saktan... may mga kapatid po akong naghihintay!
 
 81
-00:05:56,550 --> 00:05:58,627
+00:06:00,400 --> 00:06:02,551
 Ate, hindi sumasagot si Kuya.
 
 82
-00:05:58,787 --> 00:06:01,494
+00:06:02,711 --> 00:06:05,268
 Tawagan mo ulit. Baka nagmamaneho lang.
 
 83
-00:06:03,200 --> 00:06:08,364
+00:06:06,983 --> 00:06:12,363
 Kuya? Nasaan ka na? Hindi pa namin hinihiwa 'yung cake... hinihintay ka namin.
 
 84
-00:06:18,667 --> 00:06:22,319
+00:06:22,667 --> 00:06:26,698
 Pasensya na, bunso... hindi na yata makakauwi si Kuya.
 
 85
-00:06:24,967 --> 00:06:26,729
+00:06:29,200 --> 00:06:30,830
 Ang tagal naman ni Kuya.
 
 86
-00:06:26,889 --> 00:06:30,037
+00:06:30,990 --> 00:06:34,313
 Baka sosorpresahin ka! Tara, salubungin natin.
 
 87
-00:06:31,350 --> 00:06:34,813
+00:06:35,617 --> 00:06:38,492
 Tulong! Tumawag kayo ng ambulansya! 'Yung rider, o!
 
 88
-00:06:39,917 --> 00:06:40,860
+00:06:44,117 --> 00:06:46,529
 Kuya! Kuya!
 
 89
-00:06:44,817 --> 00:06:48,028
+00:06:49,233 --> 00:06:53,827
 Kuya... gising na, Kuya. Ang ganda ng dress, o.
 
 90
-00:06:48,188 --> 00:06:51,525
+00:06:53,987 --> 00:06:57,512
 Pero aanhin ko 'to... kung wala ka na sa tabi ko?
 
 91
-00:07:01,617 --> 00:07:03,631
+00:07:06,033 --> 00:07:08,350
 Hindi biro ang maging rider.
 
 92
-00:07:04,517 --> 00:07:10,059
+00:07:09,067 --> 00:07:15,805
 Sa bawat biyahe, may pagod na hindi natin nakikita. May panganib na hindi inaasahan.
 
 93
-00:07:10,767 --> 00:07:15,742
+00:07:16,517 --> 00:07:22,275
 Sa likod ng bawat helmet, may taong nangangarap. May pamilyang naghihintay.
 
 94
-00:07:16,450 --> 00:07:21,173
+00:07:22,983 --> 00:07:27,726
 Hindi lang pagkain ang hatid nila. Buhay ng pamilya nila ang dala nila.
 
 95
-00:07:21,983 --> 00:07:27,903
+00:07:28,533 --> 00:07:35,148
 Kaya sa susunod na hihintayin mo ang order mo... tandaan mo, may naghihintay rin sa kanya.
