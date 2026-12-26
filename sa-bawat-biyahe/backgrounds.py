@@ -23,8 +23,8 @@ P={
 'alley':'narrow alley street in the philippines at dusk, purple orange sky, one flickering street light, closed metal roll up doors, concrete walls, empty road foreground, eerie',
 'darkroad':'empty dark provincial road at night in the philippines, single orange streetlight, tall grass and trees on both sides, wet asphalt foreground, moonlight, ominous, fog',
 'sunset':'straight country road in the philippines at golden sunset, rice fields on both sides, coconut palm trees, mountains, huge orange sky with clouds',
-'citynight':'manila city street at night seen from the middle of the road, colorful neon signs, bokeh lights, wet asphalt reflecting lights, electric posts with wires',
-'asphalt':'top down view of dark wet asphalt road surface at night, faint orange streetlight glow, cracks, texture',
+'citynight':'provincial town street at night in the philippines seen from the middle of the road, small closed sari-sari stores with rolled up shutters, low concrete houses, warm yellow street lamps, electric posts with tangled wires, parked tricycle, palm trees, no signs, no text',
+'asphalt':'top down photo of plain grey asphalt road surface at night, fine gravel texture, soft pale moonlight, slightly wet, flat, uniform, no objects',
 }
 WIDE={
 'w_morning':'side view of a row of small colorful filipino houses, sari-sari store, concrete fences, corrugated metal roofs, plants, coconut trees behind, electric posts, bright blue morning sky, long concrete sidewalk and road at the bottom',
@@ -32,7 +32,7 @@ WIDE={
 'w_sunset':'side view of rice fields, coconut palm trees and distant mountains at golden sunset, orange sky, asphalt road at the bottom',
 }
 NEG='people, person, human, man, woman, child, animal, text, letters, watermark, logo, blurry, lowres, frame, border'
-LIFT=dict(darkroad=1.75,bedroom=1.7,alley=1.3,homenight=1.35,w_night=1.4)   # night sets are opened up so the action reads
+LIFT=dict(darkroad=1.75,bedroom=1.7,alley=1.3,homenight=1.35,w_night=1.4,citynight=1.3)   # night sets are opened up so the action reads
 if __name__=='__main__':
     p=StableDiffusionXLPipeline.from_pretrained(W+'/m/xl',torch_dtype=torch.bfloat16,variant='fp16');p.scheduler=EulerDiscreteScheduler.from_config(p.scheduler.config,timestep_spacing='trailing');p.unet.to(memory_format=torch.channels_last);p.set_progress_bar_config(disable=True)
     q=sys.argv[1:] or [k for k in [*P,*WIDE]]

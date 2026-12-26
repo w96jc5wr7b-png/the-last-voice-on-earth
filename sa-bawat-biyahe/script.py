@@ -83,5 +83,5 @@ S=[
 ('21d',None,6,[('nar','Hindi lang pagkain o pasahero ang kanilang inihahatid. May pamilyang binubuhay at pangarap na hinahabol.',G)]),
 ('22',None,6,[]),
 ('23a',None,8,[('nar','Habang hinihintay natin ang ating mga order, may mga pamilyang naghihintay rin sa ligtas na pag-uwi ng mga rider.',G)]),
-('23b',None,6.5,[]),
+('23b',None,10.5,[]),
 ]
