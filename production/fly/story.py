@@ -1,10 +1,14 @@
 """WHAT IF YOU COULD FLY? - look, shots and motion. SHOTS[id]=(picture, motion)"""
 MAN=("a 28-year-old Filipino man with short slightly messy black hair, natural brown eyes of normal size, tan skin, light stubble, "
      "lean build, wearing a charcoal grey zip jacket over a white t-shirt and dark jeans")
-STYLE=(" Photorealistic cinematic film still that looks like a big-budget live-action movie with 3D visual effects: a real adult human with natural skin texture and pores, "
-       "real hair strands and subtle natural expression, true human anatomy and proportions, real fabric, physically accurate light, film colour grading, 35mm lens, "
-       "richly detailed real environment, vertical film frame. Not a drawing, not a cartoon, not a painting.")
+STYLE=(" Stylized-realistic 3D render from a next-generation video game cinematic, Unreal Engine 5 MetaHuman quality: a clearly human adult with a real face, natural proportions, "
+       "strand-by-strand hair, detailed skin, detailed fabric with real folds, big readable full-body gesture, bold saturated colours, dramatic coloured rim light, "
+       "richly detailed themed 3D set, vertical frame. Correct human anatomy and hands. Not flat 2D, not blocky, not a toy.")
 SHOTS={
+'f0':(f"A man hovers just above a packed plaza crowd whose mood has turned, dozens of adult hands reach up from below and grab at his sneakers and jeans, he looks down in alarm and pulls his legs up, arms out for balance, stormy orange light. The man is {MAN}.",
+ "The crowd surges and reaching hands grab at the man's shoes, he jerks his legs up and looks down in alarm, rising out of reach, camera pushes in."),
+'h4':(f"Wide shot, a man tumbles weightless and helpless in a black starry sky, both arms reaching out, back arched, mouth open, frost on his jacket, the glowing blue curve of the Earth far below, harsh white sunlight from one side. The man is {MAN}.",
+ "The man tumbles slowly in the black sky, his arms reach out for something to hold, ice crystals drift around him, the camera orbits slowly."),
 'k1':(f"A man glides low over a crystal-clear turquoise tropical sea at early morning, one hand trailing in the water and drawing a long line of spray, laughing with joy, white beach, palm trees and limestone islands behind him. The man is {MAN}.",
  "The man glides fast just above the sea, his fingers cut the water and throw up sparkling spray, he laughs, his hair blows, small waves roll."),
 'k2':(f"A man lands gently on the very top of a sharp snow-covered mountain peak, arms open wide, seen from behind at three-quarter view, a breathtaking range of sunlit mountains and valleys in every direction, brilliant blue sky. The man is {MAN}.",
@@ -13,20 +17,20 @@ SHOTS={
  "The man flies among the white birds, their wings beat slowly up and down, he turns his head to look at the nearest bird and smiles, clouds stream past."),
 'l2':(f"A man floats on his back above glowing pink and orange clouds at sunset, relaxed, eyes closed, peaceful smile, one hand brushing through the top of a cloud, huge warm sun on the horizon. The man is {MAN}.",
  "The man drifts peacefully on his back, his hand brushes slowly through the cloud leaving curls of vapour, he breathes out and smiles, the sun glows."),
-'e3':(f"Daytime in a big city plaza: a man hovers a few metres above a huge happy crowd of adults who cheer and raise their arms toward him, confetti in the air, he waves down at them with a shy proud smile, warm sunlight. The man is {MAN}.",
+'e3':(f"Daytime in a big city plaza: a man floats high in the air in the upper half of the frame, knees slightly bent and feet dangling with a wide gap of empty air below his shoes, waving with one arm raised and a proud smile; far below him in the lower third a huge happy crowd of adults cheers with raised arms, confetti in the air, warm sunlight. The man is {MAN}.",
  "The man hovers and waves to the crowd, the crowd cheers and waves their arms, confetti falls and spins in the sunlight, his jacket moves in the breeze."),
-'a1':(f"Seen from behind and slightly below, a man hovers in mid-air high above a vast dense Southeast Asian city at golden sunset, arms slightly away from his body, legs hanging relaxed, jacket flapping in the wind, long avenues with glowing traffic far below him, huge glowing clouds. The man is {MAN}.",
- "The man floats weightless above the city, his jacket and hair flap in the strong wind, he drifts slowly upward, clouds move, traffic lights flow far below."),
+'a1':(f"Hero shot, a man flies straight toward the camera high above a dense Southeast Asian city at golden sunset, one fist stretched out in front, huge excited grin, jacket and hair whipping back, glowing avenues full of traffic far below, orange and purple sky. The man is {MAN}.",
+ "The man rockets toward the camera with his fist forward, grinning, jacket and hair whipping hard in the wind, the city streams past below, camera pushes in."),
 'b1':("Side view of a small bedroom at early morning: a man in a white t-shirt and grey sweatpants lies on his back floating horizontally in the air half a metre above his bed, wide clear gap between his body and the mattress, a thin blanket sliding off him and hanging down, startled expression, soft sunlight through curtains. He is a 28-year-old Filipino man with short messy black hair, tan skin and light stubble.",
  "The man floats above the bed, slowly rising and falling, he opens his eyes and turns his head in shock, the hanging blanket sways, the curtain moves in the breeze."),
 'b2':("Close-up at floor level of two bare adult feet hovering a hand's width above a wooden bedroom floor, toes pointing down, a clear shadow on the floorboards below them, edge of an unmade bed behind, warm morning light, dust in the air.",
  "The two feet hover above the wooden floor and rise slowly higher, toes flex slightly, the shadow below grows softer, dust floats in the light."),
-'c1':(f"Street level view of a hopelessly gridlocked city avenue at midday, rows of cars, buses and jeepneys standing still in heat haze, while one man rises into the air above the car roofs, body upright, looking up at the sky with a grin, drivers leaning out of windows staring. The man is {MAN}.",
- "The man rises smoothly up into the air above the stopped cars, his jacket flutters, he looks up and smiles, drivers turn their heads to follow him, heat haze shimmers."),
+'c1':(f"Low angle street view of a gridlocked city avenue, packed cars, buses and colourful jeepneys, a man leaps up into the air above the car roofs with both arms thrown up, laughing, feet well off the ground, drivers lean out of windows and stare, bright midday sun. The man is {MAN}.",
+ "The man shoots up into the air above the stopped cars with his arms raised, laughing, drivers turn their heads, dust swirls, the camera tilts up fast."),
 'c2':(f"High aerial view from above and behind: a man flies horizontally over dense city rooftops, water tanks and laundry lines, arms swept back along his body, streets full of traffic far below, afternoon sun, strong sense of speed. The man is {MAN}.",
  "The man flies fast forward over the rooftops, buildings stream past below, his jacket and hair whip in the wind, he banks gently to the right."),
-'d1':(f"A man bursts upward out of the top of a thick white cloud into bright sunlight, thin mist streaming off his shoulders, looking up into the light with quiet amazement and the start of a smile, seen from chest up in three-quarter view. The man is {MAN}.",
- "The man rises up out of the cloud, vapour streams off his shoulders, he opens his eyes wide and breaks into a smile, his hair blows, sunlight flares."),
+'d1':(f"A man explodes upward out of the top of a white cloud, arms spread wide, head back, shouting with joy, mist bursting all around him, brilliant sun flare and deep blue sky, seen from the waist up. The man is {MAN}.",
+ "The man bursts up out of the cloud with his arms spreading wide, mist flies off him, he laughs and looks around in amazement, the camera orbits slowly."),
 'd2':("Extreme wide shot: a tiny lone human figure floating upright, seen from behind, above an endless sea of clouds at sunrise, towering golden cumulus on both sides, sunbeams, soft pink and blue sky, enormous scale, deep silence.",
  "The tiny figure floats still above the sea of clouds, the clouds roll slowly, sunbeams shift, slow camera push forward."),
 'e1':("Close-up over the shoulder of a person on a busy street holding up a smartphone in one hand, filming; on the phone screen a small man in a dark jacket is flying between two tall buildings, the same tiny figure is visible blurred in the real sky behind the phone, a red recording dot on screen.",
@@ -47,7 +51,7 @@ SHOTS={
  "The tiny man drifts almost motionless above the curved Earth, his jacket moves slowly, thin clouds slide far below, very slow camera pull back."),
 'h2':(f"Close-up of a man's face against a black sky, white frost on his eyebrows, eyelashes, stubble and hair, lips turning pale blue, eyes wide with fear, thin blue light of the Earth from below. The man is {MAN}.",
  "The man shivers, blinks slowly, his eyes move left and right in fear, his lips tremble, tiny ice crystals drift off his face."),
-'h3':(f"Extreme close-up in profile of a man struggling to breathe against a black sky, mouth open, a thin faint wisp of frozen breath, one hand at the base of his own throat, frost on his cheek and stubble. The man is {MAN}.",
+'h3':(f"Close-up of a man struggling to breathe against a black starry sky, mouth open, thin wisp of frozen breath, one hand on his own chest, frost on his hair and cheeks, cold blue rim light. The man is {MAN}.",
  "The man gasps for air, his chest and shoulders heave, a thin wisp of breath leaves his mouth and vanishes, his eyes squeeze shut."),
 'i1':("Close-up of one trembling male hand with frost on the knuckles holding a cracked smartphone covered in ice crystals, the dark screen shows only the large white words \"NO SIGNAL\", the curved blue Earth out of focus far below, black sky.",
  "The frosted hand trembles, ice crystals drift past, the phone screen flickers, the Earth glows softly below."),

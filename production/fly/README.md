@@ -1,6 +1,6 @@
 # What If You Could Fly?
 
-Vertical short (1080x1920, 24 fps, about 1:22). Wonder first (to 0:43), then the price, then the question. Photorealistic people.
+Vertical short (1080x1920, 24 fps, about 0:59). Wonder first (to 0:26), then the price, then the question. Stylised-realistic 3D humans, energetic narrator, a cut about every 2 seconds, word-by-word captions.
 
 Work folder holds `models/` and copies of these scripts:
 1. `voices.py` narration, `tl.py` timeline cut on the words (`t.json`, `words.json`)

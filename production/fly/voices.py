@@ -1,18 +1,18 @@
-"""Narration (ElevenLabs, same narrator as the earlier shorts). usage: voices.py [name ...]"""
+"""Narration (ElevenLabs). usage: voices.py [name ...]"""
 import json,subprocess,base64,sys,re,os
-N='nPczCjzI2devNBz1zQrb'
-L=[('a',"[intrigued, low] What if... you could fly?"),
-('b',"One morning, you wake up... and the bed isn't touching your back anymore. You can fly."),
-('c',"You skip the traffic. You cross the whole city, over the rooftops, and never pay for a ride again."),
-('k',"[delighted] Breakfast by the ocean. Lunch on a mountaintop. Anywhere on Earth... is yours."),
-('d',"Then you break through the clouds. [awed] And the world below looks nothing like the one you knew."),
-('l',"[warm, joyful] You race the birds. You touch the sunset. You have never felt this free."),
-('e',"[excited] Someone records you. And overnight... the whole world is cheering your name."),
-('f',"[tense] But then, the cheering turns into chasing. Governments send their helicopters. And they all want the same answer. How do you do it?"),
-('g',"So one day, you go where no one can follow. Higher than ever before."),
-('h',"[hushed] The sky turns black. Ice forms on your skin. You breathe in... and almost nothing comes."),
-('i',"You reach for your phone. No signal. No one knows you're up here. [whispers] And your hands are going numb."),
-('j',"[slow, serious] Would you still want to fly... if the sky had no safety net?")]
+N='TX3LPaxmHKxFdv7VOQHJ'   # Liam: energetic
+L=[('a',"[excited] What if you could FLY?!"),
+('b',"[excited] You wake up, and you're floating above your own bed!"),
+('c',"[excited] No traffic! No tickets! You just GO, right over the rooftops!"),
+('k',"[excited] Breakfast on the beach! Lunch on a mountaintop!"),
+('d',"[amazed] You blast through the clouds, and the whole world looks brand new!"),
+('l',"[happy] You race the birds! You ride the sunset!"),
+('e',"[excited] Someone films you, and overnight, the whole planet is cheering your name!"),
+('f',"[urgent] But then, the cheering turns into CHASING! Strangers! Helicopters! Governments! How do you do it?!"),
+('g',"So you go higher. Higher than EVER before!"),
+('h',"[tense] The sky turns black. Ice forms on your skin. You breathe in... and almost nothing comes."),
+('i',"You grab your phone. No signal. Nobody knows you're up here."),
+('j',"So... would you STILL want to fly, if the sky had no safety net?")]
 if __name__=='__main__':
   for i,(n,t) in enumerate(L):
     if (n not in sys.argv[1:]) if len(sys.argv)>1 else os.path.exists(f'vo/{n}.mp3'): continue
