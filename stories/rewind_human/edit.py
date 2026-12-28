@@ -1,8 +1,8 @@
-"""Style sample: lively voice, fast cuts, word-by-word captions on top. WORK=dir python edit.py timeline | mix | SEG k/n | join n OUT | still t,t PREFIX   (WORK holds hv/ and h3d/)"""
+"""Style sample: lively voice, fast cuts, small white subtitles at the bottom. WORK=dir python edit.py timeline | mix | SEG k/n | join n OUT | still t,t PREFIX   (WORK holds hv/ and h3d/)"""
 import sys,os,json,re,subprocess,numpy as np,cv2,soundfile as sf
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,f'{HERE}/../../production']
 import sound as S
-from story import BEATS,KEY
+from story import BEATS
 from PIL import Image,ImageDraw,ImageFont
 from scipy.signal import resample_poly
 MODE=sys.argv[1]; WK=os.environ['WORK']; SR=S.SR; W,H,FPS=1080,1920,30
@@ -50,23 +50,22 @@ def mix():
     env=np.convolve(np.abs(vo)[::480],np.ones(24)/24,'same'); dk=1-.55*np.clip(np.interp(np.arange(N),np.arange(len(env))*480,env)/.12,0,1); w=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
     y=np.stack([vo,vo],1)+w(mu*dk*.62,.009)+w(fx*(.55+.45*dk),.004); sf.write(f'{WK}/hmix.wav',np.tanh(y*1.05),SR)
 if MODE=='mix': mix(); sys.exit()
-# ---- captions: the words of the sentence appear as they are spoken; the newest is white, older ones dim, key words get an outlined box
-F=lambda n,s:ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{n}.otf',s); f1=F('ExtraBold',74); nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower()); CY=235; _c={}
-def cap(key,k):
-    if (key,k) in _c: return _c[key,k]
-    ws=[x[0] for x in L[key]['w']]; im=Image.new('RGBA',(W,360),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]; sp=26
-    for i,x in enumerate(ws):
-        if rows[-1] and sum(d.textlength(ws[j],f1)+sp for j in rows[-1])+d.textlength(x,f1)>W-150: rows.append([])
-        rows[-1].append(i)
-    for r,row in enumerate(rows):
-        x=(W-sum(d.textlength(ws[j],f1) for j in row)-sp*(len(row)-1))/2
-        for j in row:
-            q=d.textlength(ws[j],f1); y=24+r*102
-            if j<=k:
-                if j==k and nz(ws[j]) in KEY: d.rounded_rectangle((x-13,y-3,x+q+13,y+91),16,outline=(255,255,255,255),width=5,fill=(0,0,0,70))
-                d.text((x,y),ws[j],font=f1,fill=(255,255,255,255) if j==k else (214,220,232,235),stroke_width=6,stroke_fill=(8,8,18,235 if j==k else 215))
-            x+=q+sp
-    a=np.asarray(im).astype(np.float32); _c[key,k]=(a[...,2::-1],a[...,3:]/255); return _c[key,k]
+# ---- subtitles: small, white, Bebas Neue, soft black shadow, at the bottom; one short phrase at a time
+from PIL import ImageFilter
+F=lambda n,s:ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{n}.otf',s); f1=ImageFont.truetype(f'{HERE}/../../assets/fonts/BebasNeue-Regular.ttf',62); CY=1560; _c={}; SUB=[]
+for k,b in L.items():
+    w=b['w']; cur=[]; g=[]
+    for i,x in enumerate(w):
+        cur.append(i)
+        if len(cur)>=6 or re.search(r'[.?!,]$',x[0]) and len(cur)>2: g.append(cur); cur=[]
+    if cur: g=g[:-1]+[g[-1]+cur] if g and len(cur)<2 else g+[cur]
+    for n,ix in enumerate(g): SUB.append((w[ix[0]][1]-.04,w[g[n+1][0]][1]-.04 if n+1<len(g) else b['end']+.25,' '.join(w[i][0] for i in ix)))
+SUB=[(a,min(e,SUB[i+1][0]) if i+1<len(SUB) else e,x) for i,(a,e,x) in enumerate(SUB)]
+def cap(x):
+    if x not in _c:
+        sh=Image.new('L',(W,150),0); ImageDraw.Draw(sh).text((W/2+3,79),x,font=f1,fill=255,anchor='mm',stroke_width=5); sh=np.clip(np.asarray(sh.filter(ImageFilter.GaussianBlur(7))).astype(np.float32)/255*1.5,0,.85)
+        tx=Image.new('L',(W,150),0); ImageDraw.Draw(tx).text((W/2,75),x,font=f1,fill=255,anchor='mm'); _c[x]=(np.asarray(tx).astype(np.float32)/255,sh)
+    return _c[x]
 cache={}
 def frames(s):
     if s not in cache:
@@ -84,7 +83,7 @@ def tape(im,t):
     for _ in range(8): y=r.integers(0,H-90); h=r.integers(8,70); o[y:y+h]=np.roll(o[y:y+h],int(r.integers(-90,90)),1)
     o[::4]*=.74; p=Image.new('RGBA',(W,200),(0,0,0,0)); g=ImageDraw.Draw(p)
     for k in range(2): x=300+k*62; g.polygon([(x+58,50),(x+58,140),(x,95)],fill=(255,255,255,255),outline=(0,0,0,255))
-    g.text((450,95),'REWIND',font=F('ExtraBold',84),fill=(255,255,255,255),anchor='lm',stroke_width=6,stroke_fill=(0,0,0,255)); a=np.asarray(p).astype(np.float32); al=a[...,3:]/255; o[1380:1580]=o[1380:1580]*(1-al)+a[...,2::-1]*al; return o
+    g.text((450,95),'REWIND',font=F('ExtraBold',84),fill=(255,255,255,255),anchor='lm',stroke_width=6,stroke_fill=(0,0,0,255)); a=np.asarray(p).astype(np.float32); al=a[...,3:]/255; o[1180:1380]=o[1180:1380]*(1-al)+a[...,2::-1]*al; return o
 def zoomblur(im,k):
     a=im.copy(); 
     for j in range(1,5): z=1+k*j*.035; w,h=int(W/z),int(H/z); a+=cv2.resize(im[(H-h)//2:(H+h)//2,(W-w)//2:(W+w)//2],(W,H))
@@ -96,9 +95,8 @@ def compose(i):
     if n<4 and i>4: im=zoomblur(im,(4-n)*.9)
     if m<=2 and t<DUR-.2: im=zoomblur(im,(3-m)*1.1)
     if p['id']=='R' and m<=3 or p['id']=='car' and n<3: im+=80*(1 if n>3 else (3-n)/3)
-    b=L[p['line']]; k=max([j for j,x in enumerate(b['w']) if x[1]<=t+.04],default=-1)
-    if k>=0:
-        rgb,al=cap(p['line'],k); im[CY:CY+360]=im[CY:CY+360]*(1-al)+rgb*al
+    for a,e,x in SUB:
+        if a<=t<e: tx,sh=cap(x); z=im[CY:CY+150]*(1-sh[...,None]); im[CY:CY+150]=z*(1-tx[...,None])+255*tx[...,None]
     return np.clip(im,0,255).astype(np.uint8)
 if MODE=='still':
     for x in sys.argv[2].split(','): cv2.imwrite(f'{sys.argv[3]}_{float(x):05.2f}.jpg',compose(int(float(x)*FPS)))

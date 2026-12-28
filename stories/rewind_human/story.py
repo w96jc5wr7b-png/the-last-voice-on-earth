@@ -10,4 +10,3 @@ BEATS=[
  ('g',"But every time you press it, somebody else pays.",.35,[('pay',1)]),
  ('h',"So, would you still press it?",.9,[('ask',1)]),
 ]
-KEY={'rewind','hours','coffee','boss','click','never','dodge','car','dream','perfect','again','somebody','pays','press'}
