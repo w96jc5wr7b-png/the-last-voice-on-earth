@@ -16,6 +16,7 @@ All three parts are finished as blocky, Roblox-style 3D animations (`episodes/`)
   - `sound.py`, `edit.py` - original synthesised score and effects, camera moves, captions, final cut
   - `thumbnails.py`, `depth.py`, `run_all.sh` - covers, depth maps, batch runner
   - `tests/` - small voice model checks (both ran)
+- `shorts/never-breathe/` - standalone short *What If You Never Needed to Breathe?*: script, narration, edit (`make.sh` builds it), finished video and posting text. Its scenes are in `blocky/partdeep.js`
 - `drafts/the-room-i-dont-remember/story.py` - an earlier, set-aside story (script and shot list)
 
 Scripts run from a working folder that holds `models/`. `voice.py` takes that folder in `WORK`;
