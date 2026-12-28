@@ -6,11 +6,11 @@
 You could go anywhere. Do anything. Hear everything. And then you go home.
 Would you choose to be invisible if it meant nobody could ever see you again?
 STORYVOID: Where Every Story Hides a Secret.
-Blocky 3D animation with an AI-generated voice. Fan-style animation, not affiliated with Roblox.
-#whatif #robloxanimation #storytime
+3D animation with an AI-generated voice. Characters and motion capture: Microsoft Rocketbox (MIT License).
+#whatif #3danimation #storytime
 
 **Facebook Reels caption:**
 Free museum. First class. The biggest stage in the world. 👀 Then he went home. Would you still choose it? Follow STORYVOID for more.
-#StoryVoid #WhatIf #RobloxAnimation #Reels
+#StoryVoid #WhatIf #3DAnimation #Reels
 
 **Pinned comment:** Be honest: would you take the power? YES or NO 👇

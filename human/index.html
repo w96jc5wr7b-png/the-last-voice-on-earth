@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE,clash} from './cast.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const wait=o=>new Promise(r=>setTimeout(r,o));
+window.start=async(film,id,W,H,dur,words,end)=>{await document.fonts.load('900 40px Inter');await document.fonts.ready;const {SHOTS}=await import(`./${film}.js`);
+ const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1;document.body.append(r.domElement);
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,W/H,.05,200);C.layers.enable(1);S.add(C);S.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.3;
+ const at=(re,d=0,n=0)=>{const m=words.filter(w=>re.test(w[0].toLowerCase()));return m[n]?m[n][1]:d};
+ const tick=await SHOTS[id]({S,C,r,dur,at,end});window.cur={S,C,tick};
+ window.frame=(t,q=.93)=>{tick(t);(C.userData.post||[]).forEach(f=>f());r.render(S,C);return r.domElement.toDataURL('image/jpeg',q).split(',')[1]};window.frame(0);window.clash=t=>{tick(t);S.updateMatrixWorld(true);return clash()}};window.ready=1</script>
