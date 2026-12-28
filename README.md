@@ -16,6 +16,7 @@ All three parts are finished as blocky, Roblox-style 3D animations (`episodes/`)
   - `sound.py`, `edit.py` - original synthesised score and effects, camera moves, captions, final cut
   - `thumbnails.py`, `depth.py`, `run_all.sh` - covers, depth maps, batch runner
   - `tests/` - small voice model checks (both ran)
+- `kanto-driver/` - a separate 3D ride-hailing driving game for the browser
 - `drafts/the-room-i-dont-remember/story.py` - an earlier, set-aside story (script and shot list)
 
 Scripts run from a working folder that holds `models/`. `voice.py` takes that folder in `WORK`;
