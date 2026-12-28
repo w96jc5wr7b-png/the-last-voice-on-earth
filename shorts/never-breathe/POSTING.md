@@ -6,7 +6,7 @@
 No tank. No mask. No limits. You race dolphins, ride a whale, and stand at the deepest place on Earth. Then the ground ends, and below it is a city.
 If you could explore a world humans were never meant to enter, would you go deeper?
 STORYVOID: Where Every Story Hides a Secret.
-Blocky 3D animation with AI-generated voices. Fan-style animation, not affiliated with Roblox.
+3D animation with an AI-generated voice.
 #shorts #whatif #ocean #scifi #mystery
 
 **Facebook Reels caption:**

@@ -63,7 +63,7 @@ def mixdown():
         if n>0: b[i:i+n]+=x[:n]*g
     for l in L:
         x=resample_poly(l['a'],SR//1000,l['sr']//1000); x=filt(x,70); x=x*.135/np.sqrt((x[np.abs(x)>.01]**2).mean()); put(vo,S.verb(x,1.3,.07),l['t0'])
-    turn=st['edge']; B=60/104*1.0; bar=4*B
+    turn=st['edge']; B=60/122; bar=4*B
     # --- the gift: D major, marimba over warm pads, growing with every new wonder
     ch=[(50,57,62,66),(47,54,62,66),(43,50,59,66),(45,52,61,64)]; m0=wd('dive','dive'); k=0; tt=m0
     put(mus,fade(pad(m0+.4,[n2f(x) for x in(38,45,50)],700),.01,.4),0,.07)
@@ -132,25 +132,41 @@ for a,b in zip(caps,caps[1:]): a[1]=min(a[1],b[0])
 caps[-1][1]+=.5
 srt=lambda x:f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 if MODE=='join': open(f'{OUT}/captions.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
-BIG={'hook','deeper'}; CAPY={'deeper':395,'whale':1500,'light2':1500,'city':1450,'free':1440,'stars':1500,'doors':1560,'hand':1500,'jacket':1450,'deep':1500}
+KEY=re.compile(r"^(never|breathe|hour|incredible|tank|mask|limits|dolphins|whale|waves|alive|light|ruins|deepest|beautiful|city|abandoned|tall|fingers|carving|jacket|on|another|gift|invitation|never|deeper)$")
 _c={}
-def cap(words,hot,size):
+def cap(words,hot,size):                     # words appear as they are spoken; the current one is bright, key words get a thin frame
     k=(tuple(words),hot,size)
     if k not in _c:
-        f=F(size); im=Image.new('RGBA',(W,300),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]
+        f=F(size); im=Image.new('RGBA',(W,360),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]
         for i,x in enumerate(words):
-            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f)>W-190: rows.append([])
+            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f)>W-200: rows.append([])
             rows[-1].append(i)
         for r,row in enumerate(rows):
-            x=(W-d.textlength(' '.join(words[j] for j in row),f))/2
-            for j in row: d.text((x,20+r*size*1.22),words[j],font=f,fill=(255,205,64) if j==hot else (255,255,255),stroke_width=7,stroke_fill=(2,18,28,235)); x+=d.textlength(words[j]+' ',f)
+            x=(W-d.textlength(' '.join(words[j] for j in row),f))/2; y=24+r*size*1.36
+            for j in row:
+                n=d.textlength(words[j],f)
+                if j<=hot:
+                    if KEY.match(nz(words[j])): d.rounded_rectangle((x-15,y-4,x+n+15,y+size*1.2),8,fill=(4,40,58,190 if j==hot else 120),outline=(120,236,255,255 if j==hot else 150),width=4)
+                    d.text((x,y),words[j],font=f,fill=(255,255,255,255) if j==hot else (214,230,238,205),stroke_width=5,stroke_fill=(2,18,28,235 if j==hot else 170))
+                x+=n+d.textlength(' ',f)
         a=np.asarray(im).astype(np.float32); _c[k]=(a[...,2::-1],a[...,3:]/255)
     return _c[k]
+# tilted sign cards: shot -> (moment, text, card colour, tilt, height on screen)
+SIGN={'hour':(wd('hour','hour',1.6)-.1,'1 HOUR. NO AIR.',(255,206,74),5,1230),'free':(wd('free','limits',1.7)-.1,'NO LIMITS',(255,112,86),-5,1230),'floor':(st['floor']+.35,'DEEPEST PLACE ON EARTH',(126,224,255),4,1290),'city':(wd('city','city',1.)-.05,'NOT ON ANY MAP',(236,244,246),-4,1290),'doors':(st['doors']+.35,'NOT BUILT FOR HUMANS',(236,244,246),4,1330)}; _s={}
+def sign(s,t):
+    a,tx,c,r,y=SIGN[s]; u=t-a; z=en[s]-t
+    if u<0 or z<0: return None
+    q=round(min(1.,u/.16)*(1+.16*max(0,1-abs(u-.17)/.1)),2)
+    if q<.05: return None
+    if (s,q) not in _s:
+        f=F(66); w=int(f.getlength(tx))+90; h=134; im=Image.new('RGBA',(w+40,h+40),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((28,30,w+28,h+30),22,fill=(0,10,18,110)); d.rounded_rectangle((12,12,w+12,h+12),22,fill=c); d.text((12+w/2,12+h/2),tx,font=f,fill=(10,18,28),anchor='mm')
+        im=im.resize((max(2,int(im.width*q)),max(2,int(im.height*q))),Image.LANCZOS).rotate(r,expand=True,resample=Image.BICUBIC); im=im.crop(((im.width-W)//2,0,(im.width-W)//2+W,im.height)) if im.width>W else im; f=np.asarray(im).astype(np.float32); _s[s,q]=(f[...,2::-1],f[...,3:]/255)
+    return _s[s,q]+(y,)
 # depth counter: passes the deepest point known on Earth and keeps counting
 DEP={'dive':(0,6),'hour':(6,9),'amaze':(9,12),'free':(14,18),'dolph':(12,16),'whale':(25,48),'diver':(48,190),'glow':(900,2600),'wonder':(2600,4100),'ruins':(6400,7900),'floor':(10840,10935),'stars':(10935,10935),'edge':(10935,10935),'city':(10935,11420),'street':(11420,11780),'doors':(11780,11790),'hand':(11790,11790),'carve':(11810,11812),'jacket':(11812,11812),'light1':(11812,11812)}
 def hud(s,u,t):
     if s=='hook': return None
-    f1,f2=F(30),F(74); a='DEPTH'; hot=False
+    f1,f2=F(28),F(62); a='DEPTH'; hot=False
     if s=='hour':
         a='TIME UNDERWATER'; w=[wd('hour','minute',.2),wd('hour','minutes',1.2,1),wd('hour','hour',2.2)]; v=0
         for x,p,q in zip(w,(0,60,600),(60,600,3600)):
@@ -190,9 +206,10 @@ def compose(i):
     if n and s in SOFT and t-a<.24: p,pa,_=shots[n-1]; u=(t-a)/.24; im=im*u+raw(p,t-pa)*(1-u)
     im*=vig; h=hud(s,(t-a)/(b-a),t)
     if CARD-t<.18: im*=(CARD-t)/.18
-    if h: over(im,h,150)
+    if h: over(im,h,1490)
+    if s in SIGN and (g:=sign(s,t)): rgb,al,y=g; hh,ww=al.shape[:2]; y-=hh//2; x=(W-ww)//2; im[y:y+hh,x:x+ww]=im[y:y+hh,x:x+ww]*(1-al)+rgb*al
     for c0,c1,ws,ts in caps:
-        if c0<=t<c1: over(im,cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),84 if s in BIG else 68),CAPY.get(s,1330)-60,min(1,(t-c0)/.07))
+        if c0<=t<c1: over(im,cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),92 if s in('hook','deeper') else 78),200,min(1,(t-c0)/.05))
     return np.clip(im,0,255).astype(np.uint8)
 name=f'{OUT}/storyvoid_never_breathe.mp4'; TOT=int(DUR*FPS)
 if MODE=='slice':
