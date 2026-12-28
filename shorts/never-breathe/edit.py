@@ -7,7 +7,7 @@ from sound import *
 import sound as S, soundfile as sf
 from scipy.signal import resample_poly
 MODE=sys.argv[1]; os.chdir(os.environ['WORK']); OUT=os.environ.get('OUT','out'); os.makedirs(OUT,exist_ok=True); W,H,FPS=1080,1920,30
-nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
+NUM={'1':'one','10':'ten','7':'seven'}; nz=lambda s:(lambda x:NUM.get(x,x))(re.sub(r'[^a-z0-9]','',s.lower()))
 def align(tx,hyp,d):
     """time for every scripted word, from the transcription where it agrees"""
     w=tx.split(); a=[nz(x) for x in w]; b=[nz(x[0]) for x in hyp]; st=[None]*len(w); en=[None]*len(w)
