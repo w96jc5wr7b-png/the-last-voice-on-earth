@@ -8,9 +8,15 @@ sp_=importlib.util.spec_from_file_location('lives_story',ROOT+'/stories/alternat
 MODE=sys.argv[1]; E=7; os.chdir(os.environ['WORK']); OUT=os.environ.get('OUT','out'); os.makedirs(OUT,exist_ok=True); V3D=os.environ.get('V3D')
 W,H,FPS=1080,1920,30; SR=S.SR; LINES=story.EPISODES[E]['lines']; NAR='me'; SPOKEN={'r'}
 t=.15; L=[]
+def words(i):                         # the transcriber writes numbers as digits; give them back as spoken words
+    out=[]
+    for w,a,b in json.load(open(f'vo/e{E}_{i:02d}.json')):
+        if w.startswith('50'): m=a+(b-a)*.45; out+=[['Fifty',a,m],['thousand',m,b]]
+        elif not re.match(r'^[,.]?0+[,.]?$',w): out.append([w,a,b])
+    return out
 for i,(sp,tx,pa,sh) in enumerate(LINES):
     a,sr=sf.read(f'vo/e{E}_{i:02d}.wav'); a=resample_poly(a,SR//1000,sr//1000)
-    L.append(dict(i=i,sp=sp,tx=tx,sh=sh,a=a,t0=t,t1=t+len(a)/SR,words=json.load(open(f'vo/e{E}_{i:02d}.json')))); t+=len(a)/SR+pa
+    L.append(dict(i=i,sp=sp,tx=tx,sh=sh,a=a,t0=t,t1=t+len(a)/SR,words=words(i))); t+=len(a)/SR+pa
 CARD=t; DUR=t+2.2; shots=[]
 for l in L:
     if not shots or shots[-1][0]!=l['sh']: shots.append([l['sh'],max(0,l['t0']-.15),0])
@@ -126,7 +132,7 @@ if MODE=='mix':
     put(fx,whoosh(1.4),st['s'],.07); put(fx,chime((84,88,91,96,100),.08,3.),st['s']+fin['s']-.05,.2); put(fx,S.boom(),st['s']+fin['s']+.35,.14)
     e_=np.convolve(np.abs(vo)[::480],np.ones(30)/30,'same'); duck=1-.5*np.clip(np.interp(np.arange(N),np.arange(len(e_))*480,e_)/.05,0,1)
     wide=lambda x,d:np.stack([x,np.roll(x,int(d*SR))],1)
-    mix=np.stack([vo,vo],1)+wide(mus*duck,.011)+wide(fx*(.6+.4*duck),.004); mix*=np.minimum(1,(DUR-np.arange(N)/SR)/.8)[:,None]; sf.write(f'{OUT}/e{E}_mix.wav',np.tanh(mix*.95),SR)
+    mix=np.stack([vo,vo],1)+wide(mus*duck*1.4,.011)+wide(fx*(.6+.4*duck),.004); mix*=np.minimum(1,(DUR-np.arange(N)/SR)/.8)[:,None]; sf.write(f'{OUT}/e{E}_mix.wav',np.tanh(mix*.95),SR)
     full=lambda b:float(20*np.log10(np.sqrt((b**2).mean())+1e-9)); print('levels dB  voice %.1f  music %.1f  effects %.1f'%(full(vo),full(mus*duck),full(fx))); sys.exit()
 name=f'{OUT}/storyvoid_alternate_lives.mp4'
 if MODE.startswith('join'):
