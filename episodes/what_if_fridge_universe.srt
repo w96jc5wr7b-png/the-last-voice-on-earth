@@ -1,5 +1,5 @@
 1
-00:00:00,236 --> 00:00:02,010
+00:00:00,236 --> 00:00:01,855
 What if your refrigerator...
 
 2
@@ -7,7 +7,7 @@ What if your refrigerator...
 contained an entire universe?
 
 3
-00:00:03,884 --> 00:00:06,359
+00:00:03,884 --> 00:00:06,248
 One night, a man named Daniel opened his refrigerator
 
 4
@@ -19,15 +19,15 @@ to grab some milk.
 But something caught his attention.
 
 6
-00:00:09,449 --> 00:00:11,600
+00:00:09,449 --> 00:00:11,471
 Behind a bottle of water, he noticed...
 
 7
-00:00:11,481 --> 00:00:12,533
+00:00:11,481 --> 00:00:12,497
 a tiny city.
 
 8
-00:00:12,507 --> 00:00:16,549
+00:00:12,507 --> 00:00:16,439
 There were buildings, roads, cars, and thousands
 
 9
@@ -39,7 +39,7 @@ of tiny people living their lives.
 At first, Daniel thought he was hallucinating.
 
 11
-00:00:20,865 --> 00:00:23,469
+00:00:20,865 --> 00:00:23,347
 But when he moved the bottle, the tiny people
 
 12
@@ -47,11 +47,11 @@ But when he moved the bottle, the tiny people
 started running.
 
 13
-00:00:24,407 --> 00:00:25,526
+00:00:24,407 --> 00:00:25,493
 Some were screaming.
 
 14
-00:00:25,503 --> 00:00:27,217
+00:00:25,503 --> 00:00:27,057
 Others were pointing...
 
 15
@@ -67,7 +67,7 @@ Then one tiny person held up a sign.
 It said, "PLEASE DON'T CLOSE THE DOOR."
 
 18
-00:00:34,054 --> 00:00:36,209
+00:00:34,054 --> 00:00:36,143
 Daniel decided to leave the refrigerator open
 
 19
@@ -79,7 +79,7 @@ and watch.
 The next morning, the tiny city had grown.
 
 21
-00:00:39,923 --> 00:00:42,813
+00:00:39,923 --> 00:00:42,716
 There were new buildings, roads, and even a huge
 
 22
@@ -87,19 +87,19 @@ There were new buildings, roads, and even a huge
 tower.
 
 23
-00:00:43,413 --> 00:00:44,971
+00:00:43,413 --> 00:00:44,895
 But something strange happened.
 
 24
-00:00:44,905 --> 00:00:48,148
+00:00:44,905 --> 00:00:47,988
 Whenever Daniel moved something inside the refrigerator,
 
 25
-00:00:47,998 --> 00:00:50,252
+00:00:47,998 --> 00:00:50,235
 the tiny world experienced disasters.
 
 26
-00:00:50,245 --> 00:00:53,440
+00:00:50,245 --> 00:00:53,280
 A spilled glass of water became a massive flood.
 
 27
@@ -107,11 +107,11 @@ A spilled glass of water became a massive flood.
 A dropped ice cube became a deadly meteor.
 
 28
-00:00:56,052 --> 00:00:58,536
+00:00:56,052 --> 00:00:58,451
 And when Daniel accidentally closed the refrigerator
 
 29
-00:00:58,461 --> 00:01:00,792
+00:00:58,461 --> 00:01:00,632
 door, their entire world...
 
 30
@@ -127,7 +127,7 @@ He started feeling guilty.
 So he decided to help them.
 
 33
-00:01:05,683 --> 00:01:08,470
+00:01:05,683 --> 00:01:08,335
 He carefully placed a tiny piece of bread inside
 
 34
@@ -143,7 +143,7 @@ The people celebrated.
 But then, Daniel noticed something terrifying.
 
 37
-00:01:14,088 --> 00:01:16,441
+00:01:14,088 --> 00:01:16,300
 Thousands of tiny people were gathering around
 
 38
@@ -151,7 +151,7 @@ Thousands of tiny people were gathering around
 the bread.
 
 39
-00:01:17,167 --> 00:01:18,840
+00:01:17,167 --> 00:01:18,680
 They were building something.
 
 40
@@ -159,7 +159,7 @@ They were building something.
 A giant statue.
 
 41
-00:01:20,261 --> 00:01:21,371
+00:01:20,261 --> 00:01:21,222
 And it looked...
 
 42
@@ -167,7 +167,7 @@ And it looked...
 exactly like him.
 
 43
-00:01:23,368 --> 00:01:25,830
+00:01:23,368 --> 00:01:25,820
 Suddenly, his refrigerator started shaking!
 
 44
@@ -175,7 +175,7 @@ Suddenly, his refrigerator started shaking!
 Daniel stepped back.
 
 45
-00:01:27,428 --> 00:01:30,183
+00:01:27,428 --> 00:01:30,080
 Then he heard a strange voice, coming from behind
 
 46
@@ -183,7 +183,7 @@ Then he heard a strange voice, coming from behind
 him.
 
 47
-00:01:30,752 --> 00:01:30,933
+00:01:30,752 --> 00:01:30,878
 Hey!
 
 48
@@ -191,23 +191,23 @@ Hey!
 Stop playing with that!
 
 49
-00:01:32,738 --> 00:01:33,998
+00:01:32,738 --> 00:01:33,838
 He turned around.
 
 50
-00:01:33,848 --> 00:01:35,961
+00:01:33,848 --> 00:01:35,826
 A little boy was standing in the kitchen, staring
 
 51
-00:01:35,836 --> 00:01:36,680
+00:01:35,836 --> 00:01:36,520
 at him.
 
 52
-00:01:36,530 --> 00:01:39,374
+00:01:36,530 --> 00:01:39,214
 The boy was holding a much smaller refrigerator.
 
 53
-00:01:39,224 --> 00:01:40,475
+00:01:39,224 --> 00:01:40,315
 And inside it...
 
 54
@@ -219,7 +219,7 @@ was Daniel's entire world.
 The boy smiled, and whispered:
 
 56
-00:01:43,618 --> 00:01:45,377
+00:01:43,618 --> 00:01:45,266
 Let's see what happens...
 
 57
