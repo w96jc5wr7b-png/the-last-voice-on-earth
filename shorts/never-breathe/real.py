@@ -1,9 +1,9 @@
-"""Photoreal version: real-looking people and sea, one first frame and one movement per shot.
+"""Game-cinematic 3D version: realistic people and sea, one first frame and one movement per shot.
 real.py is the single source for both prompts; images.py and production/animate.py read it."""
-HERO=("a real 25-year-old Filipino man with short wavy dark brown hair, warm brown skin, brown eyes and a clean-shaven face, "
+HERO=("a handsome athletic 25-year-old Filipino man with short wavy dark brown hair, warm brown skin, brown eyes and a clean-shaven face, "
       "wearing a mustard-yellow zip jacket with one bold red horizontal stripe across the chest, dark blue jeans and red sneakers, "
       "no diving mask, no goggles, no scuba gear, bare face")
-LOOK="Photorealistic live-action movie still, real human being, natural skin texture, shot on ARRI Alexa with an underwater housing, 35mm lens, cinematic colour grade, volumetric light, highly detailed, vertical film frame."
+LOOK="High-end stylized-realistic 3D CGI render, AAA video game cinematic, Unreal Engine 5 MetaHuman character, realistic adult proportions and face, individual hair strands, detailed fabric, big expressive acting, saturated vivid colours, dramatic rim lighting, volumetric light, vertical film frame."
 BLUE="crystal clear turquoise tropical ocean water, sunbeams from the surface above"
 DEEP="pitch-dark deep ocean, black-blue water, drifting particles"
 CITY="a colossal ancient abandoned underwater city of dark weathered stone, alien monumental architecture far too large for humans, deep blue-green water haze"
@@ -36,4 +36,4 @@ SHOTS={
 'deeper':(f"Top-down view looking straight down an enormous round stone shaft lined with rings of glowing golden windows; at the very bottom, filling the whole shaft, one gigantic glowing amber eye with a vertical slit pupil looks up; {HERO}, tiny, floats above it, seen from behind, in the lower part of the frame. Underwater, terrifying scale.","The gigantic amber eye at the bottom moves and its pupil narrows, the tiny man floats above it, particles drift."),
 }
 prompt=lambda k:SHOTS[k][0]+" "+LOOK
-motion=lambda k:"Photorealistic cinematic underwater film scene, sharp detail, slow natural movement, stable face, consistent anatomy. "+SHOTS[k][1]
+motion=lambda k:"High-end 3D game cinematic underwater, sharp detail, energetic expressive acting, smooth moving camera, stable face, consistent anatomy. "+SHOTS[k][1]
