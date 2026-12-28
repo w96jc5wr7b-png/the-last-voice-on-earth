@@ -48,3 +48,20 @@ The voice said "don't open the door." The knock said something else. 🚪 Watch 
 #StoryVoid #HorrorStory #SciFi #Mystery #Reels
 
 **Pinned comment:** Did you see it coming? Go back to Part 1 and look at the screens again. 👀📻
+
+# Standalone: What If You Could Rewind Your Life by 24 Hours?
+
+**YouTube Shorts title:** What If You Could Rewind Your Life by 24 Hours? ⏪
+
+**YouTube description:**
+Your grandfather's old watch can undo the last 24 hours. No more mistakes. No more accidents. One perfect day, as many tries as you want. Until the day you hear the brakes.
+If you could undo every mistake, would you risk changing everything else?
+STORYVOID: Where Every Story Hides a Secret.
+Blocky 3D animation with AI-generated voices. Fan-style animation, not affiliated with Roblox.
+#shorts #whatif #timetravel #storytime
+
+**Facebook Reels caption:**
+You get a watch that rewinds 24 hours. At first, it's the best thing that ever happened to you. ⏪☕🎈 Would you press it? Follow STORYVOID for the next story.
+#StoryVoid #WhatIf #TimeTravel #Mystery #Reels
+
+**Pinned comment:** Be honest: after what happened to Sam, would you still press it? ⌚👇
