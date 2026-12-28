@@ -141,7 +141,7 @@ if MODE.startswith('join'):
 # ---------- captions
 import cv2
 from PIL import Image,ImageDraw,ImageFont
-FB=os.environ.get('CAPFONT','/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'); f1=ImageFont.truetype(FB,70)
+FB=os.environ.get('CAPFONT','/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'); f1=ImageFont.truetype(FB,80); f2=ImageFont.truetype(FB,64)
 def groups(l):
     w=l['tx'].split(); a=l['words']; n=len(w)
     if len(a)==n: ts=[(x[1],x[2]) for x in a]
@@ -152,7 +152,7 @@ def groups(l):
         if re.search(r'[.?!]$',x) or x.endswith(',') and len(cur)>1: ph.append(cur);cur=[]
     if cur: ph.append(cur)
     g=[]
-    for q in ph: k=1 if len(q)<=6 else -(-len(q)//5); g+=[list(map(int,c)) for c in np.array_split(q,k)]
+    for q in ph: k=-(-len(q)//4); g+=[list(map(int,c)) for c in np.array_split(q,k)]
     return w,ts,g
 caps=[]
 for l in L:
@@ -162,19 +162,31 @@ for l in L:
 caps=[(c[0],min(c[1],caps[i+1][0]) if i+1<len(caps) else c[1],*c[2:]) for i,c in enumerate(caps)]
 srt=lambda x:f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 if MODE.startswith('0/'): open(f'{OUT}/storyvoid_alternate_lives.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
-CAPY=dict(b=1380,k=1420,l=1420,s=1460,r=1430); COL={'rich':(255,226,150),'star':(222,186,255),'hub':(186,240,196),'sad':(176,206,255)}; _c={}
+CAPY={}; COL={'rich':(255,226,150),'star':(222,186,255),'hub':(186,240,196),'sad':(176,206,255)}; _c={}
 def cap(words,hot,sp):
     k=(tuple(words),hot,sp)
     if k not in _c:
         im=Image.new('RGBA',(W,280),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]
         for i,x in enumerate(words):
-            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f1)>W-190: rows.append([])
+            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f1)>W-170: rows.append([])
             rows[-1].append(i)
         for r,row in enumerate(rows):
             x=(W-d.textlength(' '.join(words[j] for j in row),f1))/2
-            for j in row: d.text((x,20+r*88),words[j],font=f1,fill=(255,196,64) if j==hot and sp==NAR else (255,255,255) if j==hot else COL.get(sp,(255,255,255)),stroke_width=7,stroke_fill=(0,0,0,235)); x+=d.textlength(words[j]+' ',f1)
+            for j in row: d.text((x,20+r*98),words[j],font=f1,fill=(255,196,64) if j==hot and sp==NAR else (255,255,255) if j==hot else COL.get(sp,(255,255,255)),stroke_width=7,stroke_fill=(0,0,0,235)); x+=d.textlength(words[j]+' ',f1)
         a=np.asarray(im).astype(np.float32); _c[k]=(a[...,2::-1],a[...,3:]/255)
     return _c[k]
+# tilted sign cards: shot -> (from, text, card colour, tilt)
+SIGN={'c':(wd('c','rich',2.4)-.3,'LIFE #1: RICH',(255,206,74),5),'e':(wd('e','famous',1.6)-.2,'LIFE #2: FAMOUS',(255,96,176),-5),'f':(wd('f','maya',1.6)-.15,'LIFE #3: MARRIED HER',(255,150,120),5),
+ 'g1':(wd('g1','pilot',2.)-.2,'LIFE #12: PILOT',(120,214,255),-5),'g2':(wd('g2','moon',1.8)-.3,'LIFE #31: ASTRONAUT',(186,196,255),5),
+ 'n':(.15,'RICH ME',(255,206,74),5),'o':(.15,'FAMOUS ME',(255,96,176),-5),'p':(.15,'MARRIED ME',(150,226,170),5)}; _s={}
+def sign(s,t):
+    a,tx,c,r=SIGN[s]; u=t-a; z=dur[s]-t
+    if u<0 or u>2.2 or z<0: return None
+    q=round(min(1.,u/.2)*(1+.14*max(0,1-abs(u-.2)/.12))*min(1,(2.2-u)/.12+.01),2)
+    if (s,q) not in _s:
+        w=int(f2.getlength(tx))+84; h=128; im=Image.new('RGBA',(w+40,h+40),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((26,28,w+26,h+28),22,fill=(0,0,0,110)); d.rounded_rectangle((12,12,w+12,h+12),22,fill=c,outline=(255,255,255),width=7); d.text((12+w/2,14+h/2),tx,font=f2,fill=(22,16,34),anchor='mm')
+        im=im.resize((max(2,int(im.width*q)),max(2,int(im.height*q))),Image.LANCZOS).rotate(r,expand=True,resample=Image.BICUBIC); f=np.asarray(im).astype(np.float32); _s[s,q]=(f[...,2::-1],f[...,3:]/255)
+    return _s[s,q]
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); vig=(1-.26*np.clip(((xx-W/2)/(W/2))**2*.5+((yy-H/2)/(H/2))**2*.6,0,1))[...,None]; cache={}
 def frame(s,t):
     if s not in cache:
@@ -202,8 +214,9 @@ def compose(i):
     im*=vig
     if s in FLASH and t-a<.4: u=(1-(t-a)/.4)**2; im=im*(1-u)+np.array([200,236,255],np.float32)*u
     if CARD-t<.3: im*=(CARD-t)/.3
+    if s in SIGN and (g:=sign(s,t-a)): rgb,al=g; h,w=rgb.shape[:2]; y,x=1400-h//2,(W-w)//2; im[y:y+h,x:x+w]=im[y:y+h,x:x+w]*(1-al)+rgb*al
     for c0,c1,ws,ts,sp in caps:
-        if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=CAPY.get(s,1340); im[y:y+280]=im[y:y+280]*(1-al)+rgb*al
+        if c0<=t<c1: rgb,al=cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),sp); y=CAPY.get(s,235); im[y:y+280]=im[y:y+280]*(1-al)+rgb*al
     return np.clip(im,0,255).astype(np.uint8)
 k,n=map(int,MODE.split('/')); F=int(DUR*FPS)
 ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','fast','-crf','20','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p',f'{OUT}/e{E}_seg{k}.mp4'],stdin=subprocess.PIPE)

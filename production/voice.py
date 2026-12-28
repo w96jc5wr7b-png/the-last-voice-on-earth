@@ -29,7 +29,7 @@ for e in eps:
   for i,(sp,tx,pa,sh) in enumerate(story.EPISODES[e]['lines']):
     out=f'vo/e{e}_{i:02d}.wav'
     if os.path.exists(out) or i%parts!=part: continue
-    ex,cf,tp,r=P[sp]; best=None; t0=time.time()
+    ex,cf,tp,r=P[story.EPISODES[e].get('voice',{}).get(i,sp)]; best=None; t0=time.time()
     for s in range(takes+2):
         torch.manual_seed(100*e+10*i+s)
         a=m.generate(tx,exaggeration=ex,cfg_weight=cf,temperature=tp,audio_prompt_path=R[r]).squeeze().numpy()

@@ -5,7 +5,7 @@
 **YouTube description:**
 He found a key that opens every life he could have had. Rich. Famous. Married to the one who got away. Then he met the version of himself who had it all.
 STORYVOID: Where Every Story Hides a Secret.
-Blocky 3D animation with AI-generated voices. Fan-style animation, not affiliated with Roblox.
+3D animation with AI-generated voices.
 #shorts #whatif #storytime
 
 **Facebook Reels caption:**

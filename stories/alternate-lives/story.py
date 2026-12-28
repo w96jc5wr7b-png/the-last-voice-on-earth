@@ -4,10 +4,11 @@ Shape: the power is wonderful first (a-g2), the cost comes second (h-l), then ev
 Planted in shot b, paid off in k, l and r: the call from Dad.
 """
 TITLE = "WHAT IF YOU COULD VISIT YOUR ALTERNATE LIVES?"
-REFS = {'me': ('am_michael', "I remember that night. I remember how quiet it was, and I kept thinking about everything I could have done differently. And then I found something. Something I still can't explain. You wouldn't believe me if I told you.", .95, 1)}
-VOICES = {'me': (.6, .4, .65, 'me'), 'rich': (.8, .35, .7, 'me'), 'star': (.45, .45, .65, 'me'), 'hub': (.4, .5, .6, 'me'), 'sad': (.35, .5, .6, 'me')}
+REFS = {'me': ('am_michael', "I remember that night. I remember how quiet it was, and I kept thinking about everything I could have done differently. And then I found something. Something I still can't explain. You wouldn't believe me if I told you.", .95, 1),
+        'up': ('am_michael', "Oh my God, you guys, you will not believe this! I opened that door, and there it was! The most amazing thing I have ever seen in my entire life! Come on, come on, let's go! This is going to be incredible!", 1.12, 1)}
+VOICES = {'me': (.6, .4, .65, 'me'), 'rich': (.8, .35, .7, 'me'), 'star': (.45, .45, .65, 'me'), 'hub': (.4, .5, .6, 'me'), 'sad': (.35, .5, .6, 'me'), 'up': (.85, .3, .75, 'up')}
 EPISODES = {
- 7: {"name": "Alternate Lives", "lines": [
+ 7: {"name": "Alternate Lives", "voice": {i: 'up' for i in (*range(4), *range(5, 10))}, "lines": [      # same narrator, but wide awake for the hook and the wish half
   ("me", "What if you could visit every life you never lived?", .45, "a"),
   ("me", "Last night, I ignored my dad's call. Again.", .4, "b"),
   ("me", "Then I found a key. And it turned my closet into a door.", .7, "b2"),

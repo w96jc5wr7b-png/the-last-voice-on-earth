@@ -8,3 +8,4 @@ work/
 *.safetensors
 *.log
 node_modules/
+human/people/

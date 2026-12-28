@@ -1,0 +1,7 @@
+// node view.mjs OUT.jpg WHO [pose js] [body|face|both]   a look at one person
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');import fs from 'fs';import path from 'path';import http from 'http';
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),[,,out,who,pose='',cam='both']=process.argv;
+const srv=http.createServer((q,s)=>{const f=path.join(root,path.normalize(decodeURI(q.url.split('?')[0])));fs.readFile(f,(e,b)=>{s.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.html':'text/html','.jpg':'image/jpeg','.png':'image/png'}[path.extname(f)]||'application/octet-stream'});s.end(b)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log('ERR',m.text()));await p.goto(`http://127.0.0.1:${srv.address().port}/human/view.html`);await p.waitForFunction('window.ready');
+const C={body:[[[0,3.4,11],[0,2.8,0],32],[[8,3.4,6],[0,2.8,0],34]],face:[[[0,5.15,3.2],[0,5.05,0],24],[[1.9,5.2,2.6],[0,5.05,0],24]]};
+for(const w of who.split(',')){const d=await p.evaluate(a=>window.view(...a),[w,420,700,cam==='both'?[...C.body,...C.face]:C[cam],pose]);fs.writeFileSync(out.replace('%',w),Buffer.from(d,'base64'))}await b.close();srv.close();
