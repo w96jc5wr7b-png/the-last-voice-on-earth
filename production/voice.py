@@ -2,7 +2,7 @@
 import sys,os,re,json,time,numpy as np,soundfile as sf,torch,librosa,difflib
 sys.path.insert(0,os.environ.get('STORY',os.path.dirname(os.path.abspath(__file__)))); import story
 W=os.environ['WORK']; os.chdir(W); os.makedirs('vo',exist_ok=True); os.makedirs('ref',exist_ok=True)
-torch.set_num_threads(4)
+torch.set_num_threads(int(os.environ.get('THREADS',4)))
 from kokoro_onnx import Kokoro
 k=Kokoro('models/kok/onnx/model.onnx','models/kok/voices.npz')
 def ref(name,voice,text,speed,rs):
@@ -17,15 +17,18 @@ R={'eve':ref('eve','af_heart',"I remember the rain that night. I remember the so
 # speaker: exaggeration, cfg, temperature, reference
 P={'eve':(.5,.4,.65,'eve'),'eve_radio':(.4,.5,.6,'eve'),'dan':(.75,.35,.7,'dan'),'dan_radio':(.6,.4,.65,'dan'),
    'dan_whisper':(.35,.5,.6,'dan'),'dan_wrong':(.35,.6,.6,'dan')}
+# a story can bring its own speakers
+R.update({n:ref(n,*a) for n,a in getattr(story,'REFS',{}).items()}); P.update(getattr(story,'VOICES',{}))
 from chatterbox.tts import ChatterboxTTS
 from faster_whisper import WhisperModel
 m=ChatterboxTTS.from_local('models/cb','cpu'); w=WhisperModel('models/fw',device='cpu',compute_type='int8',cpu_threads=4)
 nz=lambda s:re.sub(r'[^a-z0-9 ]','',s.lower()).split()
+part,parts=map(int,sys.argv[3].split('/')) if len(sys.argv)>3 else (0,1)          # k/n: only every n-th line, to run several at once
 eps=[int(x) for x in sys.argv[1].split(',')]; takes=int(sys.argv[2]) if len(sys.argv)>2 else 2
 for e in eps:
   for i,(sp,tx,pa,sh) in enumerate(story.EPISODES[e]['lines']):
     out=f'vo/e{e}_{i:02d}.wav'
-    if os.path.exists(out): continue
+    if os.path.exists(out) or i%parts!=part: continue
     ex,cf,tp,r=P[sp]; best=None; t0=time.time()
     for s in range(takes+2):
         torch.manual_seed(100*e+10*i+s)
