@@ -57,7 +57,7 @@ const CUT={wide:[0,4],mom:[4,6.85],good:[6.85,8.55],what:[8.55,11.35],says:[11.3
 export const LEN=CUT;
 const scene=id=>(S,C,dur,_v,lines)=>{kitchen(S);const leo=new Man(S,LEO),mom=new Man(S,MOM),zoe=new Man(S,ZOE),sL=speech(lines,'leo'),sM=speech(lines,'mom'),sZ=speech(lines,'zoe'),bw=bowl(S),fl=fire(S,40,.62,.16),sm=puff(S,7,'#a39c98',.42),pf=puff(S,10,'#ffffff',.6);
  const bread=group(S);const bm=two('#e8b872');put(bread,BX(.3,.32,.06,.05),bm,0,0,0,2);const milk=[...Array(9)].map((_,i)=>{const r=rand(i+3);const m=put(S,CYL(.12+r()*.16,.12+r()*.18,.012,26),M('#fffdf6',{roughness:.2}),1.6+(r()-.5)*1.7,.045,2.95+(r()-.5)*1.1);m.scale.z=.6;return m}),puffs=[...Array(20)].map((_,i)=>{const r=rand(i+50);r();const m=put(S,new THREE.TorusGeometry(.035,.017,8,14),two('#dd9a3c'),1.6+(r()-.5)*2.4,.06,3.0+(r()-.5)*1.4,2);m.rotation.set(1.571+(r()-.5)*.4,0,0);return m});
- if(id==='drop')zoe.root.traverse(o=>o.castShadow=false);
+ if(id==='drop')S.traverse(o=>{if(o.isMesh&&o.parent===S&&!o.visible)o.castShadow=false}),zoe.root.traverse(o=>o.castShadow=false);
  const cap3=(p,q,f)=>{C.position.copy(p);C.fov=f;C.updateProjectionMatrix();C.lookAt(q)},F=S.userData.focus=V();
  return t=>{const T=CUT[id][0]+t,u=clamp(t/dur),is=(...a)=>a.includes(id),W=(a,k=1)=>Math.sin(T*a)*k,H=V(W(1.3,.014)+W(2.9,.006),W(1.7,.011),0);
   // ---- Leo: at the table, unimpressed
@@ -81,7 +81,7 @@ const scene=id=>(S,C,dur,_v,lines)=>{kitchen(S);const leo=new Man(S,LEO),mom=new
    if(is('drop')){const a=ease(T,17.95,18.2);mom.P.hands=[L3(V(.36,1.5,.3),V(.3,1.55,.25),a),V(-.34,1.3,.3)];mom.P.hd=[null,null];const wag=Math.sin(T*13)*.06*(T<20);mom.P.hands[1]=L3(V(-.34,1.3,.3),V(-.42+wag,2.25,.35),a*(1-ease(T,20.1,20.4)));mom.P.hd[1]=V(wag*3,1,.1);Object.assign(mf,{tilt:T<20.5?.8:-.7,curve:T<20.5?-.5:-.6,o:T<20.6?.45:1,bh:T<20.6?-.1:.9});mh=[-.02,.05,.06*a]}}
   if(is('ow')){mom.P.hands=[V(.2,1.95,.32),V(-.2,1.95,.32)];mom.P.hd=[V(-.2,1,.1),V(.2,1,.1)];Object.assign(mf,{o:1,tilt:-.8,bh:.9,curve:-.7,px:-.35,py:.5});mh=[.2,-.1,0]}
   mom.solve();mom.head.rotation.set(...mh);mom.face(T+.2,mf);
-  fl(mom.hand1=mom.A[1].e.localToWorld(V(0,.12,.03)),T,is('wide','mom')?wb*(is('mom')?1.7:1):0,is('mom')?V(.45,.85,.1).normalize():V(-.1,1,0));
+  fl(mom.hand1=mom.A[1].e.localToWorld(V(0,.12,.03)),T,is('wide','mom')?wb*(is('mom')?1.15:1):0,is('mom')?V(.45,.85,.1).normalize():V(-.1,1,0));
   const ch=is('wide')?0:ease(T,5.1,5.6);bm.color.set('#e8b872').lerp(new THREE.Color('#17100d'),ch);mom.root.updateMatrixWorld(true);bread.position.copy(mom.A[0].e.localToWorld(V(-.02,.27,.05)));bread.rotation.set(0,mom.root.rotation.y+.1,.1+W(5,.02));bread.visible=is('wide','mom','good');sm(bread.position.clone().add(V(is('mom')?.3:.08,.12,0)),is('mom')?(T-5.65)/1.5:is('good')?((T-6.85)/1.6)%1:-1);
   // ---- Zoe: weightless until she gets close
   const [zo,zw]=sZ(T);let zf={o:.8,low:.75,px:0,py:0,tilt:-.1,bh:.3,mo:zo,mw:zw*.8+.15,curve:.9,blink:1};let inv=1,zh=[0,0,0];zoe.k.leg=0;zoe.P.hip.set(0,1.22,0);zoe.P.lean.set(0,0,.05);zoe.P.feet=[V(.24,.5,.28+W(1.8,.05)),V(-.2,.42,-.3-W(1.8,.05))];zoe.P.hd=[null,V(0,-.6,.6)];zoe.P.hands=[V(.42,1.5+W(6,.05),.4),V(-.22,1.68,.5)];zoe.P.pa=[V(.8,0,-.6),V(-.8,0,-.4)];const SC=.74,bob=W(2.1,.05);
@@ -96,7 +96,7 @@ const scene=id=>(S,C,dur,_v,lines)=>{kitchen(S);const leo=new Man(S,LEO),mom=new
   if(is('ow')){inv=0;zp.set(1.6,.16,1.15);ry=0;rz=0;const r=ease(T,23.25,23.7);rx=1.571-.24*r;zoe.P.lean.set(0,0,-.12*r);zoe.P.feet=[V(.2,.08,.0),V(-.24,.14,-.35)];zoe.P.pl=[V(.6,0,-1),V(-.6,0,-1)];zoe.P.hands=[V(.62,2.0,.05),V(-.6,1.85,.05)];zoe.P.pa=[V(1,.2,-.6),V(-1,.2,-.6)];zoe.P.hd=[V(.1,1,0),V(-.1,1,0)];zh=[lerp(-.6,-1.42,r),.1*W(2.2)*r,.1*W(1.7)];Object.assign(zf,{o:lerp(-1,.2,ease(T,23.7,23.9)),px:.35*W(3.4),py:-.05,tilt:-.8,bh:.1,curve:-.8,mo:zo*.85,mw:zw*.6+.1})}
   zoe.at(zp.x,zp.y,zp.z,0,SC);zoe.root.rotation.order='YXZ';zoe.root.rotation.set(rx,ry,rz);zoe.root.visible=!!vis;if(is('ow')){zoe.P.hip.y=1.22}zoe.solve();zoe.head.rotation.set(...zh);zoe.face(T,zf);zoe.tails.forEach(g=>{g.rotation.z=inv?g.q*-1.9+W(2.3,.08):(is('drop')&&T>20.62?g.q*1.6:W(2.7,.05)*g.q)});
   zoe.root.updateMatrixWorld(true);bw.visible=!!vis;if(is('ow')){const h=zoe.head.localToWorld(V(-.02,.5,-.12));bw.position.copy(h).add(V(0,.2,-.02));bw.rotation.set(3.0,0,.22)}else{bw.position.copy(zoe.A[1].e.localToWorld(V(0,.1,.06))).add(V(0,inv?.0:.02,.0));bw.rotation.set(0,0,W(2,.05)-(is('drop')&&T>20.62?(T-20.62)*4:0));if(is('drop')&&T>20.55)bw.position.y+=.25*ease(T,20.6,20.75)}
-  pf(V(1.1,2.55,-.3),is('drop')?(T-20.1)/.6:-1);milk.forEach((m,i)=>{m.visible=is('ow');const q=.8+.2*ease(T,23.1,24.2);m.scale.set(q,1,q*.6)});puffs.forEach(m=>m.visible=is('ow'));
+  pf(V(.95,2.75,.12),is('drop')?(T-20.1)/.6:-1);milk.forEach((m,i)=>{m.visible=is('ow');const q=.8+.2*ease(T,23.1,24.2);m.scale.set(q,1,q*.6)});puffs.forEach(m=>m.visible=is('ow'));
   if(leo.wm){const gl=is('ow','drop')&&(Math.abs(T-20.12)<.12)?2.6:1.35;leo.wm.color.setScalar(gl)}
   // ---- camera
   if(is('wide')){cap3(V(lerp(.75,.35,u),2.55,lerp(8.7,7.7,ease(u,0,1))).add(H),V(.0,2.2,-.4),33);F.set(0,2,-.5)}
