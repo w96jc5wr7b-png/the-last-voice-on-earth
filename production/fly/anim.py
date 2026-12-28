@@ -7,16 +7,16 @@ import warnings;warnings.filterwarnings('ignore')
 from q8 import q8
 import torch,sys,json,os,time,numpy as np,gc
 torch.set_num_threads(4); torch.set_grad_enabled(False)
-M='models/wan'; mode=sys.argv[1]; J=json.load(open(sys.argv[2])); os.makedirs('vid',exist_ok=True); t0=time.time()
+M='models/wan'; mode=sys.argv[1]; J=json.load(open(sys.argv[2])); os.makedirs('vid',exist_ok=True); t0=time.time(); J={k:J[k] for k in (sys.argv[5].split(',') if len(sys.argv)>5 else J)}
 def log(*a): print(*a,round(time.time()-t0),'s',flush=True)
 def vae():
     from diffusers import AutoencoderKLWan
     v=AutoencoderKLWan.from_pretrained(M,subfolder='vae',torch_dtype=torch.float32); m=torch.tensor(v.config.latents_mean).view(1,-1,1,1,1); s=torch.tensor(v.config.latents_std).view(1,-1,1,1,1); return v,m,s
 if mode=='enc':
     from transformers import AutoTokenizer,UMT5EncoderModel
-    tok=AutoTokenizer.from_pretrained(M,subfolder='tokenizer'); te=q8(UMT5EncoderModel.from_pretrained(M,subfolder='text_encoder',dtype=torch.bfloat16).eval()); log('text encoder loaded')
+    tok=AutoTokenizer.from_pretrained(M,subfolder='tokenizer'); te=UMT5EncoderModel.from_pretrained(M,subfolder='text_encoder',dtype=torch.bfloat16,low_cpu_mem_usage=True).eval(); st=te.encoder; st.embed_tokens.register_forward_hook(lambda m,a,o:o.float()); st.final_layer_norm.float(); [(b.register_forward_pre_hook(lambda m,a:(m.float(),None)[1]),b.register_forward_hook(lambda m,a,o:(m.bfloat16(),None)[1])) for b in st.block]; log('text encoder loaded')
     for n,j in J.items():
-        i=tok(j['prompt'],max_length=512,truncation=True,return_tensors='pt'); e=te(i.input_ids,i.attention_mask).last_hidden_state
+        i=tok(j['prompt'],max_length=256,truncation=True,return_tensors='pt'); e=te(i.input_ids,i.attention_mask).last_hidden_state
         torch.save(torch.cat([e,e.new_zeros(1,512-e.shape[1],e.shape[2])],1),f'vid/{n}.txt.pt')
     log('encoded',len(J))
 if mode=='gen':
