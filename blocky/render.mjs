@@ -1,6 +1,6 @@
 // node render.mjs PART TIMELINE.json OUTDIR [ids] [preview]   renders each shot at 30 fps (or 3 stills)
 import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');import fs from 'fs';import path from 'path';import http from 'http';import {spawn} from 'child_process';
-const [,,part,tl,out,ids,prev]=process.argv,root=path.dirname(new URL(import.meta.url).pathname),T=JSON.parse(fs.readFileSync(tl)),FPS=30;fs.mkdirSync(out,{recursive:true});
+const [,,part,tl,out,ids,prev]=process.argv,root=path.dirname(new URL(import.meta.url).pathname),T=JSON.parse(fs.readFileSync(tl)),FPS=+process.env.FPS||30;fs.mkdirSync(out,{recursive:true});
 const srv=http.createServer((q,s)=>{const f=path.join(root,q.url==='/'?'index.html':path.normalize(decodeURI(q.url.split('?')[0])));fs.readFile(f,(e,b)=>{s.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.html':'text/html'}[path.extname(f)]||'application/octet-stream'});s.end(b)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const list=T.shots.filter(s=>!ids||ids==='all'||ids.split(',').includes(s.id));
