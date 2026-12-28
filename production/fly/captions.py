@@ -1,35 +1,28 @@
-"""Word-by-word captions near the top: spoken word bright, earlier words dimmed, key word in a thin outlined box -> cap.mov (alpha)"""
-import json,subprocess
-from PIL import Image,ImageDraw,ImageFont,ImageFilter
-W=json.load(open('words.json'));END=json.load(open('t.json'))['end'];FPS=24;CW,CH=1080,420
-F=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',78)
-KEY={'FLY','FLOATING','TRAFFIC','ROOFTOPS','BEACH','MOUNTAINTOP','CLOUDS','BIRDS','SUNSET','PLANET','CHASING','HELICOPTERS','GOVERNMENTS','HIGHER','BLACK','ICE','NOTHING','SIGNAL','NOBODY','STILL','SAFETY'}
-G=[]
+"""Subtitles in the user's house style: small, white, Bebas Neue, black shadow, at the bottom -> c.ass, c.srt"""
+import json
+W=json.load(open('words.json'));END=json.load(open('t.json'))['end'];G=[]
 for w in W:
     g=G[-1] if G else None
-    if g and g[-1][3]==w[3] and len(g)<5 and g[-1][0][-1] not in '.!?' and len(' '.join(x[0] for x in g)+w[0])<30: g.append(w)
+    if g and g[-1][3]==w[3] and g[-1][0][-1] not in '.!?' and len(' '.join(x[0] for x in g)+w[0])<34: g.append(w)
     else: G.append([w])
-def draw(g,k):
-    im=Image.new('RGBA',(CW,CH),(0,0,0,0)); d=ImageDraw.Draw(im); T=[w[0].upper() for w in g]; L=[[]]; sp=24
-    for i,t in enumerate(T):
-        if L[-1] and sum(F.getlength(T[j])+sp for j in L[-1])+F.getlength(t)>900: L.append([])
-        L[-1].append(i)
-    sh=Image.new('RGBA',(CW,CH),(0,0,0,0)); ds=ImageDraw.Draw(sh)
-    for r,l in enumerate(L):
-        x=(CW-sum(F.getlength(T[j]) for j in l)-sp*(len(l)-1))/2; y=60+r*122
-        for j in l:
-            w=F.getlength(T[j])
-            if j<=k:
-                ds.text((x,y+4),T[j],font=F,fill=(0,0,0,230),stroke_width=7,stroke_fill=(0,0,0,230))
-                d.text((x,y),T[j],font=F,fill=(255,255,255,255) if j==k else (205,210,220,190),stroke_width=2,stroke_fill=(10,10,10,255))
-                if T[j].strip('.,!?') in KEY: d.rounded_rectangle((x-13,y-3,x+w+13,y+101),14,outline=(255,255,255,255 if j==k else 170),width=4)
-            x+=w+sp
-    return Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)),im).tobytes()
-blank=bytes(CW*CH*4); C={}; p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{CW}x{CH}','-r',str(FPS),'-i','-','-c:v','qtrle','cap.mov'],stdin=subprocess.PIPE)
-for n in range(round(END*FPS)):
-    t=n/FPS+.02; o=blank
-    for i,g in enumerate(G):
-        end=min(g[-1][2]+.35,G[i+1][0][1] if i+1<len(G) else END-.9)
-        if g[0][1]<=t<end: k=max(j for j,w in enumerate(g) if w[1]<=t); o=C.setdefault((i,k),None) or draw(g,k); C[(i,k)]=o; break
-    p.stdin.write(o)
-p.stdin.close(); p.wait(); print([' '.join(w[0] for w in g) for g in G])
+# no one-word leftovers unless the word is a sentence of its own
+i=1
+while i<len(G):
+    a,b=G[i-1],G[i]
+    if len(b)==1 and a[-1][0][-1] not in '.!?' and a[0][3]==b[0][3] and len(a)>2: b.insert(0,a.pop())
+    i+=1
+f=lambda t:'%d:%02d:%05.2f'%(t//3600,t%3600//60,t%60)
+q=lambda t:('%02d:%02d:%06.3f'%(t//3600,t%3600//60,t%60)).replace('.',',')
+L=[(g[0][1],min(g[-1][2]+.35,G[i+1][0][1]-.01 if i+1<len(G) else END-.8),' '.join(x[0] for x in g)) for i,g in enumerate(G)]
+open('c.ass','w').write('''[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Spacing, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: S,Bebas Neue,64,&H00000000,&H00000000,&H00000000,0,1.5,1,3,0,2,90,90,330
+Style: C,Bebas Neue,64,&H00FFFFFF,&H00000000,&H50000000,0,1.5,1,0,3,2,90,90,330
+[Events]
+Format: Layer, Start, End, Style, Text
+'''+''.join(f'Dialogue: 0,{f(a)},{f(b)},S,{{\\blur7}}{t}\nDialogue: 1,{f(a)},{f(b)},C,{t}\n' for a,b,t in L))
+open('c.srt','w').write('\n'.join(f'{i+1}\n{q(a)} --> {q(b)}\n{t}\n' for i,(a,b,t) in enumerate(L)))
+print([t for *_,t in L])

@@ -1,6 +1,6 @@
 # What If You Could Fly?
 
-Vertical short (1080x1920, 24 fps, about 0:59). Wonder first (to 0:26), then the price, then the question. Stylised-realistic 3D humans, energetic narrator, a cut about every 2 seconds, word-by-word captions.
+Vertical short (1080x1920, 24 fps, about 0:59). Wonder first (to 0:26), then the price, then the question. Stylised-realistic 3D humans, energetic narrator, a cut about every 2 seconds, small white Bebas Neue subtitles at the bottom.
 
 Work folder holds `models/` and copies of these scripts:
 1. `voices.py` narration, `tl.py` timeline cut on the words (`t.json`, `words.json`)
