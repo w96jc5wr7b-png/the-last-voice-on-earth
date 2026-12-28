@@ -25,3 +25,16 @@ Standalone story: *What If You Could Rewind Your Life by 24 Hours?* (`episodes/s
 Scripts run from a working folder that holds `models/`. `voice.py` takes that folder in `WORK`;
 `encode_prompts.py` and `voice.py` read `story.py` from the folder named in `STORY`.
 Models, environments and build output are not committed.
+
+## Human style (`human/`)
+
+Realistic people instead of blocks: `human/engine.js` (rigged people, motion capture, faces, IK, props, light), `human/rewind.js` (shots),
+`stories/rewind_human/` (story, voice, edit) - for now a short style sample of the rewind story.
+
+    bash human/fetch.sh && (cd human && npm ci)              # people, motions, props (not committed)
+    cd stories/rewind_human; export WORK=dir                 # dir also holds models/ (Kokoro, faster-whisper)
+    python voice.py; python edit.py timeline; python edit.py mix
+    SUB=3 node ../../human/render.mjs rewind $WORK/htl.json $WORK/h3d all
+    python edit.py SEG 0/1; python edit.py join 1 out.mp4
+
+People and motions: Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License. Cars, buildings, lamps: Quaternius, CC0.

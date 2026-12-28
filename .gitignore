@@ -8,3 +8,6 @@ work/
 *.safetensors
 *.log
 node_modules/
+human/assets/a/
+human/assets/m/
+human/assets/p/
