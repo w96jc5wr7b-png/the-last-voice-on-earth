@@ -1,7 +1,7 @@
 import json
 from tl2 import film as at,OUT,SH,TOTAL,S
 f=lambda t:'%d:%02d:%05.2f'%(t//3600,t%3600//60,t%60);EV=[]
-W=[w for w in json.load(open(S+'cap2.json')) if w[4][:2]!='K3'];G=[];cur={}
+W=[w for w in json.load(open(S+'cap2.json')) if w[4][:2]!='K3' and not(w[4]=='K2dog' and w[0]!='Whoa!') and w[4]!='K2yes'];G=[];cur={}
 for w in W:
     g=G[-1] if G else None
     if g and g[-1][4]==w[4] and len(g)<4 and w[1]-g[-1][2]<.4 and g[-1][0][-1] not in '.,!?' and len(' '.join(x[0] for x in g)+w[0])<18:g.append(w)
@@ -23,7 +23,7 @@ C=[(at('grow',203.15),3,'LEO'),(at('draw',12.8),4,'LEO'),(at('dog',17.8),5,'LEO'
 C+=[(at('tv',22.1),2,'MAYOR')]+[(at('tv',24.1+(i*.3 if i<4 else .95+(i-4)*.05)),3+i,'MAYOR') for i in range(26)]
 C+=[(OUT['many'],8,'LEO')]+[(at('truth',t),n,'LEO') for t,n in((41.85,7),(45.2,6),(45.32,5),(48.85,4),(48.98,3),(49.1,2))]+[(OUT['hey']+.2,0,'')]
 C+=[(at('burst',60.4),2,'MOM')]+[(at('burst',60.62+i*.045),3+i,'MOM') for i in range(34)]+[(OUT['tired'],0,''),(OUT['hug'],36,'MOM'),(at('heis',90.5),37,'MOM'),(TOTAL,0,'')]
-Y=250
+Y=195
 for (a,n,w),(b,_,_) in zip(C,C[1:]):
     if n==0 or b-a<.01:continue
     wd=470 if w=='MAYOR' else 400;x0=540-wd/2;p=r'\fscx118\fscy118\t(0,160,\fscx100\fscy100)'
