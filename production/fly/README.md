@@ -7,3 +7,6 @@ Work folder holds `models/` and copies of these scripts:
 2. `img.py enc`, `img.py gen W H SEED` first frames (FLUX.2 klein 4B, Apache-2.0; `q8.py` runs it in int8 on a CPU)
 3. `jobs.py`, then `anim.py enc|gen|dec jobs.json W H` image-to-video (FastWan 2.2 5B)
 4. `mix.py` score and effects, `captions.py`, `final.py OUT.mp4`
+
+`jobs2-4.json` are calmer re-takes. `trim.json` says which take each shot uses and how many frames to keep (clip ends often break up). The phone shot stays a still so "NO SIGNAL" is readable. Shots of 53+ frames ran out of memory at 15 GB; 41 works.
+Result: `episodes/what_if_you_could_fly.mp4` and `.srt`.
