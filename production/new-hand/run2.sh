@@ -1,0 +1,2 @@
+cd /home/user/the-last-voice-on-earth/blocky
+echo hug heis truth burst farm needed tv many fight grow draw stuck coat dog yes wave teeth cold tired ate okay class1 howmany class2 hey | tr ' ' '\n' | xargs -P4 -I{} sh -c '[ -f /tmp/claude-0/s/622524402587/scratchpad/hands/ko2/{}.ok ] || { node render.mjs hands /tmp/claude-0/s/622524402587/scratchpad/hands/t2.json /tmp/claude-0/s/622524402587/scratchpad/hands/ko2 {} && touch /tmp/claude-0/s/622524402587/scratchpad/hands/ko2/{}.ok; }' > /tmp/claude-0/s/622524402587/scratchpad/hands/ko2.log 2>&1
