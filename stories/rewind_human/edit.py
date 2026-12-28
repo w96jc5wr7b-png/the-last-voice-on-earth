@@ -54,7 +54,7 @@ if MODE=='mix': mix(); sys.exit()
 F=lambda n,s:ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{n}.otf',s); f1=F('ExtraBold',74); nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower()); CY=235; _c={}
 def cap(key,k):
     if (key,k) in _c: return _c[key,k]
-    ws=[x[0] for x in L[key]['w']]; im=Image.new('RGBA',(W,360),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]; sp=20
+    ws=[x[0] for x in L[key]['w']]; im=Image.new('RGBA',(W,360),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]; sp=26
     for i,x in enumerate(ws):
         if rows[-1] and sum(d.textlength(ws[j],f1)+sp for j in rows[-1])+d.textlength(x,f1)>W-150: rows.append([])
         rows[-1].append(i)
@@ -64,7 +64,7 @@ def cap(key,k):
             q=d.textlength(ws[j],f1); y=24+r*102
             if j<=k:
                 if j==k and nz(ws[j]) in KEY: d.rounded_rectangle((x-13,y-3,x+q+13,y+91),16,outline=(255,255,255,255),width=5,fill=(0,0,0,70))
-                d.text((x,y),ws[j],font=f1,fill=(255,255,255,255) if j==k else (205,212,224,205),stroke_width=6,stroke_fill=(8,8,18,235 if j==k else 150))
+                d.text((x,y),ws[j],font=f1,fill=(255,255,255,255) if j==k else (214,220,232,235),stroke_width=6,stroke_fill=(8,8,18,235 if j==k else 215))
             x+=q+sp
     a=np.asarray(im).astype(np.float32); _c[key,k]=(a[...,2::-1],a[...,3:]/255); return _c[key,k]
 cache={}

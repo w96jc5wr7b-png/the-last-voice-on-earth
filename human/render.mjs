@@ -1,6 +1,6 @@
 // node render.mjs PART TIMELINE.json OUTDIR [ids] [preview|u,u,...]   renders each shot at 30 fps (or stills)
 import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');import fs from 'fs';import path from 'path';import http from 'http';import {spawn} from 'child_process';
-const [,,part,tl,out,ids,prev]=process.argv,root=path.dirname(new URL(import.meta.url).pathname),T=JSON.parse(fs.readFileSync(tl)),SUB=+(process.env.SUB||3),FPS=30*SUB;                       // SUB frames are averaged into each film frame: real motion blur
+const [,,part,tl,out,ids,prev]=process.argv,root=path.dirname(new URL(import.meta.url).pathname),T=JSON.parse(fs.readFileSync(tl)),SUB=+(process.env.SUB||1),FPS=30*SUB;                       // SUB frames are averaged into each film frame: real motion blur
 fs.mkdirSync(out,{recursive:true});
 const srv=http.createServer((q,s)=>{const f=path.join(root,q.url==='/'?'index.html':path.normalize(decodeURI(q.url.split('?')[0])));fs.readFile(f,(e,b)=>{s.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.html':'text/html'}[path.extname(f)]||'application/octet-stream'});s.end(b)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
