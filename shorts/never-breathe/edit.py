@@ -132,23 +132,12 @@ for a,b in zip(caps,caps[1:]): a[1]=min(a[1],b[0])
 caps[-1][1]+=.5
 srt=lambda x:f"{int(x//3600):02d}:{int(x//60)%60:02d}:{int(x)%60:02d},{int(x%1*1000):03d}"
 if MODE=='join': open(f'{OUT}/captions.srt','w').write('\n'.join(f"{i+1}\n{srt(max(0,c[0]))} --> {srt(c[1])}\n{' '.join(c[2])}\n" for i,c in enumerate(caps)))
-KEY=re.compile(r"^(never|breathe|hour|incredible|tank|mask|limits|dolphins|whale|waves|alive|light|ruins|deepest|beautiful|city|abandoned|tall|fingers|carving|jacket|on|another|gift|invitation|never|deeper)$")
-_c={}
-def cap(words,hot,size):                     # words appear as they are spoken; the current one is bright, key words get a thin frame
-    k=(tuple(words),hot,size)
+from PIL import ImageFilter
+SUB=ImageFont.truetype(os.path.join(R_,'assets/fonts/BebasNeue-Regular.ttf'),66); _c={}
+def cap(words):                              # small white subtitle with a soft black shadow
+    k=tuple(words)
     if k not in _c:
-        f=F(size); im=Image.new('RGBA',(W,360),(0,0,0,0)); d=ImageDraw.Draw(im); rows=[[]]
-        for i,x in enumerate(words):
-            if rows[-1] and d.textlength(' '.join(words[j] for j in rows[-1])+' '+x,f)>W-200: rows.append([])
-            rows[-1].append(i)
-        for r,row in enumerate(rows):
-            x=(W-d.textlength(' '.join(words[j] for j in row),f))/2; y=24+r*size*1.36
-            for j in row:
-                n=d.textlength(words[j],f)
-                if j<=hot:
-                    if KEY.match(nz(words[j])): d.rounded_rectangle((x-15,y-4,x+n+15,y+size*1.2),8,fill=(4,40,58,190 if j==hot else 120),outline=(120,236,255,255 if j==hot else 150),width=4)
-                    d.text((x,y),words[j],font=f,fill=(255,255,255,255) if j==hot else (214,230,238,205),stroke_width=5,stroke_fill=(2,18,28,235 if j==hot else 170))
-                x+=n+d.textlength(' ',f)
+        tx=' '.join(words); im=Image.new('RGBA',(W,130),(0,0,0,0)); sh=im.copy(); ImageDraw.Draw(sh).text((W/2+3,65+4),tx,font=SUB,fill=(0,0,0,255),anchor='mm',stroke_width=3,stroke_fill=(0,0,0,255)); sh=sh.filter(ImageFilter.GaussianBlur(5)); im=Image.alpha_composite(Image.alpha_composite(sh,sh),im); ImageDraw.Draw(im).text((W/2,65),tx,font=SUB,fill=(255,255,255,255),anchor='mm')
         a=np.asarray(im).astype(np.float32); _c[k]=(a[...,2::-1],a[...,3:]/255)
     return _c[k]
 # tilted sign cards: shot -> (moment, text, card colour, tilt, height on screen)
@@ -206,10 +195,10 @@ def compose(i):
     if n and s in SOFT and t-a<.24: p,pa,_=shots[n-1]; u=(t-a)/.24; im=im*u+raw(p,t-pa)*(1-u)
     im*=vig; h=hud(s,(t-a)/(b-a),t)
     if CARD-t<.18: im*=(CARD-t)/.18
-    if h: over(im,h,1490)
+    if h: over(im,h,150)
     if s in SIGN and (g:=sign(s,t)): rgb,al,y=g; hh,ww=al.shape[:2]; y-=hh//2; x=(W-ww)//2; im[y:y+hh,x:x+ww]=im[y:y+hh,x:x+ww]*(1-al)+rgb*al
     for c0,c1,ws,ts in caps:
-        if c0<=t<c1: over(im,cap(ws,max([j for j,x in enumerate(ts) if x<=t+.03] or [0]),92 if s in('hook','deeper') else 78),200,min(1,(t-c0)/.05))
+        if c0<=t<c1: over(im,cap(ws),1490,min(1,(t-c0)/.05))
     return np.clip(im,0,255).astype(np.uint8)
 name=f'{OUT}/storyvoid_never_breathe.mp4'; TOT=int(DUR*FPS)
 if MODE=='slice':
