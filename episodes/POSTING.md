@@ -48,3 +48,20 @@ The voice said "don't open the door." The knock said something else. 🚪 Watch 
 #StoryVoid #HorrorStory #SciFi #Mystery #Reels
 
 **Pinned comment:** Did you see it coming? Go back to Part 1 and look at the screens again. 👀📻
+
+# What If Every New Year's Resolution Actually Came True?
+
+**YouTube Shorts title:** What If Every New Year's Wish Actually Came True? 🎆
+
+**YouTube description:**
+At midnight, every single wish came true. Even the ones nobody thought through.
+What would you wish for if every wish came true?
+STORYVOID: Where Every Story Hides a Secret.
+Blocky 3D animation with an AI-generated voice. Fan-style animation, not affiliated with Roblox.
+#shorts #newyear #whatif #animation
+
+**Facebook Reels caption:**
+Every wish came true at midnight. Then everyone found out what they really asked for. 🎆✨ What would you wish for? Follow STORYVOID for more stories.
+#StoryVoid #NewYear2027 #WhatIf #Animation #Reels
+
+**Pinned comment:** Be honest: which wish would you still take? 💰 money, ⭐ fame, 🍔 endless food, 📚 no more studying, or 🫂 never alone? 👇
