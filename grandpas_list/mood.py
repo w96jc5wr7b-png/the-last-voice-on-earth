@@ -12,15 +12,15 @@ M=dict(
  joy   =(1.25,'#ffe0a0',.45,1.1,'#ff9ab0',1.10,'#c08a80',.35,48,'#ffc05a',0,'#ffffff',1.2,.12),
  sunny =(1.25,'#fff0c4',.50,1.0,'#a8d8ff',1.15,'#fff4e0',.30,40,'#fff0b0',0,'#ffffff',1.2,.08),
  party =(1.05,'#ff8ac0',.50,1.6,'#7a5aff',.80,'#6a3a7a',.50,55,'#46d0ff',0,'#ffffff',1.0,.03),
- sad   =(.62,'#8fb0ff',.70, .45,'#5a78d0',.62,'#4a5a90',.65,26,'#a8c4ff', 0,'#ffffff', .6,-.06),
- lonely=(.34,'#8aa4e8',.65, .35,'#4a64b0',.48,'#34457a',.70,22,'#8fb0ff',46,'#ffdca8',.6,-.05),
- grief =(.40,'#7f9cf0',.80, .25,'#3a4f9a',.42,'#2c3a6a',.80,34,'#b4ccff',16,'#bcd0ff',.5,-.10),
+ sad   =(.88,'#a4bdff',.42, .60,'#6a88e0',.74,'#5a6aa0',.42,28,'#a8c4ff', 0,'#ffffff', .6,.0),
+ lonely=(.60,'#a0b6f0',.40, .50,'#5a74c0',.60,'#46568a',.45,24,'#8fb0ff',42,'#ffdca8',.6,.0),
+ grief =(.80,'#9ab2ff',.45, .45,'#5068c0',.62,'#44548c',.48,38,'#b4ccff',14,'#bcd0ff',.5,-.02),
  cold  =(.90,'#a8d4ff',.70, .60,'#4a90c0',.75,'#4a6a88',.60,30,'#7fd4ff', 0,'#ffffff',.9,0),
  vain  =(.95,'#e8a0ff',.50, 1.1,'#7a6aff',.80,'#6a4a90',.50,46,'#ff7ad0', 0,'#ffffff',1.,0),
- irked =(1.0,'#ffb070',.55, .45,'#c0503a',.65,'#7a4a3a',.50,30,'#ff8a4a', 0,'#ffffff',.9,-.02),
- anger =(1.75,'#ff8a58',.50,.45,'#a02a2a',.50,'#6a2a26',.65,52,'#ff4a30', 0,'#ffffff',.8,0),
- fury  =(1.20,'#ff9a68',.50,.28,'#8a2a3a',.48,'#5a2c3a',.65,62,'#ff5a3c', 0,'#ffffff',.7,0),
- uneasy=(.60,'#9ad0c4',.60, .40,'#3a7a80',.55,'#2f4a52',.70,24,'#86e0d8', 0,'#ffffff',.6,-.04),
+ irked =(1.15,'#ffe4d0',.40,.70,'#ffc0a8',.75,'#80685c',.38,34,'#ff8a4a', 0,'#ffffff',.9,.02),
+ anger =(1.75,'#ffe0d0',.45,.80,'#ffb4a4',.66,'#7a5a58',.42,58,'#ff4a30', 0,'#ffffff',.8,.02),
+ fury  =(1.30,'#ffdccc',.42,.65,'#ffaca8',.60,'#74545c',.45,70,'#ff5a3c', 0,'#ffffff',.7,.02),
+ uneasy=(.85,'#c4e4dc',.35, .55,'#5a9aa0',.68,'#4a666c',.42,28,'#86e0d8', 0,'#ffffff',.6,-.01),
  shock =(1.25,'#e8f4ff',.70,.35,'#6a7aff',.55,'#4a5a80',.55,64,'#ffffff', 0,'#ffffff',1.,.06),
  mystery=(.70,'#8fb8ff',.55,.55,'#4a5ac0',.75,'#3a4a88',.50,46,'#8fd0ff', 0,'#ffffff',1.,0),
  wonder=(.95,'#ffb0d8',.55, 1.0,'#6a7aff',.95,'#7a5ac0',.50,66,'#ff9ae0', 0,'#ffffff',1.1,.06),
@@ -53,7 +53,7 @@ def setup(part,sid,D,f):
         rt=fw.cross(V((0,0,1))).normalized(); h=hd.head.matrix_world.translation.copy(); sd=1 if key and (key.matrix_world.translation-h).dot(rt)<0 else -1; bk=V((fw.x,fw.y,0)).normalized()
         R=light('AREA',h+bk*.85+rt*sd*.75+V((0,0,.75)),h,'#ffffff',1,.7); P=light('SPOT',h+V((0,0,1.75))-bk*.25,h-V((0,0,.8)),'#ffffff',1,.10,46,.9); ro=R.matrix_world.translation.copy()
         for o in(R,P): o.visible_camera=False
-        P.visible_glossy=False
+        P.visible_glossy=False; R.data.spread=math.radians(80)
     w=S.world.node_tree.nodes; bg=[n for n in w if n.type=='BACKGROUND'][0]; a0,c0=bg.inputs[1].default_value,tuple(bg.inputs[0].default_value)[:3]; e0=.75; bb=[n for n in w if n.type=='BACKGROUND'][1:]; b0=[n.inputs[1].default_value for n in bb]; off=h-R.location if R else None; t0,t1=D*.28,D*.80
     def go(t):
         u=ease(t,t0,t1) if a!=b else 0; q=lambda i:lerp(A[i],B[i],u); col=lambda i:None
@@ -64,11 +64,11 @@ def setup(part,sid,D,f):
             if k is None: continue
             s[1]=s[0]*q(k); d.energy=s[1]; s[1]=d.energy
             if k==12: continue
-            m=lambda X:tint(s[3],X[1],X[2]) if k==0 else tint(s[3],X[4],.6)
+            m=lambda X:tint(s[3],X[1],X[2]) if k==0 else tint(s[3],X[4],.42)
             ca,cb=m(A),m(B); d.color=[lerp(x,y,u) for x,y in zip(ca,cb)]
         bg.inputs[1].default_value=a0*q(5); ca,cb=tint(c0,A[6],A[7]),tint(c0,B[6],B[7]); bg.inputs[0].default_value=(*[lerp(x,y,u) for x,y in zip(ca,cb)],1)
         for n,x in zip(bb,b0): n.inputs[1].default_value=x*q(12)**.8
         if R:
-            z=hd.head.matrix_world.translation; R.location=z-off; P.location=z+V((0,0,1.75))-bk*.25; R.data.energy=q(8)*1.15; R.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[9]),rgb(B[9]))]; P.data.energy=q(10)*2.2; P.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[11]),rgb(B[11]))]; P.hide_render=q(10)<.5
+            z=hd.head.matrix_world.translation; R.location=z-off; P.location=z+V((0,0,1.75))-bk*.25; R.data.energy=q(8)*.95; R.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[9]),rgb(B[9]))]; P.data.energy=q(10)*2.2; P.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[11]),rgb(B[11]))]; P.hide_render=q(10)<.5
         S.view_settings.exposure=e0+q(13)
     lib.TICK.append(go)
