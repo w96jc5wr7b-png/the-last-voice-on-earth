@@ -65,13 +65,15 @@ def tower(x,y,h=9,time=(12,0),day=False):
     hands(*time); return hands
 def ground(day=False,wet=.62,lines=0,deep=9.5):
     t=real.TEX['roadday' if day else 'road']; o=box(26,deep,.1,pbr(t[0],t[1],wet=0 if day else wet),0,deep/2-4,-.1,bev=0); return o
+def streak():                                           # falling water; a drop right in front of the lens fades out
+    m=bpy.data.materials.new('streak'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(*rgb('#bcd6ff'),1); e.inputs[1].default_value=.75; t=n.new('ShaderNodeBsdfTransparent'); lp=n.new('ShaderNodeLightPath'); k=n.new('ShaderNodeMath'); k.operation='GREATER_THAN'; k.inputs[1].default_value=1.6; x=n.new('ShaderNodeMixShader'); o=n.new('ShaderNodeOutputMaterial'); l.new(lp.outputs['Ray Length'],k.inputs[0]); l.new(k.outputs[0],x.inputs[0]); l.new(t.outputs[0],x.inputs[1]); l.new(e.outputs[0],x.inputs[2]); l.new(x.outputs[0],o.inputs[0]); return m
 class Rain:
     """streaks that fall; the same drops hang in the air as beads when the world has stopped"""
     def __init__(s,n=420,x=6,y0=-3.5,y1=6,h=6,seed=3,big=1.):
         r=random.Random(seed); s.P=[(r.uniform(-x,x),r.uniform(y0,y1),r.uniform(0,h)) for _ in range(n)]; s.h=h; s.big=big; vs=[];fs=[]; s.b=None; RAINS.append(s)
         for X,Y,Z in s.P:
             for dz in(0,h): b=len(vs); q=.0045*(1+.12*abs(Y+3)); vs+=[(X-q,Y,Z+dz),(X+q,Y,Z+dz),(X,Y,Z+dz+.30)]; fs.append((b,b+1,b+2))
-        s.a=obj('rain',vs,fs,mat('#bcd6ff',.2,emit=.55),smooth=False); s.m=mat('#cfe2ff',.05,emit=.65)
+        s.a=obj('rain',vs,fs,streak(),smooth=False); s.m=mat('#cfe2ff',.05,emit=.65)
     def beads(s,views):
         """keep only drops that are not against the lens or in front of a face; views = [(camera, [heads])]"""
         vb=[];fb=[]; ring=((-1,0),(-.75,.62),(-.15,1),(.55,.66),(1.15,.26),(1.8,0)); N=8

@@ -336,7 +336,7 @@ class Char:
         sk=mat(k['skin'],.44,sss=.1); s.leg=.60*h if h>.8 else .40; s.tor=.50 if h>.8 else .38; w=1 if h>.8 else .78; s.w=w
         s.head=empty(); s.body=empty(); s.face=Face(k); ball(R,skinface(k['skin'],s.face,R),parent=s.head,n=56,s=(1.03,1,.98))
         for q in(-1,1) if not k.get('specs') else ():    # wet, rounded corneas catch the lights
-            e=V((q*78/256*1.03,0,10/256*.98)); e.y=-math.sqrt(1-e.x**2-e.z**2); o=ball(R*.119,lens(.018,.22),*(e*R*.985),parent=s.head,n=24); o.data.transform(M.Diagonal((1,.42,1.07,1))); o.rotation_euler=(0,0,q*.30); s.face.dome.append(o)
+            e=V((q*78/256*1.03,0,10/256*.98)); e.y=-math.sqrt(1-e.x**2-e.z**2); o=ball(R*.119,lens(.008,.16),*(e*R*.985),parent=s.head,n=24); o.data.transform(M.Diagonal((1,.42,1.07,1))); o.rotation_euler=(0,0,q*.30); s.face.dome.append(o)
         for q in(-1,1): ball(.062*R/.3,sk,q*R*1.03,.02,-.03,(.55,1,1.25),s.head,16)
         ball(.034*R/.3,sk,0,-R*1.0,-.045,(1.15,.9,.95),s.head,18); hair(k['hair'][0],R,k['hair'][1],s.head,k['seed'])
         if k.get('specs'):
