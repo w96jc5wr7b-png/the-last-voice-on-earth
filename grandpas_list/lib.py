@@ -41,7 +41,7 @@ def cloth(c,scan='cotton_jersey',size=.16,tex=None,z=1.,fold=.20):
     if key in _m: return _m[key]
     f=real.fetch('tex',scan); m=bpy.data.materials.new('cloth'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.78; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4
     co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/size,1/size,z/size); l.new(co.outputs['Object'],mp.inputs[0])
-    def im(k,cs): t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f[k],check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.2; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
+    def im(k,cs): t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(soft(f[k]),check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.2; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
     a=np.asarray(Image.open(f['diff']).convert('L').resize((64,64)),np.float32)/255; k=float((a**2.2).mean()); bw=n.new('ShaderNodeRGBToBW'); l.new(im('diff','sRGB'),bw.inputs[0]); g=n.new('ShaderNodeMath'); g.operation='MULTIPLY_ADD'; g.inputs[1].default_value=.6/k; g.inputs[2].default_value=.4; l.new(bw.outputs[0],g.inputs[0])
     mx=n.new('ShaderNodeVectorMath'); mx.operation='SCALE'; mx.inputs[0].default_value=rgb(c); l.new(g.outputs[0],mx.inputs['Scale'])
     if tex: t=n.new('ShaderNodeTexImage'); t.image=tex; l.new(co.outputs['UV'],t.inputs[0]); l.new(t.outputs[0],mx.inputs[0])
@@ -56,11 +56,17 @@ def lens(k=.05,edge=.5):
 GLOSS=dict(wood_floor=.45,herringbone_parquet=.5,floor_tiles_06=.8,long_white_tiles=.7,wood_table_worn=.5,dark_wood=.3,oak_veneer_01=.3,cobblestone_pavement=.3)
 class Tag:
     def __init__(s,name,base,spec): s.name=f'{name}{base}'; s.base=base; s.spec=spec
+def soft(p):
+    """the same photo without its finest specks: at video size they read as grain"""
+    if not p.lower().endswith(('.jpg','.png')): return p
+    q=os.path.splitext(p)[0]+'_soft3.png'
+    if not os.path.exists(q): a=Image.open(p).convert('RGB'); a.filter(ImageFilter.GaussianBlur(a.width/640)).save(q+f'.{os.getpid()}.png'); os.replace(q+f'.{os.getpid()}.png',q)
+    return q
 def pbr(asset,size=1.,turn=0,keep=0,base='#ffffff',rough=.6,bump=1.,wet=0):
     """photo-scanned surface laid on by box projection; keep=1 repaints it in the set's own colour"""
     f=real.fetch('tex',asset); m=bpy.data.materials.new(asset); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/size,)*3; l.new(co.outputs['Object'],mp.inputs[0])
     def im(k,cs):
-        t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f[k],check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.02; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
+        t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(soft(f[k]),check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.02; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
     c=im('diff','sRGB')
     if keep:
         a=np.asarray(Image.open(f['diff']).convert('RGB').resize((64,64)),np.float32)/255; k=float(((a**2.2)@np.float32([.2126,.7152,.0722])).mean()); bw=n.new('ShaderNodeRGBToBW'); mx=n.new('ShaderNodeVectorMath'); mx.operation='SCALE'; mx.inputs[0].default_value=[u/k for u in rgb(base)]; l.new(c,bw.inputs[0]); l.new(bw.outputs[0],mx.inputs['Scale']); c=mx.outputs[0]
@@ -71,7 +77,7 @@ def pbr(asset,size=1.,turn=0,keep=0,base='#ffffff',rough=.6,bump=1.,wet=0):
     if wet:                                             # rain puddles: dark, flat and mirror-like
         nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=.75; nz.inputs['Detail'].default_value=2.; l.new(co.outputs['Object'],nz.inputs[0]); mr2=n.new('ShaderNodeMapRange'); mr2.inputs[1].default_value=.50; mr2.inputs[2].default_value=.60; l.new(nz.outputs[0],mr2.inputs[0]); pd=mr2.outputs[0]; b.inputs['Coat Roughness'].default_value=.03; l.new(pd,b.inputs['Coat Weight'])
         dk=n.new('ShaderNodeMath'); dk.operation='MULTIPLY_ADD'; dk.inputs[1].default_value=-.45; dk.inputs[2].default_value=1.; l.new(pd,dk.inputs[0]); sc=n.new('ShaderNodeVectorMath'); sc.operation='SCALE'; l.new(c,sc.inputs[0]); l.new(dk.outputs[0],sc.inputs['Scale']); l.new(sc.outputs[0],b.inputs['Base Color'])
-    if 'disp' in f: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8*bump*(1-wet*.7); bp.inputs['Distance'].default_value=.02*size; l.new(im('disp','Non-Color'),bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
+    if 'disp' in f: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55*bump*(1-wet*.7); bp.inputs['Distance'].default_value=.02*size; l.new(im('disp','Non-Color'),bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
     return m
 def obj(name,verts,faces,m,uvs=None,smooth=True,parent=None):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in verts],[],faces); me.materials.append(m)

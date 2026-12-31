@@ -48,7 +48,9 @@ def setup(part,sid,D,f):
         if u<=.2: continue
         off=(d-fw*u).length/u+.05*u
         if off<best: best=off; hd=ch
-    R=P=None
+    R=P=None; dof=None
+    if hd and not cam.data.dof.use_dof:                 # lens focused on the hero, the room behind melts away
+        dof=cam.data.dof; dof.use_dof=True; dof.aperture_fstop=1.6; dof.aperture_blades=0
     if hd:
         rt=fw.cross(V((0,0,1))).normalized(); h=hd.head.matrix_world.translation.copy(); sd=1 if key and (key.matrix_world.translation-h).dot(rt)<0 else -1; bk=V((fw.x,fw.y,0)).normalized()
         R=light('AREA',h+bk*.85+rt*sd*.75+V((0,0,.75)),h,'#ffffff',1,.7); P=light('SPOT',h+V((0,0,1.75))-bk*.25,h-V((0,0,.8)),'#ffffff',1,.10,46,.9); ro=R.matrix_world.translation.copy()
@@ -71,4 +73,5 @@ def setup(part,sid,D,f):
         if R:
             z=hd.head.matrix_world.translation; R.location=z-off; P.location=z+V((0,0,1.75))-bk*.25; R.data.energy=q(8)*.95; R.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[9]),rgb(B[9]))]; P.data.energy=q(10)*2.2; P.data.color=[lerp(x,y,u) for x,y in zip(rgb(A[11]),rgb(B[11]))]; P.hide_render=q(10)<.5
         S.view_settings.exposure=e0+q(13)
+        if dof: cw=cam.matrix_world; dof.focus_distance=max(.4,(hd.head.matrix_world.translation-cw.translation).dot(-(cw.to_3x3()@V((0,0,1))))-hd.R*.8)
     lib.TICK.append(go)
