@@ -49,7 +49,7 @@ def setup(part,sid,D,f):
         off=(d-fw*u).length/u+.05*u
         if off<best: best=off; hd=ch
     R=P=None; dof=None
-    if hd and not cam.data.dof.use_dof:                 # lens focused on the hero, the room behind melts away
+    if hd and not cam.data.dof.use_dof and not(part in(1,'1','') and sid in('h1','h2')):                 # lens focused on the hero, the room behind melts away
         dof=cam.data.dof; dof.use_dof=True; dof.aperture_fstop=1.6; dof.aperture_blades=0
     if hd:
         rt=fw.cross(V((0,0,1))).normalized(); h=hd.head.matrix_world.translation.copy(); sd=1 if key and (key.matrix_world.translation-h).dot(rt)<0 else -1; bk=V((fw.x,fw.y,0)).normalized()
