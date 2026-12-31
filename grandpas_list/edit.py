@@ -8,13 +8,13 @@ vo,mu,fx=np.zeros(N),np.zeros(N),np.zeros(N); at=lambda k,o=0:T[k]['start']+o; l
 def put(b,x,t,v=1.):
     i=int(t*SR); x=x[:max(0,N-i)]; b[i:i+len(x)]+=x*v
 # ---- voices
-GAIN=dict(ellie=.20,ellie_talk=.20,ellie_cry=.23,grandpa=.20,grandpa_mad=.23); PHONE={'c2':1}; GAIN['ellie_sad']=.19
+GAIN=dict(ellie=.20,ellie_talk=.20,ellie_cry=.23,grandpa=.20,grandpa_mad=.23); PHONE={'c2':1}; GAIN['ellie_sad']=.19; GAIN['theo']=.205
 for k,s in T.items():
     for l in s['lines']:
         a,sr=sf.read(f"{W}/vo/{l['i']:02d}.wav"); a=resample_poly(a,SR,sr); a=S.filt(a,80); a=a/(np.sqrt(np.mean(a[np.abs(a)>.02]**2))+1e-6)*GAIN.get(l['sp'],.19)
         if PHONE.get(k): a=np.tanh(S.filt(a,350,3300,3)*1.6)*.75
         a=np.tanh(a*1.15)/1.15
-        if l['sp']!='ellie': a=S.verb(a,.7,.10,4500)             # people in a room; the narrator stays close
+        if l['sp'] not in('ellie','theo'): a=S.verb(a,.7,.10,4500)             # people in a room; the narrator stays close
         put(vo,S.fade(a,.005,.03),s['start']+l['at'])
 # ---- score: small piano over soft strings, written for this film
 hz=lambda m:440*2**((m-69)/12)
@@ -70,7 +70,7 @@ if PART=='1':
     for i in range(6): put(fx,S.step('wood',i),at('g1',1.35+i*.24),.18) if 1.35+i*.24<T['g1']['dur'] else 0
     for k,q in(('g3',(.1,.6,1.1)),('g4',(.1,.5))): [put(fx,S.step('wood',i),at(k,o),.12) for i,o in enumerate(q)]
     put(fx,tick(at('g6')-at('g3')),at('g3'),.10); put(fx,S.knocks(3,.24),at('g5',.0),.5); put(fx,S.creak(1.6),at('g6',.1),.17); put(fx,S.paper(.9),at('h1',.1),.09); put(fx,S.wind(T['h3']['dur']),at('h3'),.035); put(fx,crick(T['h3']['dur']),at('h3'),.018)
-else:
+elif PART=='2':
     put(mu,S.pad(at('i3')+1,[hz(45),hz(52),hz(57)],500),0,.15)
     phrase(at('i3'),at('j1')-.2,[Am,Fm],.85,.12,[72,69]); phrase(at('j1'),at('j6',.2),[Am,Em,Fm,G],.62,.10,[72,71,69,74])
     phrase(at('j6',1.0),at('k1')-.3,[Fm,C,Dm,E],.95,.13,[72,76,74,68]); phrase(at('k1'),at('k3'),[Am,Fm,G],.62,.13,[76,77,79])
@@ -105,6 +105,23 @@ else:
     for k in('n3','n4'): put(fx,crick(T[k]['dur']),at(k),.024)
     for o in(0,.9,1.8): put(fx,S.fade(S.buzz(.55),.02,.05),at('o1',o),.22) if o<T['o1']['dur']-.3 else 0
     put(fx,S.fade(S.buzz(.4),.02,.05),at('o2',.02),.14); put(fx,S.click(),at('o2',.75),.12); put(fx,S.room(at('o4')-at('o2')),at('o2'),.02); put(fx,crick(T['o4']['dur']),at('o4'),.016)
+else:
+    z=at('a4',.62); bell=lambda:S.verb(S.norm(sum(np.sin(2*np.pi*f*S.T(4))*np.exp(-S.T(4)*q)*g for f,q,g in((110,.8,1),(220,1.1,.6),(262,1.4,.45),(330,1.8,.4),(523,2.6,.2)))),2.5,.3)
+    put(mu,S.pad(at('a3')+.5,[hz(45),hz(52),hz(60)],700),0,.12); phrase(at('a1',.2),at('a3'),[Am,Fm],.50,.10,[76,72]); put(fx,bell(),at('a3',.15),.26); put(fx,bell(),at('a4',.02),.30); put(fx,S.boom(.9),z,.30)
+    r=S.rain(z); put(fx,S.fade(r,.05,.04),0,.10); put(fx,S.wind(z),0,.03); put(fx,engine(z),0,.06)
+    for i in range(3): put(fx,S.step('street',i),at('a2',.2+i*.5),.10)
+    phrase(at('a6'),at('b1')-.1,[C,G],.42,.13,[79,83]); put(fx,S.drip(1),at('a6',1.2),.10)
+    phrase(at('b1'),at('c1')-.15,[C,G,Am,Fm],.30,.14,[79,81,83,84,81,79]); [put(fx,S.click(),at(k,.05),.10) for k in('b2','b3','b4','b5','b6')]; put(fx,S.city(T['b6']['dur']),at('b6'),.04); put(fx,S.paper(.7),at('b5',.4),.05)
+    phrase(at('c1'),at('d1')-.4,[Am,Em,Fm,Fm],.80,.14,[72,71,69,65]); put(fx,S.wind(at('d1')-at('c1')),at('c1'),.04)
+    put(fx,S.room(at('e1')-at('d1')),at('d1'),.03); put(fx,S.fade(S.buzz(at('d2')-at('d1')),.2,.1),at('d1'),.012); put(fx,S.boom(.7),at('d2',.0),.14); [put(fx,S.step('wood',i),at('d3',.50+i*.10),.22) for i in range(3)]; put(fx,S.cloth(.3),at('d3',.02),.12)
+    phrase(at('d5'),at('e1'),[Dm,G,C,Am],.36,.10,[74,71,72,69]); phrase(at('e1'),at('e3'),[C,Fm,G,C],.42,.11,[79,81,83,79]); phrase(at('e4'),at('f1')-.1,[Dm,G,C,C],.42,.10,[74,77,76,72])
+    phrase(at('f1'),at('f5')-.1,[C,G,Am,Fm],.29,.15,[84,83,81,79,81,83]); put(fx,S.cloth(.3),at('f3',1.3),.12); put(fx,S.step('wood',4),at('f3',2.2),.22); phrase(at('f5'),at('g1')-.3,[Fm,G,C,C],.70,.15,[81,83,84,88])
+    put(fx,S.wind(at('h1')-at('g1')),at('g1'),.03); phrase(at('g1'),at('g3'),[Am,Fm,Em,Am],.85,.11,[72,69,71,69]); put(mu,S.drone(at('h1')-at('g3'),55,.2),at('g3'),.06); put(mu,S.pad(at('h1')-at('g3')+1,[hz(45),hz(52),hz(57)],600),at('g3'),.10); put(fx,S.boom(.8),at('g5',.05),.20)
+    phrase(at('h1'),at('h3'),[Fm,Dm],.80,.12,[77,74]); put(fx,S.click(),at('h1',.03),.10); put(fx,S.norm(S.heart(at('h6')-at('h3'))),at('h3'),.16); put(mu,S.drone(at('h6',.5)-at('h3'),49,.4),at('h3'),.08); put(fx,S.boom(1.),at('h5',.1),.30)
+    put(fx,S.boom(.8),at('h6',.55),.25); q=at('i1')-at('h6')-.55; put(fx,S.fade(S.rain(q),.02,.4),at('h6',.55),.10); put(fx,S.wind(q),at('h6',.55),.03); put(fx,S.fade(S.cloth(.9),.02,.3),at('h6',.5),.10)
+    phrase(at('i1'),at('i2'),[Am,Fm],.90,.12,[72,69]); put(fx,S.creak(.6),at('i1',.9),.04); put(fx,S.paper(.9),at('i1',2.3),.10); put(fx,S.paper(.7),at('i2',.0),.09); phrase(at('i2'),at('j1')-.2,[Fm,Em,Am,Am],.78,.16,[72,71,69,64])
+    q=T['j1']['dur']-.75; put(fx,S.fade(S.rain(q),.3,.04),at('j1'),.08); put(fx,tick(q),at('j1'),.09); put(fx,S.boom(.8),at('j1',q),.25); put(fx,bell(),at('j1',q),.16)
+    phrase(at('j2',.2),at('k1')-.1,[C,Em,Fm,G],.70,.13,[79,76,77,74]); phrase(at('k1'),at('k3'),[Am,Fm,C,G],.55,.17,[81,84,79,83]); put(mu,S.pad(3.2,[hz(45),hz(52),hz(60)],700),at('k3')-.3,.16); put(fx,S.boom(1.),at('k3',.05),.40)
 # ---- mix: music steps back under speech; the knock and the open door are left almost bare
 e=np.abs(vo); k=int(.12*SR); e=np.convolve(e,np.ones(k)/k,'same'); duck=1-.45*np.clip(e/.05,0,1); mu*=duck; mix=vo+mu*.95+fx
 mix[-int(1.2*SR):]*=np.linspace(1,0,int(1.2*SR))**1.3; mix=np.tanh(mix*1.05); sf.write(f'{W}/mix.wav',np.stack([mix,mix],1)*.93,SR)
@@ -122,23 +139,23 @@ def card(text,font,y,name,size=None):
     im.putalpha(sh); im=Image.alpha_composite(im,Image.new('RGBA',im.size,(0,0,0,0))); ImageDraw.Draw(im).text((540,y),text,font=font,fill='white',anchor='mm',align='center',spacing=14); im.save(name)
 for i,x in enumerate(subs): card(x[2],f,1610,f'{W}/sub/{i:03d}.png')
 big=ImageFont.truetype(f'{H}/fonts/bebas.ttf',96)
-card('PART 2\nThey all came home.' if PART=='1' else "Grandpa's List",big if PART=='1' else ImageFont.truetype(f'{H}/fonts/hand.ttf',150),560 if PART=='1' else 1330,f'{W}/sub/end.png')
+card('THE 25TH HOUR\nTo be continued...' if PART=='3' else 'PART 2\nThey all came home.' if PART=='1' else "Grandpa's List",big if PART in'13' else ImageFont.truetype(f'{H}/fonts/hand.ttf',150),900 if PART=='3' else 560 if PART=='1' else 1330,f'{W}/sub/end.png')
 open(OUT[:-3]+'srt','w').write('\n'.join(f'{i+1}\n{ts(a)} --> {ts(b)}\n{t}\n' for i,(a,b,t) in enumerate(subs)))
 # ---- picture: join shots, grade, burn subtitles
 blank=Image.new('RGBA',(1080,1920),(0,0,0,0)); blank.save(f'{W}/sub/blank.png'); ev=[]; t=0.
 for i,(a,b,_) in enumerate(subs):
     if a>t+.001: ev.append(('blank',a-t))
     a=max(a,t); b=max(b,a+.05); b=min(b,subs[i+1][0]) if i+1<len(subs) and subs[i+1][0]>a else b; ev.append((f'{i:03d}',b-a)); t=b
-last=list(T)[-1]; c0=at(last,.9 if PART=='1' else 1.6); ev.append(('blank',c0-t)); ev.append(('end',end-c0+.5)); q="file '{}/sub/{}.png'\nduration {:.4f}\n"
+last=list(T)[-1]; c0=at(last,.3 if PART=='3' else .9 if PART=='1' else 1.6); ev.append(('blank',c0-t)); ev.append(('end',end-c0+.5)); q="file '{}/sub/{}.png'\nduration {:.4f}\n"
 open(f'{W}/subs.txt','w').write(''.join(q.format(W,n,d) for n,d in ev)+f"file '{W}/sub/end.png'\n")
 os.makedirs(f'{W}/seg',exist_ok=True); P=[]; R=1/24
 for k,s in T.items():
-    n=round(s['dur']*24); g="hue=s=0.10,eq=contrast=1.10:brightness=0.01," if PART=='1' and k[0]=='a' else 'hue=s=0.30,eq=contrast=1.08:brightness=0.01,' if PART!='1' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06:contrast=1.03,"; fade=''
+    n=round(s['dur']*24); g="hue=s=0.10,eq=contrast=1.10:brightness=0.01," if PART=='1' and k[0]=='a' else 'hue=s=0.30,eq=contrast=1.08:brightness=0.01,' if PART=='2' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06:contrast=1.03,"; fade=''
     if k=='b1': fade=',fade=in:0:14:color=white'
     if k=='g6': fade=f',fade=out:{n-14}:14'
     if k=='h1': fade=',fade=in:0:12'
-    if PART!='1' and k=='i2': fade=f',fade=out:{n-12}:12'
-    if k in('i3','n1','n3','o1'): fade=',fade=in:0:12'
+    if PART=='2' and k=='i2': fade=f',fade=out:{n-12}:12'
+    if (k in('i3','n1','n3','o1') and PART=='2') or (PART=='3' and k in('i1','j1')): fade=',fade=in:0:12'
     if k=='n4': fade=f',fade=out:{n-14}:14'
     if k==last: fade=f',fade=in:0:16,fade=out:{n-22}:22'
     it='' if FPS==24 else 'minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,'

@@ -112,6 +112,10 @@ def shirt(kind,c1,c2='#ffffff',c3='#222222'):
         d.line([(cx,0),(cx,H)],fill=c3,width=4)
         for y in range(40,H,80): d.ellipse([cx-11,y-9,cx+9,y+11],fill=c2)
         d.rectangle([cx+80,110,cx+170,200],outline=c3,width=4)
+    if kind in('jacket','coat'):
+        d.polygon([(cx-40,0),(cx+40,0),(cx,150)],fill=c2); d.line([(cx,140),(cx,H)],fill='#d8c9a0' if kind=='jacket' else c3,width=8); [d.line([(cx+q*40,0),(cx+q*8,150)],fill=c3,width=9) for q in(-1,1)]
+        if kind=='jacket': [d.line([(cx+q*70,300),(cx+q*130,360)],fill=c3,width=10) for q in(-1,1)]; d.rectangle([0,H-46,W,H],fill=c3); d.ellipse([cx+80,120,cx+130,170],fill='#e8b23a')
+        else: [d.ellipse([cx+q*34-13,y-13,cx+q*34+13,y+13],fill='#e8d3a0') for q in(-1,1) for y in(210,300,390)]
     if kind=='dots':
         for j,y in enumerate(range(20,H,64)):
             for x in range((j%2)*32,W,64): d.ellipse([x,y,x+20,y+20],fill=c2)
@@ -183,6 +187,12 @@ def hair(style,R,c,parent,seed=1):
         for s in(-1,1):
             for i in range(22): az=s*r.uniform(1.25,1.75); P.append(([sph(az+s*.05*u,lerp(.55,r.uniform(-.12,.05),u/6),R*1.045) for u in range(7)],.9*R/.31))
         strands(P,m,parent)
+    if style=='messy':
+        hair('short',R,c,parent,seed); Q=[]
+        for i in range(120):
+            az=r.uniform(-pi,pi); el=r.uniform(.35,1.5) if abs(az)<1.2 else r.uniform(-.1,1.5); a=sph(az,el,R*1.05); q=V((r.gauss(0,.5),r.uniform(-.9,.5),r.uniform(-.2,.7))); ln=R*r.uniform(.25,.42); out=a.normalized()
+            Q.append(([a+out*(ln*.38*sin(pi*.8*u))+(q-out*q.dot(out))*ln*u for u in[j/6 for j in range(7)]],1.5*R/.31))
+        strands(Q,m,parent,flat=.6)
     if style=='bun':
         hair('short',R,c,parent,seed); ball(.13*R/.3,m,0,R*.35,R*1.12,(1,1,.85),parent); Q=[]
         for i in range(30): a=2*pi*i/30; Q.append(([V((.135*R/.3*cos(a+u*2.2)*sin(.3+2.4*u),R*.35+.135*R/.3*sin(a+u*2.2)*sin(.3+2.4*u),R*1.12+.115*R/.3*cos(.3+2.4*u))) for u in[j/7 for j in range(8)]],1))
@@ -267,6 +277,8 @@ CAST=dict(
  diane=dict(h=.97,R=.30,skin='#f0c5a5',hair=('long','#1f1a22'),top=('dots','#7a68ab','#b9abdb'),sleeve='#7a68ab',legs='#33304a',shoe='#33304a',lash=1,lip='#a5324a',seed=13),
  nina=dict(h=.97,R=.30,skin='#e3b48d',hair=('bun','#33211a'),top=('button','#5f86b8','#f4efe4','#46658c'),sleeve='#5f86b8',legs='#3a3f55',shoe='#3a3f55',lash=1,blush=.5,lip='#a8433f',seed=19),
  other=dict(h=1,R=.31,skin='#c98f68',hair=('ring','#d8d3ca'),top=('stripe','#b53a2e','#f3e6cf'),sleeve='#b53a2e',legs='#4a5a78',shoe='#5a3a28',old=1,browc='#c9c2b6',bw=14,seed=23,iris='#4a3426',lip='#6b3029'),
+ theo=dict(h=1,R=.30,skin='#e2b08a',hair=('messy','#3a241a'),top=('jacket','#2f5d50','#f0e2c4','#1f3f37'),sleeve='#2f5d50',legs='#3b4257',shoe='#e8e0d2',seed=41,browc='#2c1a12',bw=12,scarf='#e8892f',iris='#4a2d1c'),
+ ivy=dict(h=.95,R=.295,skin='#f2c8a8',hair=('bob','#a34a22'),top=('coat','#3f6f8f','#f4ecdc','#2b4f68'),sleeve='#3f6f8f',skirt='#d9a441',legs='#2b2f3f',shoe='#7a3626',lash=1,blush=.7,lip='#a83a3a',browc='#7a3416',seed=43,iris='#3f7a5a',beret='#cf3a34'),
  guest=dict(h=1,R=.30,skin='#d9a27a',hair=('bob','#57341f'),top=('button','#4b4a55','#e6e0d6','#33323b'),sleeve='#4b4a55',legs='#2b2a33',shoe='#1d1a1a',seed=17,lash=1))
 def tube(m,r0,r1,parent=None):                       # unit limb along +z, placed every frame
     return lathe([(0,r0*.9,r0*.9),(.03,r0,r0),(.5,(r0+r1)/2,(r0+r1)/2),(.97,r1,r1),(1,r1*.9,r1*.9)],m,18,parent)
@@ -291,6 +303,10 @@ class Char:
                     for j in range(K): fs.append((i*K+j,((i+1)%N1)*K+j,((i+1)%N1)*K+(j+1)%K,i*K+(j+1)%K))
                 obj('rim',vs,fs,f,parent=s.head); a=V((q*(R*.305+.064),-R*.93,cz)); b=V((q*R*1.04,0,.0)); t=tube(f,.0055,.0055,s.head); t.matrix_local=M.Translation(a)@(b-a).to_track_quat('Z','Y').to_matrix().to_4x4()@M.Diagonal((1,1,(b-a).length,1))
             t=tube(f,.0055,.0055,s.head); t.matrix_local=M.Translation(V((-.03,-R*1.075,cz)))@M.Rotation(pi/2,4,'Y')@M.Diagonal((1,1,.06,1))
+        if k.get('beret'):
+            b=mat(k['beret'],.9); o=ball(R*1.05,b,R*.10,R*.12,R*.74,(1.02,1.0,.42),s.head,40); o.rotation_euler=(.12,.16,0); cyl(.012,.05,b,R*.18,R*.12,R*1.12,parent=s.head)
+        if k.get('scarf'):
+            b=mat(k['scarf'],.9); g=lathe([(-.02,.085,.085),(.0,.135,.125),(.045,.145,.135),(.085,.12,.115),(.10,.08,.08)],b,30,s.body); g.location=(0,-.005,s.tor*.86); x=box(.075,.03,.22,b,.05,-.150,s.tor*.52,bev=.012,rot=(-.06,0,-.05),parent=s.body)
         if k.get('tash'):
             r=random.Random(8); P=[]
             for q in(-1,1):
@@ -309,10 +325,10 @@ class Char:
             for q in(-1,1): cyl(.012,.075,b,0,-.105,H*.93,r2=.045,rot=(0,q*pi/2,0),parent=s.body)
         else:
             for q in(-1,1): c=ball(.05*w,mat(k['sleeve'],.85),q*.045*w,-.075*w,H*.95,(1.25,.5,.55),s.body,16); c.rotation_euler=(0,q*.5,0)
-        sl=mat(k['sleeve'],.85); lg=mat(k['legs'],.85); sh=mat(k['shoe'],.5); s.L={}
+        sl=mat(k['sleeve'],.85); lg=mat(k['legs'],.85); tl=mat(k['skirt'],.85) if k.get('beret') and k.get('skirt') else lg; sh=mat(k['shoe'],.5); s.L={}
         for q in(-1,1):
             s.L[q]=dict(up=tube(sl,.066*w,.06*w),lo=tube(sl if not k.get('short') else sk,.058*w if not k.get('short') else .034,.05*w if not k.get('short') else .03),el=ball(.06*w,sl if not k.get('short') else sk,n=16,s=(.97,.97,.97) if not k.get('short') else (.75,.75,.75)),sh=ball(.068*w,sl,n=16),hand=ball(.058*(w*.5+.5),sk,n=20),
-              th=tube(lg,.092*w,.078*w),kn=ball(.078*w,lg,n=16),sn=tube(lg,.078*w,.07*w),foot=ball(.075*w,sh,n=20,s=(.85,1.55,.72)))
+              th=tube(tl,.105*w if k.get('beret') else .092*w,.095*w if k.get('beret') else .078*w),kn=ball((.095 if k.get('beret') else .078)*w,tl,n=16),sn=tube(lg,.078*w,.07*w),foot=ball(.075*w,sh,n=20,s=(.85,1.55,.72)))
         s.props={}
     def parts(s):
         out=[]; st=[s.head,s.body]+[o for L in s.L.values() for o in L.values()]
