@@ -148,9 +148,9 @@ for i,(a,b,_) in enumerate(subs):
     a=max(a,t); b=max(b,a+.05); b=min(b,subs[i+1][0]) if i+1<len(subs) and subs[i+1][0]>a else b; ev.append((f'{i:03d}',b-a)); t=b
 last=list(T)[-1]; c0=at(last,.3 if PART=='3' else .9 if PART=='1' else 1.6); ev.append(('blank',c0-t)); ev.append(('end',end-c0+.5)); q="file '{}/sub/{}.png'\nduration {:.4f}\n"
 open(f'{W}/subs.txt','w').write(''.join(q.format(W,n,d) for n,d in ev)+f"file '{W}/sub/end.png'\n")
-os.makedirs(f'{W}/seg',exist_ok=True); P=[]; R=1/24
+os.makedirs(f'{W}/seg',exist_ok=True); P=[]; R=1/24; TAG='-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv'.split()
 for k,s in T.items():
-    n=round(s['dur']*24); g="hue=s=0.60,eq=contrast=1.10:brightness=0.01," if PART=='1' and k[0]=='a' else 'hue=s=0.78,eq=contrast=1.08:brightness=0.01,' if PART=='2' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06:contrast=1.03,"; fade=''
+    n=round(s['dur']*24); g="hue=s=0.82," if PART=='1' and k[0]=='a' else 'hue=s=0.88,' if PART=='2' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06,"; fade=''
     if k=='b1': fade=',fade=in:0:14:color=white'
     if k=='g6': fade=f',fade=out:{n-14}:14'
     if k=='h1': fade=',fade=in:0:12'
@@ -159,9 +159,9 @@ for k,s in T.items():
     if k=='n4': fade=f',fade=out:{n-14}:14'
     if k==last: fade=f',fade=in:0:16,fade=out:{n-22}:22'
     it='' if FPS==24 else 'minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,'
-    vf=f"{it}scale=1080:1920:flags=lanczos,{g}format=gbrp,split[a][b];[b]scale=270:480,curves=all='0/0 0.55/0 1/1',gblur=sigma=14,scale=1080:1920[c];[a][c]blend=all_mode=screen:all_opacity=0.45,unsharp=5:5:0.5,vignette=PI/5.2,noise=alls=4:allf=t{fade},format=yuv420p"
-    P.append((f'{W}/seg/{k}.mp4',['ffmpeg','-y','-v','error','-framerate',str(FPS),'-i',f'{F}/{k}_%03d.jpg','-filter_complex',vf,'-r','24','-frames:v',str(n),'-threads','2','-c:v','libx264','-preset','veryfast','-crf','14',f'{W}/seg/{k}.mp4']))
+    vf=f"{it}scale=1080:1920:flags=lanczos:in_range=pc,{g}format=gbrp,curves=all='0/0.012 0.12/0.175 0.35/0.445 0.65/0.72 1/1',split[a][b];[b]scale=270:480,curves=all='0/0 0.55/0 1/1',gblur=sigma=14,scale=1080:1920[c];[a][c]blend=all_mode=screen:all_opacity=0.45,unsharp=5:5:0.5,vignette=PI/7,noise=alls=3:allf=t{fade},scale=out_range=tv:out_color_matrix=bt709,format=yuv420p"
+    P.append((f'{W}/seg/{k}.mp4',['ffmpeg','-y','-v','error','-framerate',str(FPS),'-i',f'{F}/{k}_%03d.jpg','-filter_complex',vf,'-r','24','-frames:v',str(n),'-threads','2','-c:v','libx264','-preset','veryfast','-crf','14',*TAG,f'{W}/seg/{k}.mp4']))
 from concurrent.futures import ThreadPoolExecutor as X
 with X(3) as x: list(x.map(lambda p:subprocess.run(p[1],check=True),P))
 open(f'{W}/seg.txt','w').write(''.join(f"file '{p[0]}'\n" for p in P))
-subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',f'{W}/seg.txt','-f','concat','-safe','0','-i',f'{W}/subs.txt','-i',f'{W}/mix.wav','-filter_complex',f'[1:v]fps=24,format=rgba[s];[0:v][s]overlay=0:0:eof_action=pass,format=yuv420p[v];[2:a]loudnorm=I=-15:TP=-1.5:LRA=11[a]','-map','[v]','-map','[a]','-t',f'{end:.3f}','-c:v','libx264','-preset','medium','-crf','19','-maxrate','9M','-bufsize','18M','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',OUT],check=True); print('OK',OUT,round(end,1))
+subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',f'{W}/seg.txt','-f','concat','-safe','0','-i',f'{W}/subs.txt','-i',f'{W}/mix.wav','-filter_complex',f'[1:v]fps=24,format=rgba[s];[0:v][s]overlay=0:0:eof_action=pass,format=yuv420p[v];[2:a]loudnorm=I=-15:TP=-1.5:LRA=11[a]','-map','[v]','-map','[a]','-t',f'{end:.3f}','-c:v','libx264','-preset','medium','-crf','19','-maxrate','5.6M','-bufsize','11M',*TAG,'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',OUT],check=True); print('OK',OUT,round(end,1))
