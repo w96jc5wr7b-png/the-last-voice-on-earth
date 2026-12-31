@@ -150,7 +150,7 @@ last=list(T)[-1]; c0=at(last,.3 if PART=='3' else .9 if PART=='1' else 1.6); ev.
 open(f'{W}/subs.txt','w').write(''.join(q.format(W,n,d) for n,d in ev)+f"file '{W}/sub/end.png'\n")
 os.makedirs(f'{W}/seg',exist_ok=True); P=[]; R=1/24
 for k,s in T.items():
-    n=round(s['dur']*24); g="hue=s=0.10,eq=contrast=1.10:brightness=0.01," if PART=='1' and k[0]=='a' else 'hue=s=0.30,eq=contrast=1.08:brightness=0.01,' if PART=='2' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06:contrast=1.03,"; fade=''
+    n=round(s['dur']*24); g="hue=s=0.60,eq=contrast=1.10:brightness=0.01," if PART=='1' and k[0]=='a' else 'hue=s=0.78,eq=contrast=1.08:brightness=0.01,' if PART=='2' and (k[0] in 'kl' or k in('m1','m2')) else "eq=saturation=1.06:contrast=1.03,"; fade=''
     if k=='b1': fade=',fade=in:0:14:color=white'
     if k=='g6': fade=f',fade=out:{n-14}:14'
     if k=='h1': fade=',fade=in:0:12'

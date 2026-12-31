@@ -10,8 +10,8 @@ clamp=lambda x,a=0,b=1:min(b,max(a,x)); lerp=lambda a,b,u:a+(b-a)*u
 def ease(t,a=0,b=1): u=clamp((t-a)/(b-a)); return u*u*(3-2*u)
 def rgb(h): h=h.lstrip('#'); return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/255/12.92 for i in(0,2,4))
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear(); TICK.clear(); real._col.clear()
-_m={}; _i={}; TICK=[]
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear(); TICK.clear(); CHARS.clear(); real._col.clear()
+_m={}; _i={}; TICK=[]; CHARS=[]
 def tick(t):                                            # things that move by themselves: falling snow
     for f in TICK: f(t)
 def img(name,a,filt=True):
@@ -334,7 +334,7 @@ def ik(a,t,l1,l2,pole):
     d=t-a; L=clamp(d.length,.02,(l1+l2)*.999); u=d.normalized(); x=(l1*l1-l2*l2+L*L)/(2*L); h=math.sqrt(max(0,l1*l1-x*x)); p=pole-u*pole.dot(u); p=p.normalized() if p.length>1e-4 else V((0,0,-1)); return a+u*x+p*h,a+u*L
 class Char:
     def __init__(s,name,**over):
-        k=dict(CAST[name.split(':')[0]]); k.update(over); s.k=k; h=k['h']; R=k['R']; s.R=R; s.gray=k.get('gray')
+        k=dict(CAST[name.split(':')[0]]); k.update(over); s.k=k; CHARS.append(s); h=k['h']; R=k['R']; s.R=R; s.gray=k.get('gray')
         sk=mat(k['skin'],.44,sss=.1); s.leg=.60*h if h>.8 else .40; s.tor=.50 if h>.8 else .38; w=1 if h>.8 else .78; s.w=w
         s.head=empty(); s.body=empty(); s.face=Face(k); ball(R,skinface(k['skin'],s.face,R),parent=s.head,n=56,s=(1.03,1,.98))
         for q in(-1,1) if not k.get('specs') else ():    # wet, rounded corneas catch the lights
