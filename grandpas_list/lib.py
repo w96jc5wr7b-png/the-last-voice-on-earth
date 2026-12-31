@@ -1,6 +1,7 @@
 """Blender toolkit for Grandpa's List: materials, drawn faces, hair, characters and sets. All built from code."""
 import bpy,math,random,os,numpy as np
 from mathutils import Vector as V,Matrix as M
+import real
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FONTS=os.environ.get('FONTS','fonts'); HAND=lambda s:ImageFont.truetype(f'{FONTS}/hand.ttf',s)
 SSS=False  # skin scattering doubles the cost of close-ups
@@ -9,7 +10,7 @@ clamp=lambda x,a=0,b=1:min(b,max(a,x)); lerp=lambda a,b,u:a+(b-a)*u
 def ease(t,a=0,b=1): u=clamp((t-a)/(b-a)); return u*u*(3-2*u)
 def rgb(h): h=h.lstrip('#'); return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/255/12.92 for i in(0,2,4))
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear()
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear(); real._col.clear()
 _m={}; _i={}
 def img(name,a,filt=True):
     """numpy/PIL picture -> packed Blender image"""
@@ -18,6 +19,7 @@ def img(name,a,filt=True):
 def mat(c,rough=.6,emit=0,tex=None,scale=1,sss=0,bump=0,uv=False,metal=0):
     key=(c,rough,emit,tex and tex.name,scale,sss,bump,uv,metal)
     if key in _m: return _m[key]
+    if isinstance(tex,Tag): _m[key]=pbr(*tex.spec,base=tex.base,rough=rough); return _m[key]
     m=bpy.data.materials.new('m'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']
     b.inputs['Base Color'].default_value=(*rgb(c),1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
     if sss and SSS: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Scale'].default_value=.05
@@ -30,6 +32,21 @@ def mat(c,rough=.6,emit=0,tex=None,scale=1,sss=0,bump=0,uv=False,metal=0):
         if emit: l.new(t.outputs[0],b.inputs['Emission Color'])
         if bump: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=.01; l.new(t.outputs[0],bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
     _m[key]=m; return m
+class Tag:
+    def __init__(s,name,base,spec): s.name=f'{name}{base}'; s.base=base; s.spec=spec
+def pbr(asset,size=1.,turn=0,keep=0,base='#ffffff',rough=.6,bump=1.,wet=0):
+    """photo-scanned surface laid on by box projection; keep=1 repaints it in the set's own colour"""
+    f=real.fetch('tex',asset); m=bpy.data.materials.new(asset); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/size,)*3; l.new(co.outputs['Object'],mp.inputs[0])
+    def im(k,cs):
+        t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f[k],check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.02; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
+    c=im('diff','sRGB')
+    if keep:
+        a=np.asarray(Image.open(f['diff']).convert('RGB').resize((64,64)),np.float32)/255; k=float(((a**2.2)@np.float32([.2126,.7152,.0722])).mean()); bw=n.new('ShaderNodeRGBToBW'); mx=n.new('ShaderNodeVectorMath'); mx.operation='SCALE'; mx.inputs[0].default_value=[u/k for u in rgb(base)]; l.new(c,bw.inputs[0]); l.new(bw.outputs[0],mx.inputs['Scale']); c=mx.outputs[0]
+    l.new(c,b.inputs['Base Color'])
+    if 'rough' in f:
+        r=im('rough','Non-Color'); mr=n.new('ShaderNodeMath'); mr.operation='MULTIPLY'; mr.inputs[1].default_value=1-wet; l.new(r,mr.inputs[0]); l.new(mr.outputs[0],b.inputs['Roughness'])
+    if 'disp' in f: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8*bump*(1-wet*.7); bp.inputs['Distance'].default_value=.02*size; l.new(im('disp','Non-Color'),bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
+    return m
 def obj(name,verts,faces,m,uvs=None,smooth=True,parent=None):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in verts],[],faces); me.materials.append(m)
     if uvs is not None:
@@ -73,6 +90,8 @@ def empty(parent=None,loc=(0,0,0)):
     return o
 # ------------------------------------------------------------------ painted textures
 def wood(name,base,n=6,var=.16,streak=.35,size=512,gap=.25,seed=1):
+    q=real.texof(name)
+    if q: return Tag(name,base,q)
     if name in _i: return _i[name]
     r=np.random.default_rng(seed); w=size//n; a=np.zeros((size,size,4),np.float32); a[...,3]=1; b=np.array([int(base[i:i+2],16) for i in(1,3,5)])/255
     for i in range(n):
@@ -369,6 +388,12 @@ def world(top,hor,amb=.3,ambc=None,mid=None,stars=0):
     if mid: m=e.new(.18); m.color=(*rgb(mid),1)
     l.new(co.outputs['Generated'],sp.inputs[0]); l.new(sp.outputs[2],r.inputs[0]); src=r.outputs[0]
     l.new(src,b.inputs[0]); b.inputs[1].default_value=1; l.new(lp.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
+def panorama(name,amb,ambc,level=None,tint=None,turn=None):
+    """a real photographed sky and horizon behind the set; a flat ambient colour still lights it, so there is no extra noise"""
+    a0,lv,tn,tr=real.SKYHDR[name]; im,L,u=real.hdri(a0); lv=(level or lv)*.55/L; tn=tint or tn; tr=tr if turn is None else turn
+    w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; n.clear(); o=n.new('ShaderNodeOutputWorld'); a=n.new('ShaderNodeBackground'); b=n.new('ShaderNodeBackground'); mx=n.new('ShaderNodeMixShader'); lp=n.new('ShaderNodeLightPath'); co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); t=n.new('ShaderNodeTexEnvironment'); t.image=im; v=n.new('ShaderNodeVectorMath'); v.operation='MULTIPLY'; v.inputs[1].default_value=tn
+    mp.inputs['Rotation'].default_value=(0,0,(.5-u)*2*pi+pi/2+math.radians(tr)); a.inputs[0].default_value=(*rgb(ambc),1); a.inputs[1].default_value=amb; b.inputs[1].default_value=lv
+    l.new(co.outputs['Generated'],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0]); l.new(t.outputs[0],v.inputs[0]); l.new(v.outputs[0],b.inputs[0]); l.new(lp.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
 def camera(lens=45):
     c=bpy.data.cameras.new('c'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=lens; c.clip_start=.02; c.clip_end=300; o=bpy.data.objects.new('c',c); s=bpy.context.scene; s.collection.objects.link(o); s.camera=o; return o
 def glowmat(c,a,add=1.):                                  # soft additive card for light shafts and halos

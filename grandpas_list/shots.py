@@ -1,21 +1,15 @@
 """Every shot of Grandpa's List: build(set, cast, light, camera) returns a function of time."""
 from lib import *
-import lib,random
+import lib,random,real
 WOOD=lambda:mat('#7a4526',.55,tex=wood('wall','#7b4022',5,.22,.5),scale=.55,bump=.25)
 FLOOR=lambda:mat('#5b3420',.32,tex=wood('floor','#6a3a20',4,.25,.5,seed=5),scale=.42,bump=.2)
 DARK=lambda:mat('#3a1f12',.5,tex=wood('dark','#4a2817',5,.15,.4,seed=9),scale=1.1)
+def glass():                                          # clear drinking glass, cheap to trace
+    m=mat('#e8f4f6',.03,metal=.001); b=m.node_tree.nodes['Principled BSDF']; b.inputs['Alpha'].default_value=.28; b.inputs['Specular IOR Level'].default_value=1.; return m
 def chair(x,y,yaw=0,arms=True,seat='#b23327',parent=None):
-    g=empty(parent,(x,y,0)); g.rotation_euler=(0,0,yaw); d=DARK(); c=mat(seat,.8)
-    for sx in(-1,1):
-        box(.05,.05,.46,d,sx*.25,-.22,0,parent=g); box(.055,.055,1.16,d,sx*.25,.24,0,parent=g); box(.04,.42,.04,d,sx*.25,0,.14,parent=g)
-        if arms: box(.06,.52,.04,d,sx*.27,-.01,.68,parent=g); box(.045,.045,.24,d,sx*.27,-.22,.45,parent=g)
-    box(.55,.52,.05,d,0,0,.42,parent=g); box(.48,.45,.06,c,0,-.01,.465,bev=.028,parent=g); box(.5,.05,.1,d,0,.24,1.07,parent=g); box(.5,.04,.05,d,0,.24,.62,parent=g)
-    for i in range(6): box(.028,.02,.42,d,-.18+i*.072,.24,.66,bev=.006,parent=g)
-    return g
-def stool(x,y,parent=None):
-    g=empty(parent,(x,y,0)); d=mat('#a06a35',.5,tex=wood('stool','#a8692f',5,.1,.3,seed=12),scale=2); cyl(.18,.04,d,0,0,.27,parent=g)
-    for a in range(4): cyl(.022,.28,d,.11*cos(a*pi/2+.78),.11*sin(a*pi/2+.78),0,parent=g)
-    return g
+    if arms: return real.model('ArmChair_01',x,y,0,yaw,s=.92,paint=(seat,),parent=parent)
+    return real.model('painted_wooden_chair_01',x,y,0,yaw,s=1.0,paint=('#7a4a2a',.5,.9),parent=parent)
+def stool(x,y,parent=None): return real.model('wooden_stool_01',x,y,0,.2,h=.31,parent=parent)
 def clock(x,y,z,yaw,h=6,mi=40):
     im=Image.new('RGBA',(512,512),'#f1e7d0'); d=ImageDraw.Draw(im)
     for i in range(1,13): a=i*pi/6; d.text((256+190*sin(a),256-190*cos(a)),str(i),font=HAND(62),fill='#2a1b14',anchor='mm')
@@ -29,24 +23,18 @@ def phone(parent=None,old=True):
     else: box(.046,.004,.12,mat('#6f9fd8',.2,emit=1.5),0,-.012,-.035,bev=0,parent=g)
     return g
 def lamp(x,y,z,e=1.):
-    cyl(.07,.02,DARK(),x,y,z); cyl(.012,.22,DARK(),x,y,z); cyl(.12,.15,mat('#ffd79a',.8,emit=1.4*e),x,y,z+.2,r2=.075)
+    g=real.model('vintage_oil_lamp',x,y,z,0,h=.46); plane(.42,.42,glowmat('#ffc070',.55*min(1.4,e)),x,y-.10,z+.24); light('POINT',(x,y-.02,z+.25),(0,0,0),'#ffb868',4*e,.05); return g
 def fruit(x,y,z):
-    b=cyl(.09,.10,mat('#8fb7bd',.25),x,y,z,r2=.2); 
-    for i,(a,c) in enumerate((('#c62a22',0),('#e8892b',2.1),('#c62a22',4.2))): ball(.075,mat(a,.22),x+.085*cos(c),y+.085*sin(c),z+.15,n=24)
-    ball(.075,mat('#d8b02c',.25),x,y,z+.25,n=24)
+    real.model('wooden_bowl_01',x,y,z,s=1.15); [real.model('food_apple_01',x+.075*cos(a),y+.075*sin(a),z+.035,a*2,s=1.05) for a in(.3,2.4,4.4)]; real.model('lemon',x+.01,y+.09,z+.07,s=1.,rot=(1.4,.3,.6)); real.model('food_apple_01',x,y-.01,z+.105,1.,s=1.0)
 def table(x,y,w=1.0,d=1.5):
-    t=DARK(); box(w,d,.05,mat('#7a4526',.3,tex=wood('tab','#8a4c26',5,.12,.45,seed=21),scale=.7,bump=.1),x,y,.72)
-    for a in(-1,1):
-        for b in(-1,1): box(.06,.06,.72,t,x+a*(w/2-.08),y+b*(d/2-.08),0)
-def photo(x,y,z,yaw,seed=1):
-    im=Image.new('RGBA',(640,460),'#c9b48a'); d=ImageDraw.Draw(im); r=random.Random(seed)
-    for i in range(9):
-        X=70+(i%5)*125+(60 if i>4 else 0); Y=190 if i<5 else 300; c=r.choice(['#7b4f3a','#5c6f86','#9a5a50','#6d7a55']); d.rounded_rectangle([X-44,Y+20,X+44,470],20,fill=c); d.ellipse([X-46,Y-50,X+46,Y+42],fill='#e6c19c'); d.pieslice([X-48,Y-56,X+48,Y+36],180,360,fill=r.choice(['#3b2a22','#5e4430','#221a18'])); d.arc([X-18,Y-6,X+18,Y+18],20,160,fill='#4a2a20',width=4); [d.ellipse([X+q*18-4,Y-6,X+q*18+4,Y+2],fill='#2a1a14') for q in(-1,1)]
-    g=empty(None,(x,y,z)); g.rotation_euler=(0,0,yaw); box(.56,.03,.42,DARK(),0,.0,-.21,parent=g); plane(.49,.35,mat('#ffffff',.4,tex=img('ph',im),uv=True),0,-.02,0,parent=g)
+    g=real.model('wooden_table_02',x,y,0,pi/2 if d>w else 0); a,b=max(w,d),min(w,d); s=g['size']; g.scale=(a/s[0],b/s[1],.77/s[2])
+def photo(x,y,z,yaw,seed=1):                          # the family on the wall in a gilt frame
+    g=empty(None,(x,y,z)); g.rotation_euler=(0,0,yaw); real.model('fancy_picture_frame_01',0,-.012,-.23,0,parent=g); p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'family.jpg')
+    if os.path.exists(p): plane(.525,.385,mat('#ffffff',.4,tex=img('ph',Image.open(p).resize((700,513))),uv=True),0,-.0265,0,parent=g)
 # ------------------------------------------------------------------ Grandpa's house: door in the y=0 wall, the world outside is -y
 def door_leaf(x,yaw,s): 
-    g=empty(None,(x,0,0)); g.rotation_euler=(0,0,yaw); r=mat('#8e2f25',.55,tex=wood('door','#96342a',4,.08,.22,seed=31),scale=1.1); k=mat('#6f2219',.6); box(.55,.05,2.1,r,s*.275,0,0,parent=g)
-    for z,h in((.15,.5),(.8,.5),(1.45,.5)): [box(.38,.015,h,k,s*.275,q*.03,z,parent=g) for q in(-1,1)]
+    g=empty(None,(x,0,0)); g.rotation_euler=(0,0,yaw); r=mat('#8e2f25',.55,tex=wood('door','#96342a',4,.08,.22,seed=31),scale=1.1); k=mat('#6f2219',.6,tex=wood('door','#86291f')); box(.55,.05,2.1,r,s*.275,0,0,parent=g)
+    for z,h in((.15,.5),(.8,.5),(1.45,.5)): [box(.38,.03,h,k,s*.275,q*.022,z,parent=g,bev=.014) for q in(-1,1)]
     ball(.03,mat('#d9b45a',.25,metal=.8),s*.48,-.06,1.02,parent=g,n=16); return g
 def house(sky='sunset',extra=False,chair_at=True,listing=True,hour=(5,40),field=True,back=True):
     W=WOOD(); T=DARK(); blue=mat('#4d6f7c',.6,tex=wood('blue','#54788a',7,.08,.25,seed=14),scale=.9)
@@ -60,33 +48,24 @@ def house(sky='sunset',extra=False,chair_at=True,listing=True,hour=(5,40),field=
     if listing: paper(-1.1,.075,1.45,pi,extra)
     clock(-1.1,.075,2.13,pi,*hour); photo(-2.23,2.6,1.75,pi/2)
     ch=chair(0,.62) if chair_at else None
-    for s in(-1,1):                                   # potted plants by the door
-        r=random.Random(5+s); cyl(.13,.24,mat('#a4532f',.7),s*1.25,-.4,-.02,r2=.17); g=[]
-        for i in range(26): a=r.uniform(0,6.28); q=r.uniform(.15,.4); h=r.uniform(.25,.6); g.append(([V((q*u*cos(a),q*u*sin(a),h*sin(u*2.2)+.001)) for u in(0,.2,.4,.6,.8,1)],1))
-        o=strands(g,mat('#4f7a3a',.6),None,w=.035,flat=.15); o.location=(s*1.25,-.4,.2)
+    for s in(-1,1): real.model('potted_plant_02' if s<0 else 'potted_plant_01',s*1.28,-.42,-.02,s*.8,h=.80 if s<0 else 1.05)
     if field: outside()
     return ch
 def deco(e=1.):                                       # what you see behind him through the open door
-    d=DARK(); box(1.3,.4,.85,mat('#6a3f24',.5,tex=wood('cab','#7a4a2a',4,.1,.35,seed=51),scale=.9),.75,4.65,0); [box(.55,.02,.6,d,.45+i*.6,4.44,.12) for i in(0,1)]; lamp(1.1,4.62,.85,1.3); cyl(.06,.2,mat('#5f8f98',.3),.5,4.62,.85,r2=.04); photo(-.75,4.93,1.75,0,3); photo(.45,4.93,1.95,0,9)
-    light('AREA',(.3,2.6,2.85),(.2,4.8,1.0),'#ffb878',38*e,.8); light('POINT',(1.1,4.3,1.35),(0,0,0),'#ffb060',14*e,.12)
-def outside(n=15000,far=1.):
-    box(160,160,.1,mat('#5a4526',.9),0,-80,-.42,bev=0); box(1.5,70,.02,mat('#a5814f',.95),0,-37,-.315,bev=0); r=np.random.default_rng(1); vs=[];fs=[]
-    for i in range(n):
-        y=-2.6-32*r.random()**1.7; s=r.choice((-1,1)); x=s*(.95+abs(r.normal(0,1))*(1.4-y*.28)); h=r.uniform(.45,.85); w=.006+.0007*abs(y); lx,ly=r.normal(0,.10,2); b=len(vs)
-        vs+=[(x-w,y,-.32),(x+w,y,-.32),(x+lx*.6+w*.7,y+ly*.5,-.32+h*.7),(x+lx+w*1.7,y+ly,-.32+h*.86),(x+lx,y+ly,-.32+h),(x+lx-w*1.7,y+ly,-.32+h*.86),(x+lx*.6-w*.7,y+ly*.5,-.32+h*.7)]; fs.append(tuple(range(b,b+7)))
-    obj('wheat',vs,fs,mat('#c9953f',.8),smooth=False); tr=mat('#2f3d2c',.9); bk=mat('#3b281b',.9); q=random.Random(6)
-    for i in range(26):
-        x=q.uniform(-26,26); y=q.uniform(-42,-24); x+=3.5*(1 if x>0 else -1); h=q.uniform(3,6.5); cyl(.12,.8,bk,x,y,-.4)
-        for k in range(4): cyl(h*.21*(1-.2*k),h*.36,tr,x,y,.2+h*.2*k,r2=.02,n=12)
-    for i in range(5): ball(14,mat(('#5a4a5e','#6b5468','#52465c')[i%3],1),-40+20*i,-85+4*(i%2),-6,(1.4,.6,.62+.1*(i%3)),n=40)
+    real.model('vintage_cabinet_01',.75,4.55,0,s=.86); lamp(1.05,4.36,.76,1.3*e); real.model('brass_vase_01',.42,4.38,.76,h=.24); photo(-.95,4.93,1.75,0,3); light('AREA',(.3,2.6,2.85),(.2,4.8,1.0),'#ffc48c',70*e,.8); light('POINT',(1.1,4.0,1.35),(0,0,0),'#ffb060',10*e,.12)
+def outside(n=17000,far=1.):
+    box(160,46,.1,mat('#5a4526',.9,tex=wood('soil','#5a4526')),0,-23,-.42,bev=0); box(1.5,40,.02,mat('#a5814f',.95,tex=wood('track','#a5814f')),0,-21.6,-.315,bev=0); r=np.random.default_rng(1); B=[([],[]) for _ in range(4)]
+    for i in range(n):                                # wheat: a bent stalk with a heavy bearded ear
+        y=-2.6-34*r.random()**1.7; s=r.choice((-1,1)); x=s*(.95+abs(r.normal(0,1))*(1.4-y*.28)); h=r.uniform(.45,.85); w=.0024+.00042*abs(y); lx,ly=r.normal(0,.10,2); vs,fs=B[int(r.integers(4))]; b=len(vs)
+        P=lambda u,k:(x+lx*u*u+k,y+ly*u*u,-.32+h*u*(1-.10*u*abs(lx)*8)); vs+=[P(0,-w),P(0,w),P(.45,w*.8),P(.78,w*.7),P(.84,w*2.6),P(.92,w*2.4),P(1.,w*.5),P(1.1,0),P(.95,-w*2.4),P(.87,-w*2.6),P(.78,-w*.7),P(.45,-w*.8)]; fs.append(tuple(range(b,b+12)))
+        if i%3==0: b=len(vs); q=r.uniform(-.16,.16); vs+=[P(.3,-w),P(.3,w),(x+q,y,-.32+h*.62)]; fs.append((b,b+1,b+2))
+    for (vs,fs),c in zip(B,('#c9953f','#b07f35','#d9b063','#8f6d35')): obj('wheat',vs,fs,mat(c,.75),smooth=False)
     for i in range(9):
-        for s in(-1,1): box(.07,.07,.75,DARK(),s*1.15,-3.4-i*2.6,-.32)
-        for s in(-1,1): box(.03,2.6,.06,DARK(),s*1.15,-4.7-i*2.6,.2); 
-    box(.06,.06,.85,DARK(),1.0,-2.9,-.3); m=mat('#b3392d',.4); box(.17,.3,.12,m,1.0,-2.9,.55,bev=.04)
+        for s in(-1,1): box(.08,.08,.78,mat('#6b5a48',.9,tex=wood('porch','#6b5a48')),s*1.15,-3.4-i*2.6,-.34,rot=(.03*sin(i*3),.04*cos(i*5+s),0)); box(.03,2.62,.08,mat('#6b5a48',.9,tex=wood('porch','#6b5a48')),s*1.15,-4.7-i*2.6,.22,rot=(.015*sin(i*7+s),0,0))
 SKY=dict(sunset=('#5a4a78','#ff9a3d','#f0784e'),gold=('#e9b878','#ffd89a','#f6c684'),dusk=('#1d2450','#c86a6a','#5b4a86'),night=('#070d22','#1c3260','#101d44'),noon=('#4f8fcf','#dcecf4','#9cc6e4'),fog=('#cfc6b8','#efe4d0','#e2d6c2'))
-def sky(k,amb,c=None): t,h,m=SKY[k]; world(t,h,amb,c or m,m)
+def sky(k,amb,c=None): panorama(k,amb,c or SKY[k][2])
 def shaft(c,a,x=0,y=1.4,z=1.0,w=2.6,h=3.2,yaw=0): return plane(w,h,glowmat(c,a),x,y,z,(pi/2,0,yaw))
-def sundisc(c='#ffe2a8',x=1.2,z=5,r=2.2,y=-70): SUN[:]=[plane(r*7,r*7,glowmat(c,.7),x,y+1,z),cyl(r,.1,mat(c,1,emit=3),x,y,z,rot=(pi/2,0,0),n=48)]
+def sundisc(c='#ffe2a8',x=1.2,z=5,r=2.2,y=-70): SUN[:]=[plane(r*6,r*6,glowmat(c,.45),x,y+1,z*.6)]
 def room(c1,c2,w=5,d=4,seed=1,tint=None):             # plain set for the children's homes
     m=mat(c1,.8,tex=wood('r'+c1,c1,9,.05,.18,seed=seed),scale=.5); box(w,.1,3,m,0,1.3,0,bev=0); box(.1,d,3,m,-w/2,-.7,0,bev=0); box(.1,d,3,m,w/2,-.7,0,bev=0); box(w,d,.1,mat(c2,.7,tex=wood('f'+c2,c2,4,.12,.3,seed=seed+4),scale=.5),0,-.7,-.1,bev=0)
 def truck():
@@ -98,7 +77,7 @@ def truck():
 def horn(parent):
     g=empty(parent); cyl(.012,.2,mat('#f0c33c',.3),0,0,0,r2=.035,parent=g); return g
 def board(parent=None):
-    g=empty(parent); a=mat('#c43a2c',.4); b=mat('#1e1a1a',.4); box(.44,.44,.025,mat('#8a5a30',.5),0,0,0,parent=g)
+    g=empty(parent); a=mat('#c43a2c',.4); b=mat('#1e1a1a',.4); box(.44,.44,.025,mat('#8a5a30',.5,tex=wood('tab','#8a5a30')),0,0,0,parent=g)
     for i in range(6):
         for j in range(6):
             x,y=-.165+i*.066,-.165+j*.066; box(.064,.064,.006,a if (i+j)%2 else b,x,y,.023,bev=0,parent=g)
@@ -116,7 +95,7 @@ def focus(c,f,d): c.data.dof.use_dof=True; c.data.dof.aperture_fstop=f; c.data.d
 def crying(**k): return dict(dict(brow=.4,bh=.2,curve=-.9,tear=1,squint=.25),**k)
 # ================================================================== the wake
 def wake(mourn=True):
-    house('gold',hour=(8,0)); sky('gold',.35,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',130,1.2); light('AREA',(1.5,2.5,2.8),(0,2.5,.8),'#ffe6c4',30,1); G=[]
+    house('gold',hour=(8,0)); sky('gold',.35,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',130,1.2); deco(1.); light('AREA',(-1.2,3.0,2.8),(-.4,4.6,1.0),'#ffdcae',46,1); light('AREA',(1.5,2.5,2.8),(0,2.5,.8),'#ffe6c4',34,1); G=[]
     if mourn:
         for i,(n,x,y,o) in enumerate((('guest',-.95,2.1,{}),('diane',.75,2.2,dict(top=('button','#3d3a44','#222222','#1b1b22'),sleeve='#3d3a44')),('pete',1.25,2.9,dict(top=('button','#33363d','#dddddd','#1b1b22'),sleeve='#33363d',shades=0,legs='#22242b')),('carol',-.2,3.0,dict(top=('button','#2f2b33','#888888','#1b1b22'),sleeve='#2f2b33',skirt='#2f2b33')))): G.append((Char(n,**o),x,y,i))
     def f(t):
@@ -153,8 +132,8 @@ def b1(D,talk):
 LAST=TABLEPHONE=None; CAST3=(); SUN=[]
 def b2(D,talk,mood=0):
     global LAST
-    room('#5d6b62','#4c3a30',seed=3); world('#0a1018','#0a1018',.25,'#6d86a8'); s=mat('#2f6f78',.85); box(2.2,.8,.42,s,0,.45,0,bev=.09); box(2.2,.3,.85,s,0,.85,.1,bev=.1); [box(.28,.85,.62,s,q*1.15,.45,0,bev=.1) for q in(-1,1)]; photo(.7,1.23,2.0,0,4); lamp(1.65,.9,.72); box(.4,.4,.7,DARK(),1.65,.9,0)
-    box(1.3,.6,.38,DARK(),.1,-.75,0); cyl(.15,.09,mat('#e8e2d2',.3),.3,-.7,.38,r2=.2); r=random.Random(2); [ball(.04,mat('#f0c04a',.6),.3+r.uniform(-.13,.13),-.7+r.uniform(-.13,.13),.47,n=10) for _ in range(22)]
+    room('#5d6b62','#4c3a30',seed=3); world('#0a1018','#0a1018',.25,'#6d86a8'); real.model('Sofa_01',0,.52,0,0,s=1.18,paint=('#2f6f78',.45,.4)); photo(.7,1.23,2.0,0,4); real.model('WoodenTable_02',1.32,.75,0,h=.62); lamp(1.32,.75,.62); real.model('potted_plant_02',-1.45,.85,0,h=1.15); real.model('wooden_bookshelf_worn',-2.0,1.0,0,s=.9)
+    real.model('CoffeeTable_01',.05,-.80,0,s=.80); real.model('wooden_bowl_01',.28,-.72,.41,s=.95); r=random.Random(2); [ball(.022,mat(r.choice(['#f3d27a','#fbeec2','#e8b84a']),.8),.28+r.uniform(-.09,.09),-.72+r.uniform(-.09,.09),.475+r.uniform(0,.03),(1.2,.9,.9),n=8) for _ in range(46)]; real.model('decorative_book_set_01',-.35,-.75,.41,.3,s=.16)
     light('AREA',(-1.5,-2,1.2),(0,.4,1),'#6fb0ff',70,1); light('AREA',(1.8,-.6,2.4),(0,.4,1),'#ffb36b',45,.6); m=LAST=Char('mark'); p=phone(None,False); m.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); c=camera(46); cm=cam_move(c,(-.55,-2.5,1.35),(-.45,-2.25,1.32),(0,.3,1.12),(0,.3,1.14),D) if not mood else cam_move(c,(.55,-2.0,1.2),(.5,-1.85,1.2),(0,.3,1.12),(0,.3,1.14),D)
     def f(t): cm(t); m.pose(y=.4,sit=.42,t=t,lean=-.1,hl=EAR,hr=(-.28,-.26,.10+.16*talk(t)) if not mood else (-.26,-.3,.24+.1*sin(t*3)),head=(.05,.12,-.08),talk=talk(t),brow=-.25 if not mood else .1,eye=.55 if not mood else .8,px=-.4 if mood else .3,py=.2,curve=-.2 if not mood else .3)
     return f
@@ -182,7 +161,7 @@ def b8(D,talk):
     outside(16000); sky('sunset',.35,'#c0705a'); sundisc('#ffdf9a',-9,7,3); w=mat('#5a3220',.7,tex=wood('ext','#6a3a24',6,.2,.4),scale=.5); g=empty(None,(0,-17,-.35)); box(4.2,3.4,2.6,w,0,0,0,bev=0,parent=g); rf=mat('#3d2a35',.8,tex=wood('roof','#4a3340',8,.12,.3,seed=8),scale=.6)
     for s in(-1,1): box(2.9,4.3,.12,rf,s*1.2,0,2.95,rot=(0,s*.62,0),parent=g)
     obj('gab',[(-2.1,1.71,2.6),(2.1,1.71,2.6),(0,1.71,4.1),(-2.1,-1.71,2.6),(2.1,-1.71,2.6),(0,-1.71,4.1)],[(0,1,2),(5,4,3)],w,parent=g,smooth=False)
-    box(.95,.1,1.9,mat('#ffc66e',.8,emit=5),0,1.70,.05,parent=g,bev=0); box(.7,.1,.7,mat('#ffc66e',.8,emit=4),1.35,1.70,1.1,parent=g,bev=0); [box(.42,.08,1.9,mat('#8e2f25',.6),q*.75,1.78,.05,parent=g) for q in(-1,1)]; box(3,1.2,.12,DARK(),0,2.3,-.05,parent=g); [box(.1,.1,2.3,DARK(),q*1.4,2.8,0,parent=g) for q in(-1,1)]; box(3.2,1.5,.08,rf,0,2.4,2.35,rot=(-.18,0,0),parent=g)
+    box(.95,.1,1.9,mat('#ffb45e',.8,emit=2.6),0,1.70,.05,parent=g,bev=0); box(.7,.1,.7,mat('#ffb45e',.8,emit=2.2),1.35,1.70,1.1,parent=g,bev=0); [box(.42,.08,1.9,mat('#8e2f25',.6),q*.75,1.78,.05,parent=g) for q in(-1,1)]; box(3,1.2,.12,DARK(),0,2.3,-.05,parent=g); [box(.1,.1,2.3,DARK(),q*1.4,2.8,0,parent=g) for q in(-1,1)]; box(3.2,1.5,.08,rf,0,2.4,2.35,rot=(-.18,0,0),parent=g)
     plane(4,4,glowmat('#ffb050',.5),0,-14.6,.8); light('POINT',(0,-14.2,1.2),(0,0,0),'#ffae58',120,.3); light('SUN',(9,-40,9),(0,-14,0),'#ff9a5a',2.5,.05); light('AREA',(2,-4,6),(0,-14,0),'#c07a9a',500,5); c=camera(38); cm=cam_move(c,(1.5,-3.2,1.55),(1.1,-4.6,1.5),(0,-17,1.9),(0,-17,1.9),D,.01)
     def f(t): cm(t)
     c.location.z+=0; bpy.context.view_layer.update()
@@ -191,9 +170,10 @@ def b8(D,talk):
 def c1(D,talk):
     global CAST3
     room('#8a2f45','#3a2028',seed=5); world('#200810','#200810',.3,'#c06a8a'); 
-    for x,z,cc in((-.8,2.0,'#e8604c'),(0,2.25,'#f3ead8'),(.85,1.95,'#3fa79a'),(-1.5,1.7,'#f0c04a')):
-        r=mat(cc,.7); [box(.05,.03,.24,r,x+.13*sin(a),1.2-.01*(i%2),z+.13*cos(a)-.12,rot=(0,a,0),bev=.004) for i,a in enumerate([k*pi/10 for k in range(20)])]; ball(.05,mat('#f7e7b0',.4),x,1.15,z,n=16)
-    box(2.6,.7,.85,mat('#e9e2d2',.8),0,-.55,0); box(2.62,.72,.12,mat('#c43a3a',.7),0,-.55,.62); cyl(.2,.12,mat('#fbf6ec',.4),.55,-.6,.85,n=40); cyl(.13,.1,mat('#ee8fa4',.4),.55,-.6,.97,n=40); [ball(.022,mat('#fbf6ec',.4),.55+.2*cos(a),-.6+.2*sin(a),.965,n=10) for a in [k*pi/9 for k in range(18)]]; [cyl(.035,.13,mat('#bfe0e0',.15),x,-.62,.85,r2=.045) for x in(-.75,-.5,.05,.95)]
+    r=random.Random(3); wire=[(-2.3+.23*n,1.12,2.45-.22*sin((n%7)/7*pi)) for n in range(21)]; [ball(.032,mat(('#ffd08a','#ff9a7a','#9fe0ff','#ffe9b8')[n%4],.4,emit=7),*p,n=10) for n,p in enumerate(wire)]; [cyl(.004,.235,mat('#1a1412',.6),*p,rot=(0,pi/2-.05,0),n=6) for p in wire]
+    for x,y,z,cc in((-1.45,.95,2.05,'#c0392f'),(-1.15,1.0,2.35,'#e0b13a'),(1.35,.95,2.1,'#2f8f86'),(1.05,1.0,2.4,'#c0392f')): ball(.17,mat(cc,.16),x,y,z,(1,1,1.18)); cyl(.003,1.2,mat('#ddd6c8',.7),x,y,z-1.4,n=6)
+    real.model('vintage_cabinet_01',-1.1,1.0,0,s=.85); cl=mat('#efe8dc',.9,tex=wood('fabric','#efe8dc')); box(2.6,.74,.85,cl,0,-.55,0,bev=.02); box(2.62,.76,.16,mat('#b5342f',.9,tex=wood('fabric','#b5342f')),0,-.55,.60,bev=.02)
+    real.model('strawberry_chocolate_cake',.55,-.60,.90,s=1.7); cyl(.23,.02,mat('#f4f0e8',.25),.55,-.6,.87,n=40); cyl(.05,.03,mat('#f4f0e8',.25),.55,-.6,.85); real.model('carved_wooden_plate',-.98,-.60,.85,s=.7); [real.model('croissant',-.98+x,-.6+y,.885+z,a,s=.72) for x,y,z,a in((-.06,0,0,.3),(.06,.03,0,1.2),(0,-.02,.04,2.2))]; G=glass(); [cyl(.035,.13,G,x,-.62,.85,r2=.045) for x in(-.66,-.44,.05,1.0)]; [cyl(.034,.08,mat('#e8963a',.1),x,-.62,.855,r2=.040) for x in(-.66,-.44,.05,1.0)]
     a=Char('carol'); hat=cyl(.13,.26,mat('#f2c230',.5),0,.0,.33,r2=.012,parent=a.head); ball(.04,mat('#e2493d',.6),0,0,.6,parent=a.head); [cyl(.132-.04*i,.03,mat('#d8453a',.5),0,0,.35+i*.075,r2=.12-.04*i,parent=a.head) for i in range(3)]
     p=phone(None,False); a.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); b=Char('mark',top=('button','#6a4b9a','#f0e8f8','#432c6a'),sleeve='#6a4b9a',seed=3); d=Char('diane',top=('dots','#d98a3a','#ffe2b8'),sleeve='#d98a3a',hair=('bob','#8a4a26'),seed=8)
     CAST3=(a,b,d); l1=light('AREA',(-1.2,-2.2,2.6),(0,.1,1.2),'#ffb0a0',85,.8); l2=light('SPOT',(1.6,-1.5,2.9),(0,.3,1.2),'#6fd0ff',120,.2,60); c=camera(35); cm=cam_move(c,(-.2,-2.75,1.4),(-.1,-2.5,1.4),(0,.1,1.28),(0,.1,1.3),D)
@@ -203,12 +183,12 @@ def c1(D,talk):
 def c2(D,talk):
     house('night',chair_at=False,field=False); sky('night',.2,'#40507a'); table(0,2.6,.95,2.6); [chair(s*.75,1.75+i*.85,yaw=-s*pi/2,arms=False) for s in(-1,1) for i in range(3)]; chair(0,1.0,yaw=pi,arms=False); W=mat('#efe9dc',.25)
     for y in(1.6,2.1,2.9,3.5): [cyl(.07,.012,W,s*.3,y,.77,r2=.11) for s in(-1,1)]
-    cyl(.07,.012,W,0,1.55,.77,r2=.11); fruit(0,2.45,.77); cyl(.02,.02,DARK(),0,2.4,2.55); cyl(.16,.14,mat('#e2b06a',.6,emit=.8),0,2.0,2.2,r2=.05); light('SPOT',(0,2.0,2.2),(0,2.0,0),'#ffc27a',130,.1,95); light('AREA',(-1.8,-1.5,2.2),(0,1,1),'#5a7fd0',40,1); light('AREA',(.8,3.9,2.2),(0,1.1,1.2),'#ffb878',26,.6)
+    cyl(.07,.012,W,0,1.55,.77,r2=.11); fruit(0,2.45,.77); cyl(.02,.02,DARK(),0,2.4,2.55); real.model('hanging_industrial_lamp',0,2.0,2.2,s=.8) if 0 else cyl(.17,.14,mat('#3a5a50',.3,metal=.4),0,2.0,2.2,r2=.05); ball(.06,mat('#ffd9a0',.5,emit=6),0,2.0,2.24); light('SPOT',(0,2.0,2.2),(0,2.0,0),'#ffc27a',130,.1,95); light('AREA',(-1.8,-1.5,2.2),(0,1,1),'#5a7fd0',40,1); light('AREA',(.8,3.9,2.2),(0,1.1,1.2),'#ffb878',26,.6)
     g=Char('grandpa'); gphone(g); c=camera(40); cm=cam_move(c,(.25,4.75,1.62),(.18,4.5,1.58),(0,1.4,1.08),(0,1.4,1.08),D)
     def f(t): cm(t); g.pose(y=1.02,yaw=pi,sit=.48,t=t,hl=EAR,hr=(-.16,-.36,.28),head=(-.02,-.05,.08),brow=.7,curve=.1,eye=.85)
     return f
 def c3(D,talk):
-    room('#6d8a5e','#7a5a38',seed=8); world('#cfe6f0','#cfe6f0',.5,'#fff0d0'); box(.9,.05,2.0,mat('#a06a35',.5),1.5,1.22,0); s=mat('#e2a02f',.5); box(.55,.3,.7,s,-.75,.2,.06,bev=.06); [box(.57,.31,.04,mat('#7a4a22',.6),-.75,.2,z) for z in(.2,.52)]; box(.2,.05,.06,DARK(),-.75,.2,.76)
+    room('#6d8a5e','#7a5a38',seed=8); world('#cfe6f0','#cfe6f0',.5,'#fff0d0'); real.model('painted_wooden_cabinet',.95,.92,0,s=.95); real.model('potted_plant_04',1.2,.85,1.12,s=1.3); photo(.15,1.23,2.05,0,2); real.model('vintage_suitcase',-.62,.30,0,.12,s=1.15,only='01' if 0 else ''); real.model('ladder_sectioned_01',-1.75,1.0,0) if 0 else None; real.model('fishermans_hat',.75,.80,1.12,s=1.) 
     light('AREA',(-1.8,-2.2,2.4),(0,.1,1.1),'#fff0cf',110,1); light('AREA',(2,-.5,2.2),(0,.1,1.1),'#ffcf8a',45,.8); a=Char('pete'); p=phone(None,False); a.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); R=[]
     vs=[];fs=[];mats=[mat('#f4f0e6',.3),mat('#e2493d',.3)]; g=empty()
     for sec in range(8):
@@ -223,8 +203,8 @@ def c3(D,talk):
     return f
 def c4(D,talk):
     global LAST,TABLEPHONE
-    room('#7a6688','#3b3044',seed=11); world('#1a1424','#1a1424',.3,'#a890c0'); box(.95,.04,1.0,mat('#c99a50',.4),.75,1.22,1.25); box(.83,.045,.88,mat('#cfd6e2',.05,metal=.9),.75,1.21,1.31); box(2.4,.7,.8,mat('#efe6dc',.4),0,-.55,0); r=[('#d8475e',-.62,.12),('#b48ad0',-.8,.17),('#f0d4c0',.85,.09)]; [cyl(.045,h,mat(cc,.2),x,-.55,.8) for cc,x,h in r]; [cyl(.018,.08,mat('#222',.4) if 0 else DARK(),x,-.55,.8+h) for cc,x,h in r]
-    p=TABLEPHONE=phone(None,False); tilt(p,(-.12,-.62,.82),(-pi/2,0,.4)); light('AREA',(-1.4,-2,2.2),(0,.1,1.2),'#ffd9ea',75,.7); light('AREA',(1.8,-.4,2.0),(0,.1,1.2),'#b79aff',50,.6); a=LAST=Char('diane'); b=cyl(.008,.11,mat('#d8475e',.4),n=10); a.hold('b',b,-1); tilt(b,(0,-.03,0),(1.2,0,.9)); c=camera(46); cm=cam_move(c,(-.5,-2.5,1.42),(-.4,-2.3,1.42),(.02,.05,1.22),(.02,.05,1.24),D)
+    room('#7a6688','#3b3044',seed=11); world('#1a1424','#1a1424',.3,'#a890c0'); real.model('ornate_mirror_01',.72,1.21,1.15,0,h=1.35); real.model('GothicCommode_01',-1.15,.95,0,s=.95); real.model('potted_plant_02',-1.15,.9,1.14,h=.75); box(2.4,.7,.05,mat('#a8683a',.4,tex=wood('tab','#a8683a')),0,-.55,.75); box(2.3,.05,.18,DARK(),0,-.84,.58); r=[('#d8475e',-.62,.11),('#8a5ab0',-.80,.15),('#e8c0a0',.62,.08)]; G=glass(); [(cyl(.040,hh,mat(cc,.08),x,-.5,.8),cyl(.020,.05,mat('#c9a050',.25,metal=1),x,-.5,.8+hh)) for cc,x,hh in r]; real.model('tea_set_01',.95,-.45,.80,s=1.) if 0 else None; real.model('brass_vase_01',.90,-.42,.80,h=.22); real.model('brass_candleholders',-1.0,-.45,.80,h=.26)
+    p=TABLEPHONE=phone(None,False); tilt(p,(-.12,-.62,.82),(-pi/2,0,.4)); light('AREA',(-1.4,-2,2.2),(0,.1,1.2),'#ffd9ea',75,.7).visible_glossy=False; light('AREA',(1.8,-.4,2.0),(0,.1,1.2),'#b79aff',50,.6).visible_glossy=False; a=LAST=Char('diane'); b=cyl(.008,.11,mat('#d8475e',.4),n=10); a.hold('b',b,-1); tilt(b,(0,-.03,0),(1.2,0,.9)); c=camera(46); cm=cam_move(c,(-.5,-2.5,1.42),(-.4,-2.3,1.42),(.02,.05,1.22),(.02,.05,1.24),D)
     def f(t): cm(t); q=ease(t,.9,1.3); a.pose(y=.1,sit=.46,z=.02,t=t,yaw=-.05,hl=(.12,-.34,.44),hr=(-.02+.05*sin(t*5)*(1-q),-.36,.47),head=(-.12+.12*q,.15-.3*q,.05),talk=talk(t),eye=.62,brow=-.3,bh=.5*q,py=.7*(1-q),px=.2,curve=-.25)
     return f
 def c5(D,talk,name='Dad',letter='D'):
@@ -348,7 +328,7 @@ def f5(D,talk):
 def morning():
     house('fog',hour=(7,5)); sky('fog',.3,'#c0b090'); light('AREA',(-1.6,3.6,2.5),(.2,4.2,.4),'#ffdf9e',80,.5)
 def g1(D,talk):
-    house('fog',chair_at=False,field=False); sky('fog',.22,'#a89a80'); photo(.5,4.93,1.75,0,5); m=mat('#d8b75a',.85,tex=shirt('stripe','#dcb95e','#b8443a'),uv=True); plane(1.15,1.7,m,0,3.7,.012,(0,0,.1)); bl=mat('#6fa3b5',.9); pl=ball(.2,mat('#f2ece0',.9),-.1,4.25,.07,(1.3,.8,.35)); q=ball(.32,bl,.42,3.55,.05,(1.1,1.4,.3)); box(.5,.4,.62,DARK(),1.05,4.65,0); lamp(1.05,4.65,.62,.25); light('SPOT',(-2.0,1.6,2.8),(0,3.8,.3),'#ffd58c',330,.12,42); shaft('#ffe2a4',.10,-.8,3.2,1.5,2,3.4,.5); light('AREA',(1.6,2,2.2),(0,3.8,.6),'#8aa0c8',18,1)
+    house('fog',chair_at=False,field=False); sky('fog',.22,'#a89a80'); photo(.5,4.93,1.75,0,5); m=mat('#d8b75a',.85,tex=shirt('stripe','#c9a456','#9a3a32'),uv=True); box(1.25,1.8,.015,mat('#8a5a4a',.95,tex=wood('rug','#8a5a4a')),0,3.7,0,bev=.004,rot=(0,0,.1)); bl=mat('#6fa3b5',.9,tex=wood('fabric','#6fa3b5')); pl=ball(.2,mat('#f2ece0',.9,tex=wood('fabric','#f2ece0')),-.1,4.25,.07,(1.3,.8,.35)); q=ball(.32,bl,.42,3.55,.05,(1.1,1.4,.3)); real.model('ClassicNightstand_01',1.05,4.65,0,h=.62); lamp(1.05,4.65,.62,.25); light('SPOT',(-2.0,1.6,2.8),(0,3.8,.3),'#ffd58c',330,.12,42); shaft('#ffe2a4',.10,-.8,3.2,1.5,2,3.4,.5); light('AREA',(1.6,2,2.2),(0,3.8,.6),'#8aa0c8',18,1)
     e=Char('ellie'); b=board(); tilt(b,(-.62,3.2,.02),(0,0,.4)); c=camera(40); cm=cam_move(c,(.45,1.35,1.15),(.35,1.6,1.1),(0,3.9,.72),(0,3.9,.80),D)
     def f(t):
         cm(t); u=ease(t,.9,1.35)
@@ -375,8 +355,12 @@ def g5(D,talk):
     return f
 def bedroom():
     W=mat('#4a5568',.7,tex=wood('bw','#4d5a70',6,.12,.35,seed=41),scale=.5); box(4,.1,3,W,0,2.2,0,bev=0); box(.1,4,3,W,-1.9,.4,0,bev=0); box(4,4.4,.1,FLOOR(),0,.3,-.1,bev=0); T=DARK()
-    box(1.05,2.05,.3,T,-.35,1.0,.12); box(1.0,2.0,.2,mat('#e4ded2',.9),-.35,1.0,.40,bev=.07); box(1.1,.08,1.05,T,-.35,2.08,0); ball(.3,mat('#f4efe4',.9),-.35,1.78,.66,(1.25,.62,.35)); box(.45,.4,.55,T,.55,1.85,0); photo(-.35,2.13,1.75,0,6)
-    q=lathe([(0,.52,.62),(.06,.55,.66),(.20,.50,.62),(.31,.36,.52),(.34,.24,.42)],mat('#8a4a42',.95),40,sq=.35); q.location=(-.35,.42,.56); return q
+    box(1.05,2.05,.3,T,-.35,1.0,.12); box(1.0,2.0,.2,mat('#e4ded2',.9,tex=wood('fabric','#e4ded2')),-.35,1.0,.40,bev=.07); box(1.1,.08,1.05,T,-.35,2.08,0); [cyl(.04,1.2,T,-.35+q*.53,2.08,0) for q in(-1,1)]; ball(.3,mat('#f4efe4',.9,tex=wood('fabric','#f4efe4')),-.35,1.78,.66,(1.25,.62,.35)); real.model('ClassicNightstand_01',.55,1.88,0,h=.55); photo(-.35,2.13,1.75,0,6); real.model('vintage_grandfather_clock_01',1.25,1.95,0,s=.85)
+    vs=[];n=44;m=52                                    # quilt with real folds
+    for a in range(m+1):
+        for b in range(n+1):
+            u=b/n*2-1; v=a/m; x=u*.72; w=max(0,abs(u)-.72)/.28; z=.905-.05*u*u-.42*w**1.3+.016*sin(u*21+v*5)*w+.010*sin(v*17+u*4)+.012*sin(u*9-v*13); q=max(0,.10-v)/.10; vs.append((-.35+(x if w==0 else math.copysign(.52+.05*w+.012*sin(v*30),u)),-.22+.84*v,z-.35*q*q))
+    return obj('quilt',vs,[(a*(n+1)+b,a*(n+1)+b+1,(a+1)*(n+1)+b+1,(a+1)*(n+1)+b) for a in range(m) for b in range(n)],mat('#8a3f36',.95,tex=wood('fabric','#8a3f36')))
 def g6(D,talk):
     bedroom(); lamp(.55,1.85,.55,.0+.05); sky('night',.18,'#56659a'); light('AREA',(-1.6,-.6,2.6),(-.3,1.2,.6),'#8fa4e8',30,.9); K=light('SPOT',(2.4,-2.6,1.7),(-.2,1.2,.6),'#ffd9a0',0,.08,18); g=Char('grandpa'); p=paper(0,0,0,0,True,.34); c=camera(44); cm=cam_move(c,(1.15,-1.2,1.75),(.95,-.75,1.75),(-.32,1.25,.72),(-.34,1.4,.76),D)
     def f(t): cm(t); u=ease(t,.2,1.5); K.data.energy=420*u; K.data.spot_size=math.radians(6+26*u); lying(g); tilt(p,(-.35,1.27,.95),(.16,0,0))

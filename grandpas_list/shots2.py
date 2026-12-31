@@ -65,9 +65,9 @@ def j7(D,talk):
     def f(t): u=ease(t,0,D); aim(C,(-.12,-2.3+.3*u,1.38),(0,.1,1.30)); h=ease(t,D-1.2,D-.5); a.pose(y=.1,t=t,hl=EAR,hr=V((-.24,-.28,.16)).lerp(V((-.05,-.30,.50)),h),head=(-.04-.12*h,.05,.03),talk=talk(t),tear=.6*ease(t,D-1.0,D-.1),**alone(a,D,t))
     return f
 def j8(D,talk):
-    world('#7fc4dc','#f3efe0',.9,'#dfeef0','#bfe0e6'); box(60,60,.1,mat('#ead7a6',.95),0,10,-.1,bev=0); box(80,30,.05,mat('#3fa3b5',.15),0,28,-.06,bev=0); box(80,1.2,.04,mat('#ffffff',.6),0,12.8,-.05,bev=0); light('SUN',(-4,-5,7),(0,0,0),'#fff0cc',3.6,.03); s=mat('#f3ead8',.8,tex=shirt('stripe','#d8473c','#f6eedd'),uv=True); w=mat('#b98a55',.6)
+    panorama('beach',.8,'#dfeef0'); box(16,9.5,.1,mat('#ead7a6',.95,tex=wood('sand','#ead7a6')),0,.8,-.1,bev=0); real.model('plastic_crate_01',-.95,.3,0,.4,s=.8) if 0 else None; light('SUN',(-4,-5,7),(0,0,0),'#fff0cc',3.6,.03); s=mat('#f3ead8',.8,tex=shirt('stripe','#c8443a','#f6eedd'),uv=True); w=mat('#b98a55',.6,tex=wood('dk','#b98a55'))
     g=empty(None,(0,.35,0)); plane(.8,1.2,s,0,.35,.72,(1.0,0,0),g); plane(.8,.9,s,0,-.55,.34,(0,0,0),g); [box(.05,1.7,.06,w,q*.42,-.15,.28,parent=g) for q in(-1,1)]; [box(.05,.05,.3,w,q*.42,y,0,parent=g) for q in(-1,1) for y in(-.8,.5)]
-    cyl(.03,2.4,mat('#f4efe4',.5),1.0,.9,0); cyl(1.1,.35,mat('#e8a23a',.7),1.0,.9,2.25,r2=.03,n=10); cyl(.2,.04,w,.85,-.1,.42); cyl(.02,.42,w,.85,-.1,0); ball(.1,mat('#7fae48',.5),.85,-.1,.55); cyl(.008,.16,mat('#e2493d',.4),.87,-.1,.62,rot=(.2,.2,0))
+    cyl(.03,2.4,mat('#f4efe4',.5),1.0,.9,0); cyl(1.1,.35,mat('#d8922f',.7,tex=wood('fabric','#d8922f')),1.0,.9,2.25,r2=.03,n=10); cyl(.2,.04,w,.85,-.1,.42); cyl(.02,.42,w,.85,-.1,0); real.model('fishermans_hat',.85,-.1,.46,.5,s=.9)
     a=Char('pete'); p=phone(None,False); a.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); c=camera(42); cm=cam_move(c,(-.7,-2.6,1.35),(-.55,-2.4,1.32),(.05,.2,1.0),(.05,.2,1.02),D)
     def f(t): cm(t); a.pose(y=.15,sit=.36,lean=-.18+.16*ease(t,.0,.4),t=t,hl=EAR,hr=(-.25,-.25,.08),head=(.05-.15*ease(t,D-.8,D-.2),.05,0),talk=talk(t),feet=((.12,-.75,.40),(-.12,-.75,.40)),**alone(a,D,t))
     return f
@@ -209,7 +209,7 @@ def o1(D,talk):
     f=A.c5(D+2,talk,name='Grandpa',letter='G'); return f
 def desk():
     room('#33485a','#2c2a33',seed=21); world('#0a1220','#0a1220',.35,'#4a6488'); T=DARK(); box(1.7,.05,1.3,mat('#0c1630',.2),0,1.235,1.35); r=random.Random(5); [cyl(r.uniform(.03,.07),.004,mat(r.choice(['#ffb45a','#ff7f5a','#7fd0c0','#ffe0a0','#8fb0ff']),1,emit=r.uniform(.5,1.5)),r.uniform(-.78,.78),1.205,r.uniform(1.4,2.5),rot=(pi/2,0,0),n=18) for _ in range(46)]; [box(.05,.06,1.36,T,x,1.2,1.32) for x in(-.86,0,.86)]; [box(1.8,.06,.06,T,0,1.2,z) for z in(1.32,2.65)]
-    box(2.6,.8,.05,mat('#7a4526',.3,tex=wood('tab','#8a4c26',5,.12,.45,seed=21),scale=.7,bump=.1),0,-.55,.75); g=empty(None,(-.42,-.5,.8)); g.rotation_euler=(0,0,.35); a=mat('#8a8f98',.35,metal=.6); box(.42,.28,.018,a,0,0,0,parent=g); box(.42,.016,.27,a,0,-.15,.01,rot=(.25,0,0),parent=g); lamp(.95,-.4,.8,1.2); light('AREA',(-.5,-.55,1.05),(0,.1,1.3),'#9fc8ff',7,.35); light('AREA',(1.4,-1.8,2.2),(0,.1,1.1),'#ffcf9a',62,.7); light('AREA',(-1.7,-.6,2.2),(0,.1,1.2),'#6f9fe0',35,.7)
+    box(2.6,.8,.05,mat('#7a4526',.3,tex=wood('tab','#8a4c26',5,.12,.45,seed=21),scale=.7,bump=.1),0,-.55,.75); real.model('classic_laptop',-.62,-.45,.8,pi+.35,s=.62); real.model('potted_plant_04',.62,-.35,.8,s=1.) ; real.model('steel_frame_shelves_01',-1.75,1.0,0,s=1.); real.model('decorative_book_set_01',-1.75,.98,1.12,s=.36); lamp(.95,-.4,.8,1.2); light('AREA',(-.5,-.55,1.05),(0,.1,1.3),'#9fc8ff',7,.35); light('AREA',(1.4,-1.8,2.2),(0,.1,1.1),'#ffcf9a',62,.7); light('AREA',(-1.7,-.6,2.2),(0,.1,1.2),'#6f9fe0',35,.7)
 def o2(D,talk):
     desk(); a=Char('nina'); p=phone(None,False); tilt(p,(.42,-.55,.81),(-pi/2,0,-.3)); c=camera(44); cm=cam_move(c,(.3,-2.6,1.4),(.25,-2.45,1.4),(0,.05,1.18),(0,.05,1.18),D)
     def f(t): cm(t); u=ease(t,.15,.55); v=ease(t,.6,1.1); h=V((.12,-.34,.30)).lerp(V((.36,-.42,.27)),v); a.pose(y=.1,sit=.46,t=t,hl=h,hr=(-.18,-.36,.29+.01*sin(t*15)*(1-u)),head=(-.16,.0-.45*0+.42*u,0),px=.4*u,py=.7,bh=.4*u,curve=.05+.3*v,brow=.1)
