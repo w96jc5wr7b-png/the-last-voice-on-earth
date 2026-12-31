@@ -80,22 +80,23 @@ def wood(name,base,n=6,var=.16,streak=.35,size=512,gap=.25,seed=1):
         fine=np.repeat(r.random((1,w)),size,0); v=(1+r.uniform(-var,var))*(1+streak*(.55*g+.55*(fine-.5)+.08*(s-.5)))
         v[:,:2]*=gap; v[:,-1]*=gap*1.5; a[:,i*w:(i+1)*w,:3]=np.clip(v[...,None]*b*(1+r.uniform(-.04,.04,3)),0,1)
     a[:,n*w:]=a[:,:size-n*w]; _i[name]=img(name,a); return _i[name]
-def handlist(extra=False,big=1400):
+def handlist(extra=False,big=1400,done=0,kids=None,title="NEW YEAR'S"):
     """the list on the wall"""
     from script import KIDS
+    KIDS=kids or KIDS; me=['Me'] if not kids else []
     im=Image.new('RGBA',(1000,big),'#e9dcbc'); d=ImageDraw.Draw(im); r=random.Random(4)
     for _ in range(9000): x,y=r.randrange(1000),r.randrange(big); q=r.randrange(-9,9); d.point((x,y),tuple(int(c+q) for c in(233,220,188)))
     for y in(big//3,2*big//3): d.line([(0,y),(1000,y+4)],fill='#cdbd97',width=4)
-    d.text((500,95),"NEW YEAR'S",font=HAND(190),fill='#a3231c',anchor='mm'); d.line([(70,205),(480,212),(930,203)],fill='#a3231c',width=9)
+    d.text((500,95),title,font=HAND(190),fill='#a3231c',anchor='mm'); d.line([(70,205),(480,212),(930,203)],fill='#a3231c',width=9)
     d.text((70,275),"Who's coming home?",font=HAND(100),fill='#24304f',anchor='lm')
-    rows=[f'{i+1}.  {k}' for i,k in enumerate(KIDS)]+['Me']+(['Ellie'] if extra else [])
+    rows=[f'{i+1}.  {k}' for i,k in enumerate(KIDS)]+me+(['Ellie'] if extra else [])
     for i,s in enumerate(rows):
         y=390+i*105; x=70 if i<len(KIDS) else 150; d.text((x,y),s,font=HAND(112),fill='#24304f',anchor='lm')
         xx=x+d.textlength(s,font=HAND(112))+30
         while xx<800: d.ellipse([xx,y+24,xx+6,y+30],fill='#5a6078'); xx+=26
         q=[r.randint(-4,4) for _ in range(8)]; p=[(836+q[0],y-32+q[1]),(900+q[2],y-32+q[3]),(900+q[4],y+32+q[5]),(836+q[6],y+32+q[7])]; d.line(p+[p[0]],fill='#24304f',width=7,joint='curve')
-        if i>=len(KIDS): d.line([(842,y-4),(864,y+24),(925,y-60)],fill='#b3261d',width=14,joint='curve')
-    return img('list'+str(extra),im)
+        if i>=len(KIDS) or i<done: d.line([(842,y-4),(864,y+24),(925,y-60)],fill='#b3261d',width=14,joint='curve')
+    return img(f'list{extra}{done}{bool(kids)}',im)
 def shirt(kind,c1,c2='#ffffff',c3='#222222'):
     W,H=1024,512; im=Image.new('RGBA',(W,H),c1); d=ImageDraw.Draw(im); cx=W//2
     if kind=='stripe':
@@ -182,6 +183,15 @@ def hair(style,R,c,parent,seed=1):
         for s in(-1,1):
             for i in range(22): az=s*r.uniform(1.25,1.75); P.append(([sph(az+s*.05*u,lerp(.55,r.uniform(-.12,.05),u/6),R*1.045) for u in range(7)],.9*R/.31))
         strands(P,m,parent)
+    if style=='bun':
+        hair('short',R,c,parent,seed); ball(.13*R/.3,m,0,R*.35,R*1.12,(1,1,.85),parent); Q=[]
+        for i in range(30): a=2*pi*i/30; Q.append(([V((.135*R/.3*cos(a+u*2.2)*sin(.3+2.4*u),R*.35+.135*R/.3*sin(a+u*2.2)*sin(.3+2.4*u),R*1.12+.115*R/.3*cos(.3+2.4*u))) for u in[j/7 for j in range(8)]],1))
+        for i in range(0): pass
+        strands(Q,m,parent,w=.018)
+    if style=='ring':                                 # bald on top, a soft ring of hair behind the ears
+        for i in range(120):
+            az=r.uniform(1.35,2*pi-1.35); e0=r.uniform(-.1,.42)-.15*(abs(wrap(az))<1.7); P.append(([sph(az+.04*u,lerp(e0,e0-.38,u/6),R*(1.03+.02*sin(u))) for u in range(7)],R/.31*1.1))
+        strands(P,m,parent)
     if style=='curly':
         line=lambda az:side(az,.62,-.25,-.7); cap(R,lambda az:line(az)+.1,m,parent); vs=[];fs=[]
         for i in range(430):
@@ -255,6 +265,8 @@ CAST=dict(
  carol=dict(h=.97,R=.30,skin='#cf9570',hair=('curly','#4a2618'),top=('dots','#d2457a','#ffd9e4'),sleeve='#d2457a',legs='#3a2440',shoe='#d2457a',lash=1,blush=.5,lip='#b02a35',seed=9,skirt='#d2457a'),
  pete=dict(h=1,R=.30,skin='#dfae86',hair=('short','#a5763a'),top=('hawaii','#1f8a8a','#fbe9c8','#f0744f'),sleeve='#1f8a8a',legs='#d9c39a',shoe='#7a4a32',seed=11,browc='#7a5526',bw=12,shades=1),
  diane=dict(h=.97,R=.30,skin='#f0c5a5',hair=('long','#1f1a22'),top=('dots','#7a68ab','#b9abdb'),sleeve='#7a68ab',legs='#33304a',shoe='#33304a',lash=1,lip='#a5324a',seed=13),
+ nina=dict(h=.97,R=.30,skin='#e3b48d',hair=('bun','#33211a'),top=('button','#5f86b8','#f4efe4','#46658c'),sleeve='#5f86b8',legs='#3a3f55',shoe='#3a3f55',lash=1,blush=.5,lip='#a8433f',seed=19),
+ other=dict(h=1,R=.31,skin='#c98f68',hair=('ring','#d8d3ca'),top=('stripe','#b53a2e','#f3e6cf'),sleeve='#b53a2e',legs='#4a5a78',shoe='#5a3a28',old=1,browc='#c9c2b6',bw=14,seed=23,iris='#4a3426',lip='#6b3029'),
  guest=dict(h=1,R=.30,skin='#d9a27a',hair=('bob','#57341f'),top=('button','#4b4a55','#e6e0d6','#33323b'),sleeve='#4b4a55',legs='#2b2a33',shoe='#1d1a1a',seed=17,lash=1))
 def tube(m,r0,r1,parent=None):                       # unit limb along +z, placed every frame
     return lathe([(0,r0*.9,r0*.9),(.03,r0,r0),(.5,(r0+r1)/2,(r0+r1)/2),(.97,r1,r1),(1,r1*.9,r1*.9)],m,18,parent)
@@ -302,6 +314,10 @@ class Char:
             s.L[q]=dict(up=tube(sl,.066*w,.06*w),lo=tube(sl if not k.get('short') else sk,.058*w if not k.get('short') else .034,.05*w if not k.get('short') else .03),el=ball(.06*w,sl if not k.get('short') else sk,n=16,s=(.97,.97,.97) if not k.get('short') else (.75,.75,.75)),sh=ball(.068*w,sl,n=16),hand=ball(.058*(w*.5+.5),sk,n=20),
               th=tube(lg,.092*w,.078*w),kn=ball(.078*w,lg,n=16),sn=tube(lg,.078*w,.07*w),foot=ball(.075*w,sh,n=20,s=(.85,1.55,.72)))
         s.props={}
+    def parts(s):
+        out=[]; st=[s.head,s.body]+[o for L in s.L.values() for o in L.values()]
+        while st: o=st.pop(); out.append(o); st+=list(o.children)
+        return out
     def hold(s,name,o,side=1): o.parent=s.L[side]['hand']; s.props[name]=o; return o
     def pose(s,x=0,y=0,z=0,yaw=0,sit=0,lean=0,side=0,head=(0,0,0),hl=None,hr=None,feet=None,t=0,talk=0,flip=0,lie=0,**f):
         """hl/hr: hand targets in body space (x to the character's left, y back, z up from the hips). sit = seat height."""

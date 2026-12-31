@@ -1,6 +1,6 @@
 """render.py WORK OUT shots|all [--at u,u | --fps 12] [--res 720] [--spp 10]   draws shots with Cycles"""
 import sys,os,json,time,argparse; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bpy,numpy as np,lib,shots
+import bpy,numpy as np,lib,importlib; shots=importlib.import_module('shots'+os.environ.get('PART','').replace('1',''))
 a=argparse.ArgumentParser(); a.add_argument('work'); a.add_argument('out'); a.add_argument('ids'); a.add_argument('--at'); a.add_argument('--fps',type=int,default=12); a.add_argument('--res',type=int,default=720); a.add_argument('--spp',type=int,default=10); A=a.parse_args()
 T=json.load(open(f'{A.work}/timeline.json')) if os.path.exists(f'{A.work}/timeline.json') else {}; os.makedirs(A.out,exist_ok=True)
 for i in (list(shots.SHOTS) if A.ids=='all' else A.ids.split(',')):

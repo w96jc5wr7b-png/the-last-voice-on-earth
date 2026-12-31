@@ -86,7 +86,7 @@ def outside(n=15000,far=1.):
 SKY=dict(sunset=('#5a4a78','#ff9a3d','#f0784e'),gold=('#e9b878','#ffd89a','#f6c684'),dusk=('#1d2450','#c86a6a','#5b4a86'),night=('#070d22','#1c3260','#101d44'),noon=('#4f8fcf','#dcecf4','#9cc6e4'),fog=('#cfc6b8','#efe4d0','#e2d6c2'))
 def sky(k,amb,c=None): t,h,m=SKY[k]; world(t,h,amb,c or m,m)
 def shaft(c,a,x=0,y=1.4,z=1.0,w=2.6,h=3.2,yaw=0): return plane(w,h,glowmat(c,a),x,y,z,(pi/2,0,yaw))
-def sundisc(c='#ffe2a8',x=1.2,z=5,r=2.2,y=-70): plane(r*7,r*7,glowmat(c,.7),x,y+1,z); cyl(r,.1,mat(c,1,emit=3),x,y,z,rot=(pi/2,0,0),n=48)
+def sundisc(c='#ffe2a8',x=1.2,z=5,r=2.2,y=-70): SUN[:]=[plane(r*7,r*7,glowmat(c,.7),x,y+1,z),cyl(r,.1,mat(c,1,emit=3),x,y,z,rot=(pi/2,0,0),n=48)]
 def room(c1,c2,w=5,d=4,seed=1,tint=None):             # plain set for the children's homes
     m=mat(c1,.8,tex=wood('r'+c1,c1,9,.05,.18,seed=seed),scale=.5); box(w,.1,3,m,0,1.3,0,bev=0); box(.1,d,3,m,-w/2,-.7,0,bev=0); box(.1,d,3,m,w/2,-.7,0,bev=0); box(w,d,.1,mat(c2,.7,tex=wood('f'+c2,c2,4,.12,.3,seed=seed+4),scale=.5),0,-.7,-.1,bev=0)
 def truck():
@@ -150,10 +150,12 @@ def b1(D,talk):
     warm(); g=Char('grandpa'); gphone(g); c=camera(44); cm=cam_move(c,(-.7,-3.4,1.05),(-.45,-2.7,1.08),(0,.5,.98),(0,.5,1.0),D)
     def f(t): cm(t); seated(g,t,hl=EAR,head=(.02,-.1+.06*sin(t),.10),px=.3*sin(t*.8),curve=.7,brow=.2)
     return f
+LAST=TABLEPHONE=None; CAST3=(); SUN=[]
 def b2(D,talk,mood=0):
+    global LAST
     room('#5d6b62','#4c3a30',seed=3); world('#0a1018','#0a1018',.25,'#6d86a8'); s=mat('#2f6f78',.85); box(2.2,.8,.42,s,0,.45,0,bev=.09); box(2.2,.3,.85,s,0,.85,.1,bev=.1); [box(.28,.85,.62,s,q*1.15,.45,0,bev=.1) for q in(-1,1)]; photo(.7,1.23,2.0,0,4); lamp(1.65,.9,.72); box(.4,.4,.7,DARK(),1.65,.9,0)
     box(1.3,.6,.38,DARK(),.1,-.75,0); cyl(.15,.09,mat('#e8e2d2',.3),.3,-.7,.38,r2=.2); r=random.Random(2); [ball(.04,mat('#f0c04a',.6),.3+r.uniform(-.13,.13),-.7+r.uniform(-.13,.13),.47,n=10) for _ in range(22)]
-    light('AREA',(-1.5,-2,1.2),(0,.4,1),'#6fb0ff',70,1); light('AREA',(1.8,-.6,2.4),(0,.4,1),'#ffb36b',45,.6); m=Char('mark'); p=phone(None,False); m.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); c=camera(46); cm=cam_move(c,(-.55,-2.5,1.35),(-.45,-2.25,1.32),(0,.3,1.12),(0,.3,1.14),D) if not mood else cam_move(c,(.55,-2.0,1.2),(.5,-1.85,1.2),(0,.3,1.12),(0,.3,1.14),D)
+    light('AREA',(-1.5,-2,1.2),(0,.4,1),'#6fb0ff',70,1); light('AREA',(1.8,-.6,2.4),(0,.4,1),'#ffb36b',45,.6); m=LAST=Char('mark'); p=phone(None,False); m.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); c=camera(46); cm=cam_move(c,(-.55,-2.5,1.35),(-.45,-2.25,1.32),(0,.3,1.12),(0,.3,1.14),D) if not mood else cam_move(c,(.55,-2.0,1.2),(.5,-1.85,1.2),(0,.3,1.12),(0,.3,1.14),D)
     def f(t): cm(t); m.pose(y=.4,sit=.42,t=t,lean=-.1,hl=EAR,hr=(-.28,-.26,.10+.16*talk(t)) if not mood else (-.26,-.3,.24+.1*sin(t*3)),head=(.05,.12,-.08),talk=talk(t),brow=-.25 if not mood else .1,eye=.55 if not mood else .8,px=-.4 if mood else .3,py=.2,curve=-.2 if not mood else .3)
     return f
 def b3(D,talk):
@@ -187,13 +189,14 @@ def b8(D,talk):
     # nothing of the wheat between the lens and the house may hide the door: the road stays clear
     return f
 def c1(D,talk):
+    global CAST3
     room('#8a2f45','#3a2028',seed=5); world('#200810','#200810',.3,'#c06a8a'); 
     for x,z,cc in((-.8,2.0,'#e8604c'),(0,2.25,'#f3ead8'),(.85,1.95,'#3fa79a'),(-1.5,1.7,'#f0c04a')):
         r=mat(cc,.7); [box(.05,.03,.24,r,x+.13*sin(a),1.2-.01*(i%2),z+.13*cos(a)-.12,rot=(0,a,0),bev=.004) for i,a in enumerate([k*pi/10 for k in range(20)])]; ball(.05,mat('#f7e7b0',.4),x,1.15,z,n=16)
     box(2.6,.7,.85,mat('#e9e2d2',.8),0,-.55,0); box(2.62,.72,.12,mat('#c43a3a',.7),0,-.55,.62); cyl(.2,.12,mat('#fbf6ec',.4),.55,-.6,.85,n=40); cyl(.13,.1,mat('#ee8fa4',.4),.55,-.6,.97,n=40); [ball(.022,mat('#fbf6ec',.4),.55+.2*cos(a),-.6+.2*sin(a),.965,n=10) for a in [k*pi/9 for k in range(18)]]; [cyl(.035,.13,mat('#bfe0e0',.15),x,-.62,.85,r2=.045) for x in(-.75,-.5,.05,.95)]
     a=Char('carol'); hat=cyl(.13,.26,mat('#f2c230',.5),0,.0,.33,r2=.012,parent=a.head); ball(.04,mat('#e2493d',.6),0,0,.6,parent=a.head); [cyl(.132-.04*i,.03,mat('#d8453a',.5),0,0,.35+i*.075,r2=.12-.04*i,parent=a.head) for i in range(3)]
     p=phone(None,False); a.hold('p',p,1); tilt(p,(-.03,0,.055),(0,.15,-pi/2)); b=Char('mark',top=('button','#6a4b9a','#f0e8f8','#432c6a'),sleeve='#6a4b9a',seed=3); d=Char('diane',top=('dots','#d98a3a','#ffe2b8'),sleeve='#d98a3a',hair=('bob','#8a4a26'),seed=8)
-    l1=light('AREA',(-1.2,-2.2,2.6),(0,.1,1.2),'#ffb0a0',85,.8); l2=light('SPOT',(1.6,-1.5,2.9),(0,.3,1.2),'#6fd0ff',120,.2,60); c=camera(35); cm=cam_move(c,(-.2,-2.75,1.4),(-.1,-2.5,1.4),(0,.1,1.28),(0,.1,1.3),D)
+    CAST3=(a,b,d); l1=light('AREA',(-1.2,-2.2,2.6),(0,.1,1.2),'#ffb0a0',85,.8); l2=light('SPOT',(1.6,-1.5,2.9),(0,.3,1.2),'#6fd0ff',120,.2,60); c=camera(35); cm=cam_move(c,(-.2,-2.75,1.4),(-.1,-2.5,1.4),(0,.1,1.28),(0,.1,1.3),D)
     def f(t):
         cm(t); q=sin(t*11); l2.data.color=(.4+.6*abs(sin(t*2)),.5,.6+.4*abs(cos(t*2))); a.pose(y=.1,z=.02*abs(q),t=t,hl=EAR,hr=(-.24,-.30,.40+.03*q),head=(.05,.05,.06*q),talk=talk(t),curve=.9,brow=.1,bh=.3); b.pose(x=-.68,y=.45,yaw=.7,z=.03*abs(sin(t*5.5)),t=t,hl=(.2,-.3,.5+.05*q),mouth=.6,curve=1,squint=.5,head=(.1,0,.08*q)); d.pose(x=.72,y=.5,yaw=-.7,z=.03*abs(cos(t*5.5)),t=t,hr=(-.2,-.3,.5-.05*q),mouth=.5,curve=1,squint=.6,head=(.1,0,-.08*q))
     return f
@@ -219,12 +222,13 @@ def c3(D,talk):
     def f(t): cm(t); j=abs(sin(t*7))*ease(t,.05,.3); a.pose(z=.05*j,t=t,yaw=.12,hl=EAR,hr=(-.40,-.12,.68+.08*sin(t*14)),head=(.1,0,.10*sin(t*7)),talk=talk(t),curve=1,bh=.7,brow=.1); g.location=(0,0,.70+.05*j); g.rotation_euler=(.08*sin(t*7),.1,0)
     return f
 def c4(D,talk):
+    global LAST,TABLEPHONE
     room('#7a6688','#3b3044',seed=11); world('#1a1424','#1a1424',.3,'#a890c0'); box(.95,.04,1.0,mat('#c99a50',.4),.75,1.22,1.25); box(.83,.045,.88,mat('#cfd6e2',.05,metal=.9),.75,1.21,1.31); box(2.4,.7,.8,mat('#efe6dc',.4),0,-.55,0); r=[('#d8475e',-.62,.12),('#b48ad0',-.8,.17),('#f0d4c0',.85,.09)]; [cyl(.045,h,mat(cc,.2),x,-.55,.8) for cc,x,h in r]; [cyl(.018,.08,mat('#222',.4) if 0 else DARK(),x,-.55,.8+h) for cc,x,h in r]
-    p=phone(None,False); tilt(p,(-.12,-.62,.82),(-pi/2,0,.4)); light('AREA',(-1.4,-2,2.2),(0,.1,1.2),'#ffd9ea',75,.7); light('AREA',(1.8,-.4,2.0),(0,.1,1.2),'#b79aff',50,.6); a=Char('diane'); b=cyl(.008,.11,mat('#d8475e',.4),n=10); a.hold('b',b,-1); tilt(b,(0,-.03,0),(1.2,0,.9)); c=camera(46); cm=cam_move(c,(-.5,-2.5,1.42),(-.4,-2.3,1.42),(.02,.05,1.22),(.02,.05,1.24),D)
+    p=TABLEPHONE=phone(None,False); tilt(p,(-.12,-.62,.82),(-pi/2,0,.4)); light('AREA',(-1.4,-2,2.2),(0,.1,1.2),'#ffd9ea',75,.7); light('AREA',(1.8,-.4,2.0),(0,.1,1.2),'#b79aff',50,.6); a=LAST=Char('diane'); b=cyl(.008,.11,mat('#d8475e',.4),n=10); a.hold('b',b,-1); tilt(b,(0,-.03,0),(1.2,0,.9)); c=camera(46); cm=cam_move(c,(-.5,-2.5,1.42),(-.4,-2.3,1.42),(.02,.05,1.22),(.02,.05,1.24),D)
     def f(t): cm(t); q=ease(t,.9,1.3); a.pose(y=.1,sit=.46,z=.02,t=t,yaw=-.05,hl=(.12,-.34,.44),hr=(-.02+.05*sin(t*5)*(1-q),-.36,.47),head=(-.12+.12*q,.15-.3*q,.05),talk=talk(t),eye=.62,brow=-.3,bh=.5*q,py=.7*(1-q),px=.2,curve=-.25)
     return f
-def c5(D,talk):
-    world('#05060c','#05060c',.12,'#40507a'); box(6,6,.1,mat('#1c1512',.3,tex=wood('nt','#2a1d18',5,.1,.4,seed=15),scale=.5),0,0,-.1,bev=0); im=Image.new('RGBA',(500,1000),'#17223f'); d=ImageDraw.Draw(im); d.ellipse([150,190,350,390],fill='#e0a85a'); d.text((250,292),'D',font=HAND(170),fill='#fff',anchor='mm'); d.text((250,470),'Dad',font=HAND(130),fill='#fff',anchor='mm'); d.text((250,110),'incoming call',font=HAND(58),fill='#a9b8d8',anchor='mm'); d.ellipse([70,740,190,860],fill='#e2433a'); d.ellipse([310,740,430,860],fill='#3fbf5a')
+def c5(D,talk,name='Dad',letter='D'):
+    world('#05060c','#05060c',.12,'#40507a'); box(6,6,.1,mat('#1c1512',.3,tex=wood('nt','#2a1d18',5,.1,.4,seed=15),scale=.5),0,0,-.1,bev=0); im=Image.new('RGBA',(500,1000),'#17223f'); d=ImageDraw.Draw(im); d.ellipse([150,190,350,390],fill='#e0a85a'); d.text((250,292),letter,font=HAND(170),fill='#fff',anchor='mm'); d.text((250,470),name,font=HAND(130),fill='#fff',anchor='mm'); d.text((250,110),'incoming call',font=HAND(58),fill='#a9b8d8',anchor='mm'); d.ellipse([70,740,190,860],fill='#e2433a'); d.ellipse([310,740,430,860],fill='#3fbf5a')
     im2=Image.new('RGBA',(500,1000),'#0b1020'); d=ImageDraw.Draw(im2); d.text((250,430),'7 missed calls',font=HAND(84),fill='#e8ecf8',anchor='mm'); d.text((250,530),'Dad',font=HAND(100),fill='#e0a85a',anchor='mm')
     g=empty(); box(.42,.84,.05,mat('#101116',.3),0,0,0,bev=.04,parent=g); a=plane(.38,.78,mat('#ffffff',.3,emit=1.6,tex=img('c',im),uv=True),0,0,.0515,(0,0,0),g); b=plane(.38,.78,mat('#ffffff',.3,emit=1.0,tex=img('c2',im2),uv=True),0,0,.0512,(0,0,0),g); L=light('POINT',(0,-.1,.5),(0,0,0),'#6a8fe0',9,.25); c=camera(44); cm=cam_move(c,(.25,-1.5,1.75),(.15,-1.25,1.5),(0,0,0),(0,0,0),D)
     def f(t):

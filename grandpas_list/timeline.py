@@ -1,6 +1,6 @@
 """timeline.py WORK: places every line, gives each shot its length and mouth movement -> WORK/timeline.json"""
 import sys,os,json,numpy as np,soundfile as sf
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from script import L
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import importlib; L=importlib.import_module('script'+os.environ.get('PART','').replace('1','')).L
 W=sys.argv[1]; T={}; t=0.
 for i,(sp,tx,pa,sh) in enumerate(L):
     s=T.setdefault(sh,dict(start=round(t*24)/24,dur=0,lines=[],mouth=[])); t=s['start']+s['dur']
