@@ -450,7 +450,7 @@ def fullmoon(x,y,z,r,c='#fff4dc',glow='#b8c4ff',e=1.7):
             a,b,q=rs.uniform(-.95,.95),rs.uniform(-.95,.95),rs.uniform(.01,.03)+.05*rs.random()**6; d=np.sqrt((X-a)**2+(Y-b)**2)/q; v+=.13*np.exp(-((d-1)/.22)**2)*(1 if b<2 else 0)-.09*(d<.85); v+=.05*np.exp(-d/3)
         v*=.80+.20*np.sqrt(np.clip(1-R2,0,1)); g=np.zeros((n,n,4),np.float32); g[...,:3]=np.clip(v,0,1)[...,None]*np.float32([1,.985,.95]); g[...,3]=np.clip((1-np.sqrt(R2))*n*.35,0,1); im=_i['moon']=img('moon',g)
     m=bpy.data.materials.new('moon'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); t=n.new('ShaderNodeTexImage'); t.image=im; mu=n.new('ShaderNodeVectorMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=rgb(c); em=n.new('ShaderNodeEmission'); em.inputs[1].default_value=e; tr=n.new('ShaderNodeBsdfTransparent'); mx=n.new('ShaderNodeMixShader'); o=n.new('ShaderNodeOutputMaterial'); l.new(t.outputs[0],mu.inputs[0]); l.new(mu.outputs[0],em.inputs[0]); l.new(t.outputs[1],mx.inputs[0]); l.new(tr.outputs[0],mx.inputs[1]); l.new(em.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0])
-    s=1 if y>0 else -1; q=(pi/2,0,0 if y>0 else pi); a=plane(2*r,2*r,m,x,y,z,q); b=plane(7*r,7*r,glowmat(glow,.42),x,y+.5*s,z,q)
+    s=1 if y>0 else -1; q=(V((0,0,1.2))-V((x,y,z))).to_track_quat('Z','Y').to_euler(); a=plane(2*r,2*r,m,x,y,z,q); b=plane(7*r,7*r,glowmat(glow,.42),x,y+.5*s,z,q)
     for k in(a,b): k.visible_diffuse=k.visible_shadow=False
     return a
 def snowfall(n=700,x=5.5,y0=-13,y1=-.95,h=5.,z0=-.4,seed=5,keep=None):
