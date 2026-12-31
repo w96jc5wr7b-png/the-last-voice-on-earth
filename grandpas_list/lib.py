@@ -2,7 +2,7 @@
 import bpy,math,random,os,numpy as np
 from mathutils import Vector as V,Matrix as M
 import real
-from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageColor
 FONTS=os.environ.get('FONTS','fonts'); HAND=lambda s:ImageFont.truetype(f'{FONTS}/hand.ttf',s)
 SSS=False  # skin scattering doubles the cost of close-ups
 pi=math.pi; sin,cos=math.sin,math.cos
@@ -260,7 +260,7 @@ def hair(style,R,c,parent,seed=1):
                 for y in range(K): fs.append((b+x*K+y,b+((x+1)%N)*K+y,b+((x+1)%N)*K+(y+1)%K,b+x*K+(y+1)%K))
         obj('curl',vs,fs,m,parent=parent)
 # ------------------------------------------------------------------ faces, painted anew on every frame
-S=2; N=512
+S=1.5; N=1024
 class Face:
     def __init__(s,k):
         s.k=k; s.im=bpy.data.images.new('face',N,N,alpha=True); s.im.alpha_mode='STRAIGHT'; s.last=None; s.dome=[]
@@ -268,7 +268,7 @@ class Face:
         k=s.k; g=dict(eye=1,px=0,py=0,brow=0,bh=0,mouth=0,curve=.3,tear=0,squint=0,blush=k.get('blush',0)); g.update(e); key=tuple(round(v,2) for v in g.values())
         if key==s.last: return
         for o in s.dome: v=33*g['eye']*(1-.45*g['squint']); o.hide_render=v<9; o.scale[2]=max(.05,v/33)
-        s.last=key; im=Image.new('RGBA',(N*S,N*S),(0,0,0,0)); d=ImageDraw.Draw(im); q=N*S/512; X=lambda x:x*q
+        s.last=key; im=Image.new('RGBA',(int(N*S),int(N*S)),(0,0,0,0)); d=ImageDraw.Draw(im); q=N*S/512; X=lambda x:x*q
         ink='#1c1210'; el=lambda x,y,a,b,f:d.ellipse([X(x-a),X(y-b),X(x+a),X(y+b)],fill=f)
         def path(p,w,c): p=[(X(a),X(b)) for a,b in p]; d.line(p,fill=c,width=int(X(w)),joint='curve'); [d.ellipse([a-X(w)/2,b-X(w)/2,a+X(w)/2,b+X(w)/2],fill=c) for a,b in(p[0],p[-1])]
         def quad(a,b,c,n=14): return [((1-t)**2*a[0]+2*t*(1-t)*b[0]+t*t*c[0],(1-t)**2*a[1]+2*t*(1-t)*b[1]+t*t*c[1]) for t in[i/n for i in range(n+1)]]
@@ -283,12 +283,17 @@ class Face:
             else:
                 m=Image.new('L',im.size,0); ImageDraw.Draw(m).ellipse([X(x-w),X(ey-h),X(x+w),X(ey+h)],fill=255); e2=Image.new('RGBA',im.size,'#fbf7ef'); ed=ImageDraw.Draw(e2)
                 cx,cy=x+g['px']*12,ey+g['py']*11; ed.ellipse([X(cx-20),X(cy-23),X(cx+20),X(cy+23)],fill=k.get('iris','#4a2d1c')); ed.ellipse([X(cx-13),X(cy-15),X(cx+13),X(cy+15)],fill='#0c0706'); ed.ellipse([X(cx+1),X(cy-15),X(cx+13),X(cy-3)],fill='#ffffff')
+                sk=tuple(int(c*.86) for c in ImageColor.getrgb(k['skin'])); br=g['brow']; lid=.30*max(0,-br)+.24*max(0,br)+.30*max(0,-g['eye']+.95)
+                if lid>.03:                         # angry lids slope down to the nose, sad lids slope down to the temples
+                    sl=(.62*max(0,-br)-.55*max(0,br))*h; top=ey-h+2*h*lid*.62; yi,yo=top+sl*.5,top-sl*.5; xi,xo=x-sd*(w+3),x+sd*(w+3); ed.polygon([(X(xi),X(ey-h-9)),(X(xo),X(ey-h-9)),(X(xo),X(yo)),(X(xi),X(yi))],fill=sk); ed.line([(X(xi),X(yi)),(X(xo),X(yo))],fill=ink,width=int(X(6)))
+                jo=max(0,g['curve']-.55)*.5
+                if jo>.03: ed.ellipse([X(x-w*1.3),X(ey+h-2*h*jo),X(x+w*1.3),X(ey+h+2.2*h)],fill=sk)
                 im.paste(e2,(0,0),m); d=ImageDraw.Draw(im)
                 path([(x+w*cos(a),ey-h*sin(a)) for a in np.linspace(.12,pi-.12,18)],8 if k.get('lash') else 6,ink)
                 if k.get('lash'):
                     for j in(0,1): path([(x+sd*(w-3-8*j),ey-h*.45-9*j),(x+sd*(w+11-7*j),ey-h*.45-12-11*j)],5,ink)
-            by=ey-62-g['bh']*17; t=g['brow']*17                  # brow>0 sad, <0 angry
-            path(quad((x-sd*36,by-t),(x+sd*2,by-15),(x+sd*38,by+t*.7+4)),k.get('bw',11),k.get('browc',ink))
+            by=ey-60-g['bh']*24; t=g['brow']*26                  # brow>0 sad, <0 angry
+            pin=max(0,-g['brow'])*9; path(quad((x-sd*(36+pin),by-t),(x+sd*2,by-15+abs(g['brow'])*7),(x+sd*38,by+t*.75+4)),k.get('bw',11),k.get('browc',ink))
             if k.get('old'):
                 c='#a8745a'; path(quad((x-sd*24,ey+44),(x,ey+56),(x+sd*26,ey+42)),4,c); path([(x+sd*42,ey+8),(x+sd*62,ey+2)],4,c); path([(x+sd*42,ey+18),(x+sd*60,ey+24)],4,c)
                 path(quad((256+sd*66,318),(256+sd*88,342),(256+sd*80,372)),5,c)
@@ -298,18 +303,20 @@ class Face:
             for i in(0,1): path(quad((190+i*14,140-i*22),(256,128-i*22),(322-i*14,140-i*22)),4,'#a8745a')
         mo,my=g['mouth'],(384 if k.get('old') else 362); cu=g['curve']
         if mo>.07:
-            a,b=30+10*cu*(cu>0)+4*mo,6+27*mo; pts=[(256+a*cos(t),my+b*sin(t)*(1 if sin(t)>0 else .55)-cu*7*abs(cos(t))**2) for t in np.linspace(0,2*pi,40)]
-            m=Image.new('L',im.size,0); ImageDraw.Draw(m).polygon([(X(x),X(y)) for x,y in pts],fill=255); e2=Image.new('RGBA',im.size,'#4a1113'); ed=ImageDraw.Draw(e2)
-            ed.ellipse([X(256-a*.7),X(my+b*.35),X(256+a*.7),X(my+b*1.7)],fill='#c95a58')
-            if mo>.3: ed.rectangle([X(256-a*.75),X(my-b),X(256+a*.75),X(my-b*.55+7)],fill='#f8f3ea')
-            im.paste(e2,(0,0),m); d=ImageDraw.Draw(im); path(pts,5,k.get('lip',ink))
-        else: path(quad((256-31,my-cu*8),(256,my+cu*17),(256+31,my-cu*8)),7,k.get('lip',ink))
+            rnd=.5+.5*sin(getattr(s,'tt',0)*13.7+k['seed']); a,b=(36+12*max(cu,0)+6*mo)*(1-.34*rnd*min(1,mo*1.4)),7+40*mo; pts=[(256+a*cos(t),my+4+b*sin(t)*(1 if sin(t)>0 else .5)-cu*13*abs(cos(t))**2) for t in np.linspace(0,2*pi,60)]
+            m=Image.new('L',im.size,0); ImageDraw.Draw(m).polygon([(X(x),X(y)) for x,y in pts],fill=255); e2=Image.new('RGBA',im.size,'#3c0c10'); ed=ImageDraw.Draw(e2)
+            ed.ellipse([X(256-a*.72),X(my+b*.48),X(256+a*.72),X(my+b*1.9)],fill='#d0605c'); ed.line([(X(256),X(my+b*.62)),(X(256),X(my+b*1.2))],fill='#b04a48',width=int(X(3)))
+            if mo>.22: ed.rounded_rectangle([X(256-a*.80),X(my-b),X(256+a*.80),X(my-b*.42+10-cu*5)],X(5),fill='#fbf6ec')
+            im.paste(e2,(0,0),m); d=ImageDraw.Draw(im); path(pts,7,k.get('lip','#7d3a34'))
+        else: path(quad((256-38,my-cu*12),(256,my+cu*25),(256+38,my-cu*12)),8,k.get('lip',ink))
         a=np.array(im.resize((N,N),Image.LANCZOS),np.float32)/255
-        s.im.pixels.foreach_set(np.ascontiguousarray(a[::-1]).ravel()); s.im.update()
+        old=s.im; s.n=getattr(s,'n',0)+1; s.im=bpy.data.images.new(f'face{id(s)}_{s.n}',N,N,alpha=True); s.im.alpha_mode='STRAIGHT'; s.im.pixels.foreach_set(np.ascontiguousarray(a[::-1]).ravel()); s.im.update(); s.im.pack()
+        if getattr(s,'node',None): s.node.image=s.im
+        bpy.data.images.remove(old)
 def skinface(c,face,R):
     m=bpy.data.materials.new('skin'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.46; b.inputs['Specular IOR Level'].default_value=.32; b.inputs['Subsurface Weight'].default_value=0; b.inputs['Subsurface Scale'].default_value=.04
     co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); cb=n.new('ShaderNodeCombineXYZ'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.5/R,.5/R,1); mp.inputs['Location'].default_value=(.5,.5,0)
-    t=n.new('ShaderNodeTexImage'); t.image=face.im; t.extension='CLIP'; lt=n.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=0; mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'
+    t=n.new('ShaderNodeTexImage'); t.image=face.im; face.node=t; t.extension='CLIP'; lt=n.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=0; mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'
     mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; A=[i for i in mx.inputs if i.type=='RGBA']; A[0].default_value=(*rgb(c),1)
     l.new(co.outputs['Object'],sp.inputs[0]); l.new(sp.outputs[0],cb.inputs[0]); l.new(sp.outputs[2],cb.inputs[1]); l.new(sp.outputs[1],lt.inputs[0]); l.new(cb.outputs[0],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0])
     l.new(t.outputs[1],mu.inputs[0]); l.new(lt.outputs[0],mu.inputs[1]); l.new(mu.outputs[0],mx.inputs[0]); l.new(t.outputs[0],A[1]); l.new([o for o in mx.outputs if o.type=='RGBA'][0],b.inputs['Base Color']); nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=95; bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.10; bp.inputs['Distance'].default_value=.004; l.new(co.outputs['Object'],nz.inputs[0]); l.new(nz.outputs[0],bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal']); return m
@@ -398,8 +405,12 @@ class Char:
             hipP=root@V((q*.09*w,0,hip+br)); l=s.leg*.5+.01
             fp=feet[0 if q==1 else 1] if feet else ((q*.1*w,-.36*w-.08,.055) if sit else (q*.1*w,0,.055)); fw=root@V(fp); pole=root.to_3x3()@V((q*.12,-1,.15)); kn,an=ik(hipP,fw,l,l,pole)
             if sit and (fw-hipP).length>2*l: fw=an
+            if sit>=.25 and not(feet and fp[2]>.25):     # really seated: flat thigh, knee past the edge of the seat, shin straight down to the floor
+                big=k['h']>.8; kl=V((q*(.115 if big else .085),-(.42 if big else .27),hip+br-.005)); tl=.055 if not feet else max(.055,fp[2]); dy=-.03 if not feet else clamp(fp[1]-kl.y,-.16,.10)
+                if z+tl<.05: tl=.055-z
+                kn=root@kl; an=root@V((kl.x+(0 if not feet else clamp(fp[0]-kl.x,-.05,.05)),kl.y+dy,tl))
             span(L['th'],hipP,kn); span(L['sn'],kn,an+V((0,0,.02))); L['kn'].matrix_world=M.Translation(kn); L['foot'].matrix_world=M.Translation(an)@root.to_3x3().to_4x4()@M.Translation((0,-.045,0))
-        bl=(t*.29+k['seed']*.17)%1; f.setdefault('eye',1); f['eye']*=abs(bl/.018-1) if bl<.036 else 1; f['mouth']=max(f.get('mouth',0),talk); s.face.draw(**f)
+        bl=(t*.29+k['seed']*.17)%1; f.setdefault('eye',1); f['eye']*=abs(bl/.018-1) if bl<.036 else 1; f['mouth']=max(f.get('mouth',0),talk); s.face.tt=round(t*8)/8; s.face.draw(**f)
 # ------------------------------------------------------------------ light and camera
 def aim(o,p,tg): o.location=p; o.rotation_euler=(V(tg)-V(p)).to_track_quat('-Z','Y').to_euler()
 def light(kind,p,tg,c,e,size=.5,ang=60,blend=.6):
