@@ -21,7 +21,8 @@ def ref(n):
 f0=lambda a:float(np.median(librosa.yin(librosa.resample(a,orig_sr=SR,target_sr=16000),fmin=65,fmax=600,sr=16000)))
 from chatterbox.tts import ChatterboxTTS
 from faster_whisper import WhisperModel
-m=ChatterboxTTS.from_local('models/cb','cpu'); w=WhisperModel('models/fw',device='cpu',compute_type='int8',cpu_threads=4//N); nz=lambda s:re.sub(r'[^a-z0-9 ]','',s.lower()).split()
+m=ChatterboxTTS.from_local('models/cb','cpu'); w=WhisperModel('models/fw',device='cpu',compute_type='int8',cpu_threads=4//N); NUM={'2016':'twenty sixteen','2026':'twenty twentysix','24':'twentyfour','25':'twentyfive','17':'seventeen','16':'sixteen','12':'twelve','40':'forty','60':'sixty','10':'ten'}
+nz=lambda s:re.sub(r'\d+',lambda x:NUM.get(x[0],x[0]),re.sub(r'[^a-z0-9 ]','',s.lower())).split()
 def judge(sp,tx,a,tgt):
     ws=[x for g in w.transcribe(librosa.resample(a,orig_sr=SR,target_sr=16000),word_timestamps=True)[0] for x in g.words]; hyp=nz(' '.join(x.word for x in ws)); sc=difflib.SequenceMatcher(None,''.join(nz(tx)),''.join(hyp)).ratio()
     q=len(nz(tx))/(len(a)/SR); sc-=max(0,q-(4.8 if sp in HOT else 4.1))*.2+max(0,1.5-q)*.3; o=np.log2(f0(a)/tgt); sc-=max(0,(-o if o<0 else o-(.35 if sp in HOT else .12))-.08)*1.2
