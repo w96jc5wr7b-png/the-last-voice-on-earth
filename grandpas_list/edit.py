@@ -84,7 +84,7 @@ def card(text,font,y,name,size=None):
     im=Image.new('RGBA',(1080,1920),(0,0,0,0)); sh=Image.new('L',im.size,0); ImageDraw.Draw(sh).text((540,y+4),text,font=font,fill=255,anchor='mm',stroke_width=5,align='center',spacing=14); sh=sh.filter(ImageFilter.GaussianBlur(5)).point(lambda v:min(255,int(v*1.7)))
     im.putalpha(sh); im=Image.alpha_composite(im,Image.new('RGBA',im.size,(0,0,0,0))); ImageDraw.Draw(im).text((540,y),text,font=font,fill='white',anchor='mm',align='center',spacing=14); im.save(name)
 for i,x in enumerate(subs): card(x[2],f,1610,f'{W}/sub/{i:03d}.png')
-card('Someone is waiting\nfor your call.',ImageFont.truetype(f'{H}/fonts/bebas.ttf',96),560,f'{W}/sub/end.png'); open(OUT[:-3]+'srt','w').write('\n'.join(f'{i+1}\n{ts(a)} --> {ts(b)}\n{t}\n' for i,(a,b,t) in enumerate(subs)))
+card('PART 2\nThey all came home.',ImageFont.truetype(f'{H}/fonts/bebas.ttf',96),560,f'{W}/sub/end.png'); open(OUT[:-3]+'srt','w').write('\n'.join(f'{i+1}\n{ts(a)} --> {ts(b)}\n{t}\n' for i,(a,b,t) in enumerate(subs)))
 # ---- picture: join shots, grade, burn subtitles
 blank=Image.new('RGBA',(1080,1920),(0,0,0,0)); blank.save(f'{W}/sub/blank.png'); ev=[]; t=0.
 for i,(a,b,_) in enumerate(subs):

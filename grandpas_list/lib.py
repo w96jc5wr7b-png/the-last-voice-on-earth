@@ -3,6 +3,7 @@ import bpy,math,random,os,numpy as np
 from mathutils import Vector as V,Matrix as M
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 FONTS=os.environ.get('FONTS','fonts'); HAND=lambda s:ImageFont.truetype(f'{FONTS}/hand.ttf',s)
+SSS=False  # skin scattering doubles the cost of close-ups
 pi=math.pi; sin,cos=math.sin,math.cos
 clamp=lambda x,a=0,b=1:min(b,max(a,x)); lerp=lambda a,b,u:a+(b-a)*u
 def ease(t,a=0,b=1): u=clamp((t-a)/(b-a)); return u*u*(3-2*u)
@@ -19,7 +20,7 @@ def mat(c,rough=.6,emit=0,tex=None,scale=1,sss=0,bump=0,uv=False,metal=0):
     if key in _m: return _m[key]
     m=bpy.data.materials.new('m'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']
     b.inputs['Base Color'].default_value=(*rgb(c),1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
-    if sss: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Scale'].default_value=.05
+    if sss and SSS: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Scale'].default_value=.05
     if emit: b.inputs['Emission Color'].default_value=(*rgb(c),1); b.inputs['Emission Strength'].default_value=emit
     if tex:
         t=n.new('ShaderNodeTexImage'); t.image=tex; co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(scale,)*3
@@ -240,7 +241,7 @@ class Face:
         a=np.array(im.resize((N,N),Image.LANCZOS),np.float32)/255
         s.im.pixels.foreach_set(np.ascontiguousarray(a[::-1]).ravel()); s.im.update()
 def skinface(c,face,R):
-    m=bpy.data.materials.new('skin'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.48; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Scale'].default_value=.04
+    m=bpy.data.materials.new('skin'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.7; b.inputs['Specular IOR Level'].default_value=.08; b.inputs['Subsurface Weight'].default_value=0; b.inputs['Subsurface Scale'].default_value=.04
     co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); cb=n.new('ShaderNodeCombineXYZ'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.5/R,.5/R,1); mp.inputs['Location'].default_value=(.5,.5,0)
     t=n.new('ShaderNodeTexImage'); t.image=face.im; t.extension='CLIP'; lt=n.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=0; mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'
     mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; A=[i for i in mx.inputs if i.type=='RGBA']; A[0].default_value=(*rgb(c),1)

@@ -24,7 +24,7 @@ L=[
  ('diane',"Why me? Ask Mark. He lives closer.",.5,'c4'),
  (None,'',1.9,'c5'),
  ('grandpa',"Sam must be asleep already.",.7,'c6'),
- ('ellie',"Seven calls.",.35,'c7'),
+ ('ellie',"He made seven calls.",.35,'c7'),
  ('ellie',"And on his list, the only check mark was his own.",.7,'c7'),
  # --- grumpy
  ('ellie',"Then Grandpa got grumpy.",.2,'d1'),
@@ -61,6 +61,6 @@ L=[
  (None,'',2.6,'g6'),
  # --- new ending: the last name on the list
  ('ellie',"He had added one more name to his list.",.7,'h1'),
- ('ellie',"Mine.",2.4,'h2'),
+ ('ellie',"It was my name.",2.4,'h2'),
  (None,'',5.2,'h3'),
 ]

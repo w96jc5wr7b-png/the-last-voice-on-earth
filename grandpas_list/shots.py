@@ -267,7 +267,7 @@ def d5(D,talk):
     return f
 def d6(D,talk):
     day('gold',.9); g=Char('grandpa'); e=Char('ellie'); h=horn(None); e.hold('h',h,-1); roll=cyl(.022,.01,mat('#e2493d',.5),0,0,0,parent=h); tilt(h,(0,-.05,.0),(1.45,0,0)); c=camera(33); cm=cam_move(c,(-.55,4.5,1.25),(-.5,4.35,1.25),(-.02,1.4,1.0),(.0,1.4,1.02),D)
-    def f(t): cm(t); b=ease(t,.15,.3)*(1-ease(t,.95,1.15)); roll.scale=(1,1,1+22*b); roll.location=(0,0,-.0-.22*b); n=ease(t,.45,.6); g.pose(x=.35,y=1.25,yaw=pi-.45+.35*n,t=t,hl=(.27,-.02,.06),hr=(-.27,-.02,.06),lean=.10*n,head=(-.05-.1*n,-.5+.35*n,0),brow=-1*n,curve=-.9*n,eye=.7+.35*n); e.pose(x=-.5,y=2.35,yaw=.75,t=t,hr=(-.03,-.26-.02*b,.45),hl=(.2,-.05,.05),head=(.02,0,0),mouth=.15,bh=.5)
+    def f(t): cm(t); b=ease(t,.15,.3)*(1-ease(t,.95,1.15)); roll.scale=(1,1,1+22*b); roll.location=(0,0,-.0-.22*b); n=ease(t,.45,.6); g.pose(x=.35,y=1.25,yaw=pi-.45+.35*n,t=t,hl=(.27,-.02,.06),hr=(-.27,-.02,.06),lean=.10*n,head=(-.05-.1*n,-.5+.35*n,0),brow=-1*n,curve=-.9*n,eye=.7+.35*n); e.pose(x=-.62,y=2.2,yaw=1.45,t=t,hr=(-.03,-.26-.02*b,.45),hl=(.2,-.05,.05),head=(.02,0,0),mouth=.15,bh=.5)
     return f
 def d7(D,talk):
     house('dusk',hour=(5,50)); sky('sunset',.12,'#7a4a60'); sundisc('#ffd9a0',-.6,7,2.6); shaft('#ff9a5a',.12,0,.2,1.2,2.8,3); light('SUN',(.15,-6,2.0),(0,1.4,0),'#ff9a5a',4,.02); light('AREA',(.9,4.2,2.5),(0,.8,1),'#c08aa0',45,1); light('AREA',(0,-1.9,1.8),(0,1.5,.5),'#ff8a58',90,.9); g=Char('grandpa'); e=Char('ellie'); c=camera(36); cm=cam_move(c,(0,4.6,1.25),(0,4.1,1.22),(0,.6,1.12),(0,.6,1.1),D)
@@ -284,7 +284,7 @@ def e2(D,talk):
     return f
 def e3(D,talk):
     house('dusk',hour=(6,15)); sky('dusk',.25,'#6a5a90'); shaft('#c08aa8',.07,0,.2,1.2,2.8,3); light('AREA',(0,-1.9,1.9),(0,1.5,.4),'#b08ad8',70,.9); light('AREA',(1.2,3.8,2.3),(0,.8,1),'#ff9a55',26,.8); g=Char('grandpa'); tr=truck(); L=light('SPOT',(0,-6,.8),(0,0,1),'#ffe0a0',0,.2,70); c=camera(40); cm=cam_move(c,(.0,3.7,1.3),(0,3.4,1.3),(0,.4,1.18),(0,.4,1.2),D)
-    def f(t): cm(t); x=lerp(5.2,-1.6,t/D); tr.location=(x,-5.6,-.32+.015*sin(t*22)); L.location=(x-2.2,-5.2,.7); aim(L,L.location,(0,.6,1)); L.data.energy=900*ease(abs(x-2.2),4,0) if x>-1 else 200; u=ease(t,D*.62,D*.98); seated(g,t,lean=.18*u,z=.0,head=(.1*u,-.35+.35*(t/D),0))
+    def f(t): cm(t); x=lerp(5.4,-3.2,t/D); tr.location=(x,-3.9,-.32+.015*sin(t*22)); L.location=(x-2.2,-3.6,.7); aim(L,L.location,(0,.6,1)); L.data.energy=900*ease(abs(x-2.2),4,0) if x>-1 else 200; u=ease(t,D*.62,D*.98); seated(g,t,lean=.18*u,z=.0,head=(.1*u,-.35+.35*(t/D),0))
     return f
 def e4(D,talk):
     house('dusk',hour=(6,15)); sky('dusk',.3,'#6a62a0'); light('AREA',(-1.7,-2.6,2.2),(0,.4,1.2),'#a99aff',75,.8); deco(.6); K=light('AREA',(1.6,-3,1.3),(0,.3,1.3),'#ffdf9c',10,.7); light('AREA',(1.4,2.6,2.3),(0,.6,1.2),'#ff9a55',18,.7); g=Char('grandpa'); c=camera(50); cm=cam_move(c,(.2,-2.1,1.35),(.12,-1.9,1.42),(0,.2,1.22),(0,.2,1.36),D*.5)
@@ -350,7 +350,7 @@ def g1(D,talk):
         cm(t); u=ease(t,.9,1.35)
         if u<.6: e.pose(x=0,y=3.8,sit=.06,t=t,hl=(.12+.2*ease(t,.4,.7),-.18,.42*(1-ease(t,.4,.7))+.08),hr=(-.3,-.05,.06),head=(-.05,0,.1),eye=.1+.95*ease(t,.45,.75),curve=.2+.6*ease(t,.6,.9),feet=((.1,-.42,.06),(-.1,-.42,.06)))
         else:
-            r=ease(t,1.3,D-.1); ph=t*13; tilt(b,(1.5*r-.02,3.45-1.0*r,.56),(-.9,0,.5*r)); e.pose(x=1.5*r,y=3.68-1.0*r,yaw=.9*ease(t,1.3,1.6),t=t,z=.03*abs(sin(ph))*(r>0),lean=.1*(r>0),hl=(.2,-.22,.20),hr=(-.2,-.22,.20),head=(.05,0,0),curve=1,bh=.5,feet=((.08,-.15*sin(ph)*(r>0),.055+.06*max(0,cos(ph))*(r>0)),(-.08,.15*sin(ph)*(r>0),.055+.06*max(0,-cos(ph))*(r>0))))
+            r=ease(t,1.3,D+.35); ph=t*13; tilt(b,(1.5*r-.02,3.45-1.0*r,.56),(-.9,0,.5*r)); e.pose(x=1.5*r,y=3.68-1.0*r,yaw=.9*ease(t,1.3,1.6),t=t,z=.03*abs(sin(ph))*(r>0),lean=.1*(r>0),hl=(.2,-.22,.20),hr=(-.2,-.22,.20),head=(.05,0,0),curve=1,bh=.5,feet=((.08,-.15*sin(ph)*(r>0),.055+.06*max(0,cos(ph))*(r>0)),(-.08,.15*sin(ph)*(r>0),.055+.06*max(0,-cos(ph))*(r>0))))
     return f
 def g2(D,talk):
     house('fog',chair_at=False,field=False); sky('fog',.22,'#b0a080'); photo(-.7,4.93,1.75,0,5); table(0,3.0,1.6,.9); [chair(s*.95,3.1,yaw=-s*pi/2,arms=False) for s in(-1,1)]; fruit(-.42,2.85,.77); light('SPOT',(-2.0,1.4,2.7),(.05,3.6,.8),'#ffdc98',330,.12,45); light('AREA',(1.7,1.6,2.2),(0,3.7,1),'#ffd0a0',30,1); e=Char('ellie'); b=board(); c=camera(46); cm=cam_move(c,(.15,1.15,1.28),(.10,1.35,1.24),(0,3.7,.98),(0,3.7,1.0),D)
