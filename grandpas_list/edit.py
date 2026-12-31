@@ -159,7 +159,7 @@ for k,s in T.items():
     if k=='n4': fade=f',fade=out:{n-14}:14'
     if k==last: fade=f',fade=in:0:16,fade=out:{n-22}:22'
     it='' if FPS==24 else 'minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1,'
-    vf=f"{it}scale=1080:1920:flags=lanczos,{g}split[a][b];[b]scale=270:480,curves=all='0/0 0.55/0 1/1',gblur=sigma=14,scale=1080:1920[c];[a][c]blend=all_mode=screen:all_opacity=0.45,unsharp=5:5:0.5,vignette=PI/5.2,noise=alls=4:allf=t{fade},format=yuv420p"
+    vf=f"{it}scale=1080:1920:flags=lanczos,{g}format=gbrp,split[a][b];[b]scale=270:480,curves=all='0/0 0.55/0 1/1',gblur=sigma=14,scale=1080:1920[c];[a][c]blend=all_mode=screen:all_opacity=0.45,unsharp=5:5:0.5,vignette=PI/5.2,noise=alls=4:allf=t{fade},format=yuv420p"
     P.append((f'{W}/seg/{k}.mp4',['ffmpeg','-y','-v','error','-framerate',str(FPS),'-i',f'{F}/{k}_%03d.jpg','-filter_complex',vf,'-r','24','-frames:v',str(n),'-threads','2','-c:v','libx264','-preset','veryfast','-crf','14',f'{W}/seg/{k}.mp4']))
 from concurrent.futures import ThreadPoolExecutor as X
 with X(3) as x: list(x.map(lambda p:subprocess.run(p[1],check=True),P))
