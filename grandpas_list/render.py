@@ -11,5 +11,5 @@ for i in (list(shots.SHOTS) if A.ids=='all' else A.ids.split(',')):
     for k,t in enumerate(ts):
         p=f'{A.out}/{i}_{k:03d}.jpg'
         if os.path.exists(p) and not A.at: continue
-        c.seed=7; f(t); bpy.context.view_layer.update(); S.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p)
+        c.seed=7; f(t); lib.tick(t); bpy.context.view_layer.update(); S.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p)
     print('DONE',i,len(ts),f'{time.time()-t0:.0f}s',flush=True)

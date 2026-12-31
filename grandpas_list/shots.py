@@ -49,20 +49,31 @@ def house(sky='sunset',extra=False,chair_at=True,listing=True,hour=(5,40),field=
     clock(-1.1,.075,2.13,pi,*hour); photo(-2.23,2.6,1.75,pi/2)
     ch=chair(0,.62) if chair_at else None
     for s in(-1,1): real.model('potted_plant_02' if s<0 else 'potted_plant_01',s*1.28,-.42,-.02,s*.8,h=.80 if s<0 else 1.05)
-    if field: outside()
+    if field:
+        w=sky in('fog','snow','pinksnow','snownight'); outside(snow=w)
+        if w: drift(3.3,.55,.07,0,-1.52,-.02,3); drift(2.15,.36,.06,0,-2.0,-.15,4); [drift(.75,1.0,.06,q*1.36,-.95,-.02,5+q) for q in(-1,1)]; snowfall()
     return ch
 def deco(e=1.):                                       # what you see behind him through the open door
     real.model('vintage_cabinet_01',.75,4.55,0,s=.86); lamp(1.05,4.36,.76,1.3*e); real.model('brass_vase_01',.42,4.38,.76,h=.24); photo(-.95,4.93,1.75,0,3); light('AREA',(.3,2.6,2.85),(.2,4.8,1.0),'#ffc48c',70*e,.8); light('POINT',(1.1,4.0,1.35),(0,0,0),'#ffb060',10*e,.12)
-def outside(n=17000,far=1.):
-    box(160,46,.1,mat('#5a4526',.9,tex=wood('soil','#5a4526')),0,-23,-.42,bev=0); box(1.5,40,.02,mat('#a5814f',.95,tex=wood('track','#a5814f')),0,-21.6,-.315,bev=0); r=np.random.default_rng(1); B=[([],[]) for _ in range(4)]
+def outside(n=17000,far=1.,snow=False):
+    if snow:                                            # the same field in winter: deep snow, a trodden path, dry ears sticking out
+        N1,N2=90,120; vs=[]
+        for j in range(N2+1):
+            for i in range(N1+1):
+                y=-2.25-42*(j/N2)**1.8; u=i/N1*2-1; x=u*abs(u)**.6*(8+38*(j/N2)); k=clamp((abs(x)-.55)/.5); vs.append((x,y,-.34+.11*k*k*(3-2*k)+.05*k*sin(x*1.3+y*.7)*cos(y*.9-x*.4)+.014*(1-k)*sin(x*17+y*9)*cos(y*13)))
+        obj('snowfield',vs,[(j*(N1+1)+i,j*(N1+1)+i+1,(j+1)*(N1+1)+i+1,(j+1)*(N1+1)+i) for j in range(N2) for i in range(N1)],snowmat()); box(160,40,.1,snowmat(),0,-62,-.42,bev=0); n=n//7
+        for i in range(9):
+            for s in(-1,1): ball(.062,snowmat(),s*1.15,-3.4-i*2.6,.455,(1,1,.55),n=14); drift(.07,2.5,.045,s*1.15,-4.7-i*2.6,.30,i)
+    if not snow: box(160,46,.1,mat('#5a4526',.9,tex=wood('soil','#5a4526')),0,-23,-.42,bev=0); box(1.5,40,.02,mat('#a5814f',.95,tex=wood('track','#a5814f')),0,-21.6,-.315,bev=0)
+    r=np.random.default_rng(1); B=[([],[]) for _ in range(4)]
     for i in range(n):                                # wheat: a bent stalk with a heavy bearded ear
         y=-2.6-34*r.random()**1.7; s=r.choice((-1,1)); x=s*(.95+abs(r.normal(0,1))*(1.4-y*.28)); h=r.uniform(.45,.85); w=.0024+.00042*abs(y); lx,ly=r.normal(0,.10,2); vs,fs=B[int(r.integers(4))]; b=len(vs)
         P=lambda u,k:(x+lx*u*u+k,y+ly*u*u,-.32+h*u*(1-.10*u*abs(lx)*8)); vs+=[P(0,-w),P(0,w),P(.45,w*.8),P(.78,w*.7),P(.84,w*2.6),P(.92,w*2.4),P(1.,w*.5),P(1.1,0),P(.95,-w*2.4),P(.87,-w*2.6),P(.78,-w*.7),P(.45,-w*.8)]; fs.append(tuple(range(b,b+12)))
         if i%3==0: b=len(vs); q=r.uniform(-.16,.16); vs+=[P(.3,-w),P(.3,w),(x+q,y,-.32+h*.62)]; fs.append((b,b+1,b+2))
-    for (vs,fs),c in zip(B,('#c9953f','#b07f35','#d9b063','#8f6d35')): obj('wheat',vs,fs,mat(c,.75),smooth=False)
+    for (vs,fs),c in zip(B,('#d8c8a8','#b9a27a','#e4dccb','#a08a68') if snow else ('#c9953f','#b07f35','#d9b063','#8f6d35')): obj('wheat',vs,fs,mat(c,.75),smooth=False)
     for i in range(9):
         for s in(-1,1): box(.08,.08,.78,mat('#6b5a48',.9,tex=wood('porch','#6b5a48')),s*1.15,-3.4-i*2.6,-.34,rot=(.03*sin(i*3),.04*cos(i*5+s),0)); box(.03,2.62,.08,mat('#6b5a48',.9,tex=wood('porch','#6b5a48')),s*1.15,-4.7-i*2.6,.22,rot=(.015*sin(i*7+s),0,0))
-SKY=dict(sunset=('#5a4a78','#ff9a3d','#f0784e'),gold=('#e9b878','#ffd89a','#f6c684'),dusk=('#1d2450','#c86a6a','#5b4a86'),night=('#070d22','#1c3260','#101d44'),noon=('#4f8fcf','#dcecf4','#9cc6e4'),fog=('#cfc6b8','#efe4d0','#e2d6c2'))
+SKY=dict(snow=('#e8c8d8','#ffe6e6','#e8cfd8'),pinksnow=('#5a4a78','#ff9a3d','#e08a92'),snownight=('#070d22','#1c3260','#101d44'),sunset=('#5a4a78','#ff9a3d','#f0784e'),gold=('#e9b878','#ffd89a','#f6c684'),dusk=('#1d2450','#c86a6a','#5b4a86'),night=('#070d22','#1c3260','#101d44'),noon=('#4f8fcf','#dcecf4','#9cc6e4'),fog=('#cfc6b8','#efe4d0','#e2d6c2'))
 def sky(k,amb,c=None): panorama(k,amb,c or SKY[k][2])
 def shaft(c,a,x=0,y=1.4,z=1.0,w=2.6,h=3.2,yaw=0): return plane(w,h,glowmat(c,a),x,y,z,(pi/2,0,yaw))
 def sundisc(c='#ffe2a8',x=1.2,z=5,r=2.2,y=-70): SUN[:]=[plane(r*6,r*6,glowmat(c,.45),x,y+1,z*.6)]
@@ -95,7 +106,7 @@ def focus(c,f,d): c.data.dof.use_dof=True; c.data.dof.aperture_fstop=f; c.data.d
 def crying(**k): return dict(dict(brow=.4,bh=.2,curve=-.9,tear=1,squint=.25),**k)
 # ================================================================== the wake
 def wake(mourn=True):
-    house('gold',hour=(8,0)); sky('gold',.35,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',130,1.2); deco(1.); light('AREA',(-1.2,3.0,2.8),(-.4,4.6,1.0),'#ffdcae',46,1); light('AREA',(1.5,2.5,2.8),(0,2.5,.8),'#ffe6c4',34,1); G=[]
+    house('snow',hour=(8,0)); sky('snow',.42,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',130,1.2); deco(1.); light('AREA',(-1.2,3.0,2.8),(-.4,4.6,1.0),'#ffdcae',46,1); light('AREA',(1.5,2.5,2.8),(0,2.5,.8),'#ffe6c4',34,1); G=[]
     if mourn:
         for i,(n,x,y,o) in enumerate((('guest',-.95,2.1,{}),('diane',.75,2.2,dict(top=('button','#3d3a44','#222222','#1b1b22'),sleeve='#3d3a44')),('pete',1.25,2.9,dict(top=('button','#33363d','#dddddd','#1b1b22'),sleeve='#33363d',shades=0,legs='#22242b')),('carol',-.2,3.0,dict(top=('button','#2f2b33','#888888','#1b1b22'),sleeve='#2f2b33',skirt='#2f2b33')))): G.append((Char(n,**o),x,y,i))
     def f(t):
@@ -118,7 +129,7 @@ def a4(D,talk):
     def f(t): g(t); cm(t); u=ease(t,.1,.35); e.pose(x=0,y=0,t=t,lean=.14*u,hl=(.16,-.10-.34*u,.34+.02*sin(t*16)),hr=(-.24,.02,.02),head=(.1,0,0),talk=talk(t),**crying(brow=-.9,eye=1))
     return f
 def a5(D,talk):
-    house('gold',hour=(8,0)); sky('gold',.28,'#b9b0a4'); sundisc(x=1.5,z=9,r=3); shaft('#ffe6b8',.20,0,.2,1.2,2.8,3); light('AREA',(0,-2.2,1.6),(0,1,.6),'#ffe2ae',150,1.1); light('SUN',(0,-6,2.1),(0,1,0),'#ffe0b0',3.5,.02); light('AREA',(.8,3.8,1.8),(-.2,.5,.8),'#dcd6e0',26,1.4); e=Char('ellie'); c=camera(35); cm=cam_move(c,(.05,3.15,1.0),(0,2.75,.98),(-.24,.4,.86),(-.24,.4,.86),D)
+    house('snow',hour=(8,0)); sky('snow',.34,'#b9b0a4'); sundisc(x=1.5,z=9,r=3); shaft('#ffe6b8',.20,0,.2,1.2,2.8,3); light('AREA',(0,-2.2,1.6),(0,1,.6),'#ffe2ae',150,1.1); light('SUN',(0,-6,2.1),(0,1,0),'#ffe0b0',3.5,.02); light('AREA',(.8,3.8,1.8),(-.2,.5,.8),'#dcd6e0',26,1.4); e=Char('ellie'); c=camera(35); cm=cam_move(c,(.05,3.15,1.0),(0,2.75,.98),(-.24,.4,.86),(-.24,.4,.86),D)
     def f(t): cm(t); e.pose(x=-.52,y=.75,yaw=pi-.08,t=t,lean=-.04,hl=(.24,-.02,.04),hr=(-.24,-.02,.04),head=(.30-.55*ease(t,1.1,1.9),.05*sin(t*7),0),talk=talk(t),**crying(eye=1-.95*ease(t,.1,.3),brow=.9))
     return f
 # ================================================================== the calls
@@ -157,9 +168,11 @@ def b7(D,talk):
     house('dusk'); sky('sunset',.2,'#7a5a68'); light('AREA',(.6,2.6,2.2),(-.9,.3,1.4),'#ffb268',60,.7); light('AREA',(.2,-1.8,1.6),(-.3,.8,.9),'#ff8d58',70,.8); g=Char('grandpa'); gphone(g); p=cyl(.009,.17,mat('#d24a32',.4),n=10); g.hold('pc',p,-1); tilt(p,(0,-.04,-.05),(.9,0,0)); c=camera(37); cm=cam_move(c,(-.35,2.65,1.5),(-.5,2.45,1.52),(-.72,.2,1.46),(-.76,.2,1.48),D)
     def f(t): cm(t); g.pose(x=-.36,y=.75,yaw=pi+.75,t=t,hl=(.2,-.12,.12),hr=(-.18,-.30,.52+.015*sin(t*2)),head=(.12,.25,.0),curve=-.1,brow=.7,px=-.4)
     return f
-def b8(D,talk):
-    outside(16000); sky('sunset',.35,'#c0705a'); sundisc('#ffdf9a',-9,7,3); w=mat('#5a3220',.7,tex=wood('ext','#6a3a24',6,.2,.4),scale=.5); g=empty(None,(0,-17,-.35)); box(4.2,3.4,2.6,w,0,0,0,bev=0,parent=g); rf=mat('#3d2a35',.8,tex=wood('roof','#4a3340',8,.12,.3,seed=8),scale=.6)
+def b8(D,talk,snow=False):
+    outside(16000,snow=snow); sky('sunset',.35,'#c0705a'); sundisc('#ffdf9a',-9,7,3); w=mat('#5a3220',.7,tex=wood('ext','#6a3a24',6,.2,.4),scale=.5); g=empty(None,(0,-17,-.35)); box(4.2,3.4,2.6,w,0,0,0,bev=0,parent=g); rf=mat('#3d2a35',.8,tex=wood('roof','#4a3340',8,.12,.3,seed=8),scale=.6)
     for s in(-1,1): box(2.9,4.3,.12,rf,s*1.2,0,2.95,rot=(0,s*.62,0),parent=g)
+    if snow:
+        for s in(-1,1): o=drift(2.85,4.25,.13,s*1.2,0,3.0,8+s,g); o.location=(s*1.27,0,3.06); o.rotation_euler=(0,s*.62,0)
     obj('gab',[(-2.1,1.71,2.6),(2.1,1.71,2.6),(0,1.71,4.1),(-2.1,-1.71,2.6),(2.1,-1.71,2.6),(0,-1.71,4.1)],[(0,1,2),(5,4,3)],w,parent=g,smooth=False)
     box(.95,.1,1.9,mat('#ffb45e',.8,emit=2.6),0,1.70,.05,parent=g,bev=0); box(.7,.1,.7,mat('#ffb45e',.8,emit=2.2),1.35,1.70,1.1,parent=g,bev=0); [box(.42,.08,1.9,mat('#8e2f25',.6),q*.75,1.78,.05,parent=g) for q in(-1,1)]; box(3,1.2,.12,DARK(),0,2.3,-.05,parent=g); [box(.1,.1,2.3,DARK(),q*1.4,2.8,0,parent=g) for q in(-1,1)]; box(3.2,1.5,.08,rf,0,2.4,2.35,rot=(-.18,0,0),parent=g)
     plane(4,4,glowmat('#ffb050',.5),0,-14.6,.8); light('POINT',(0,-14.2,1.2),(0,0,0),'#ffae58',120,.3); light('SUN',(9,-40,9),(0,-14,0),'#ff9a5a',2.5,.05); light('AREA',(2,-4,6),(0,-14,0),'#c07a9a',500,5); c=camera(38); cm=cam_move(c,(1.5,-3.2,1.55),(1.1,-4.6,1.5),(0,-17,1.9),(0,-17,1.9),D,.01)
@@ -246,7 +259,7 @@ def d4(D,talk):
     def f(t): cm(t); u=ease(t,.15,.6); g.pose(y=2.0,yaw=pi,sit=.48,t=t,hl=(-.10,-.21,.26),hr=(.10,-.24,.22),head=(-.02,.65*u,0),brow=-.7,curve=-.9,eye=.6,px=.5*u)
     return f
 def d5(D,talk):
-    house('night',hour=(2,45)); sky('night',.25,'#4a64b0'); cyl(1.5,.1,mat('#e8f0ff',1,emit=3),-6,-60,14,rot=(pi/2,0,0),n=40); shaft('#7fa8ff',.16,0,.25,1.2,2.8,3); light('AREA',(-.2,-1.9,2.1),(-.2,1.5,.5),'#7fa4ff',150,.8); light('SUN',(.8,-6,3.2),(-.2,1.4,0),'#8fb0ff',2.4,.02); light('AREA',(1.2,3.8,2.2),(-.3,.8,1),'#6f8fe0',34,1)
+    house('night',hour=(2,45)); sky('night',.25,'#4a64b0'); fullmoon(-1.6,-60,11.2,3.3); shaft('#7fa8ff',.05,0,.25,1.2,2.8,3); light('AREA',(-.2,-1.9,2.1),(-.2,1.5,.5),'#7fa4ff',150,.8); light('SUN',(.8,-6,3.2),(-.2,1.4,0),'#8fb0ff',2.4,.02); light('AREA',(1.2,3.8,2.2),(-.3,.8,1),'#6f8fe0',34,1)
     g=Char('grandpa'); c=camera(38); cm=cam_move(c,(.55,3.95,1.45),(.45,3.65,1.42),(-.2,.6,1.05),(-.2,.6,1.05),D)
     def f(t): cm(t); g.pose(x=0,y=.62,yaw=.0,sit=.5,t=t,hl=(.27,-.2,.16),hr=(-.27,-.2,.16),head=(-.08,-.9,0),eye=.6,brow=.6,curve=-.3)
     return f
@@ -380,7 +393,7 @@ def h2(D,talk):
     def f(t): u=ease(t,.1,D*.7); q=o+up*lerp(-.045,-.12,u)+V((lerp(-.05,0,u),0,0)); aim(c,q+n*lerp(.62,.92,u),q)
     return f
 def h3(D,talk):
-    house('gold',extra=True,hour=(5,40)); sky('sunset',.25,'#9a6a5a'); sundisc('#ffd9a0',-1.0,9,3); shaft('#ffb870',.14,0,.2,1.2,2.8,3); light('SUN',(.4,-6,2.2),(0,1.4,0),'#ffb070',4,.02); light('AREA',(0,-1.9,1.8),(0,1.5,.5),'#ffa868',120,.9); light('AREA',(1.3,3.7,2.3),(-.3,.6,.8),'#ff9c6a',14,1); stool(-.60,.60); b=board(); tilt(b,(-.60,.60,.315),(0,0,.2)); c=camera(38); cm=cam_move(c,(0,3.5,1.15),(0,4.6,1.3),(-.12,.5,.95),(-.12,.5,1.1),D)
+    house('pinksnow',extra=True,hour=(5,40)); sky('pinksnow',.25,'#9a6a5a'); sundisc('#ffd9a0',-1.0,9,3); shaft('#ffb870',.14,0,.2,1.2,2.8,3); light('SUN',(.4,-6,2.2),(0,1.4,0),'#ffb070',4,.02); light('AREA',(0,-1.9,1.8),(0,1.5,.5),'#ffa868',120,.9); light('AREA',(1.3,3.7,2.3),(-.3,.6,.8),'#ff9c6a',14,1); stool(-.60,.60); b=board(); tilt(b,(-.60,.60,.315),(0,0,.2)); c=camera(38); cm=cam_move(c,(0,3.5,1.15),(0,4.6,1.3),(-.12,.5,.95),(-.12,.5,1.1),D)
     def f(t): cm(t)
     return f
 SHOTS={k:v for k,v in list(globals().items()) if len(k)==2 and k[0] in 'abcdefgh' and k[1].isdigit()}

@@ -83,8 +83,9 @@ def texof(name):
     for k in(name,name.replace('True','').replace('False','')):
         if k in TEX: return TEX[k]
 # sky name -> (panorama, brightness, tint, turn in degrees from having its sun straight out of the front door)
-SKYHDR=dict(sunset=('plains_sunset',.75,(1,.80,.66),-14),gold=('magalies_field_sunset',1.0,(1,.95,.84),-12),dusk=('evening_field',.42,(.78,.72,1),10),noon=('dry_hay_field',.95,(1,1,1),40),fog=('farmland_overcast',1.0,(1,.97,.90),0),night=('magalies_field_sunset',.045,(.42,.62,1.5),150),town=('vignaioli_night',.8,(1,.95,.95),0),quay=('venice_dawn_1',.20,(.50,.70,1.5),0),noonsq=('quattro_canti',1.0,(1,.98,.93),0),park=('piazza_martin_lutero',1.1,(1,1,.95),40),beach=('spiaggia_di_mondello',1.0,(1,.99,.95),0),street=('cobblestone_street_night',.8,(1,1,1),0))
-NEED_TEX=sorted({v[0] for v in TEX.values()}); NEED_HDR=sorted({v[0] for v in SKYHDR.values()})
+SKYHDR=dict(sunset=('the_sky_is_on_fire',.50,(1.15,.72,.92),0),gold=('grasslands_sunset',.85,(1.12,.88,.80),-12),dusk=('kiara_1_dawn',.34,(1.15,.74,1.05),6),noon=('dry_hay_field',.95,(1,1,1),40),fog=('snow_field',.42,(1.36,.80,1.02),0),snow=('the_sky_is_on_fire',.62,(1.12,.82,1.06),38),pinksnow=('the_sky_is_on_fire',.50,(1.15,.72,.92),0),
+ night=('rogland_clear_night',.15,(.50,.52,1.30),-20),snownight=('rogland_clear_night',.15,(.50,.52,1.30),-20),town=('vignaioli_night',.8,(1,.95,.95),0),quay=('venice_dawn_1',.13,(.50,.70,1.5),0),noonsq=('quattro_canti',1.0,(1,.98,.93),0),park=('piazza_martin_lutero',1.1,(1,1,.95),40),beach=('spiaggia_di_mondello',1.0,(1,.99,.95),0),street=('cobblestone_street_night',.8,(1,1,1),0))
+NEED_TEX=sorted({'snow_02','cotton_jersey','denim_fabric','wool_boucle','knitted_fleece','poly_wool_herringbone','concrete_floor_worn_001'}|{v[0] for v in TEX.values()}); NEED_HDR=sorted({'rogland_clear_night'}|{v[0] for v in SKYHDR.values()})
 _sky={}
 def hdri(n,res='4k'):
     """panorama as a Blender image, its brightness level and the direction of its sun"""

@@ -92,14 +92,15 @@ class Rain:
     def at(s,t,stop=None):
         on=stop is None or t<stop; s.a.hide_render=not on; s.a.location=(0,0,-((t*7.5)%s.h))
         if s.b: s.b.hide_render=on
-def moon(): cyl(1.6,.1,mat('#eef3ff',1,emit=2.4),-9,58,24,rot=(pi/2,0,0),n=40); plane(12,12,glowmat('#9fb8ff',.35),-9,59,24)
+def moon(): fullmoon(-10.5,58,27.5,4.4)
 def nsky(a=.30): sky('night',a,'#5068b0')
 SHOPS=[('BAKERY','#b5483a'),('BOOKS','#3f7a6a'),('FLOWERS','#8a4f8a'),('CAFE','#c9812f')]
 def town(day=False,time=(11,58),wet=.16,lit=.45,tw=True,lamps=True,turn=None):
     """a real photographed square stands around our own cobbles, lamps, benches and clock tower"""
     ground(day); hd=tower(-.35,9,9.2,time,day) if tw else None
     if day: panorama('noonsq',.75,'#e8eef4',turn=20); light('SUN',(-5,-7,9),(0,0,0),'#fff0d2',3.4,.03); return hd
-    panorama('town',.30,'#5068b0',turn=-62 if turn is None else turn)
+    mg=time[0]==12; panorama('town',.30,'#7a5fb8' if mg else '#5068b0',turn=-62 if turn is None else turn,magic=1. if mg else 0)
+    if mg: fullmoon(9.2,58,31,4.4)
     if lamps: [lamppost(x,4.3,70) for x in(-3.3,2.7)]
     B=lambda n:n; real.model('painted_wooden_bench',-2.5,4.7,0,0,s=1.); real.model('fire_hydrant',2.05,3.6,0,0,s=.75,only='fire_hydrant_a' if 0 else ''); real.model('metal_trash_can',3.7,4.6,0,.2,s=.85); real.model('standing_chalkboard_01',-4.1,4.2,0,.35,s=.8); real.model('potted_plant_01',-1.75,4.8,0,h=1.2); real.model('water_manhole_cover',-.95,.15,-.058,.4)
     return hd
@@ -170,7 +171,7 @@ def b2(D,talk):
 def roof(day=False,turn=-90):                            # a flat roof above the square
     box(10,5,.3,pbr('cobblestone_pavement',2.6,wet=.35),0,1.6,-.3,bev=0); m=mat('#7a5a4a',.9,tex=wood('brick2','#7a5a4a')); box(10,.24,.36,m,0,4.0,0,bev=0); box(10.1,.34,.07,pbr('concrete_floor_worn_001',1.2),0,4.0,.36,bev=.015)
     real.model('exterior_aircon_unit',-2.6,3.4,0,.15,s=1.); box(.7,.6,1.5,m,2.7,3.3,0,bev=0); cyl(.12,.35,mat('#a4532f',.8),2.55,3.3,1.5); cyl(.12,.35,mat('#a4532f',.8),2.88,3.3,1.5); real.model('planter_box_01',-1.05,3.6,0,0,s=.9); real.model('potted_plant_02',-1.25,3.6,.2,h=.62); real.model('potted_plant_04',-.8,3.6,.3,s=1.4)
-    panorama('town',.30,'#5068b0',turn=turn); moon()
+    panorama('town',.30,'#7a5fb8',turn=turn,magic=1.); moon()
 def b3(D,talk):
     roof(); keyfill(0,1,110); R=Rain(300,big=1.2); T=Char('theo',**KID); c=camera(34); cm=cam_move(c,(1.0,-2.7,.9),(.6,-3.2,1.0),(0,1,1.15),(0,1,1.25),D)
     def f(t): cm(t); R.at(1,0); u=ease(t,.2,.7); T.pose(y=1.0,yaw=pi-.5+.5*u,t=t,hl=(.22,-.02,.05+.02),hr=(-.22,-.02,.07),head=(.15,-.3*sin(t*1.5),0),curve=.6)
@@ -206,7 +207,7 @@ def b6(D,talk):
 # ================================================================== alone on the bridge
 def bridge():
     box(14,3.4,.2,pbr('cobblestone_floor_08',2.6,wet=.5),0,.35,-.2,bev=0); m=mat('#20242c',.45,metal=.6); [box(.035,.035,.95,m,-6+i*.15,1.75,0,bev=.004) for i in range(80)]; [cyl(.05,1.12,m,-6+i*1.8,1.75,0) for i in range(8)]; [ball(.075,m,-6+i*1.8,1.75,1.15,n=16) for i in range(8)]; box(14,.08,.06,m,0,1.75,.95); box(14,.05,.04,m,0,1.75,.12)
-    panorama('quay',.25,'#5068b0',turn=-65); stars3(); moon(); lamppost(-2.0,1.45,80)
+    panorama('quay',.25,'#5068b0',turn=-65,magic=1.); moon(); lamppost(-2.0,1.45,80)
 def c1(D,talk):
     bridge(); light('AREA',(-1.5,-2.5,2.6),(0,1.3,1.1),'#8fb0ff',70,1); R=Rain(300,big=1.2); T=Char('theo'); c=camera(36); cm=cam_move(c,(.7,-3.0,1.35),(.55,-2.6,1.4),(0,1.6,1.4),(0,1.6,1.4),D)
     def f(t): cm(t); R.at(1,0); T.pose(x=.1,y=1.32,yaw=pi,t=t,hl=(.22,-.33,.42),hr=(-.22,-.33,.42),lean=.06,head=(-.05,.15*sin(t*.8),0))
@@ -237,7 +238,7 @@ def store(lit=1.):
             x+=.03
     box(1.7,.7,.95,W,2.0,4.1,0); box(1.75,.75,.05,pbr('wood_table_worn',1.),2.0,4.1,.95); real.model('CashRegister_01',2.45,4.15,1.0,-.2,s=.62); real.model('bananas',1.45,3.95,1.0,.3,s=.6); real.model('plastic_crate_01',-2.5,3.2,.04,.2,s=1.); [real.model('food_apple_01',-2.5+r.uniform(-.1,.1),3.2+r.uniform(-.14,.14),.20+r.uniform(0,.06),i,s=1.1) for i in range(14)]; real.model('wooden_crate_01',-1.9,3.2,.04,0,s=.7) if 0 else None
     [box(1.6,.12,.05,mat('#f4fff8',.5,emit=9),x,4.2,2.92) for x in(-1.6,1.6)]
-    light('AREA',(0,4.1,2.85),(0,4.1,0),'#e8fff0',120*lit,2.4); light('AREA',(0,3.2,2.4),(0,1,.4),'#ffe9c0',60*lit,1.6); panorama('town',.24,'#5068b0',turn=100)
+    light('AREA',(0,4.1,2.85),(0,4.1,0),'#e8fff0',120*lit,2.4); light('AREA',(0,3.2,2.4),(0,1,.4),'#ffe9c0',60*lit,1.6); panorama('town',.24,'#7a5fb8',turn=100,magic=1.)
     for s in(-1,1): box(3.4,3,5.2,mat('#7a5a4a',.9,tex=wood('brick2','#7a5a4a')),s*4.86,4.45,0,bev=0)
     box(6.4,3,2.0,mat('#7a5a4a',.9,tex=wood('brick2','#7a5a4a')),0,4.5,3.3,bev=0)
 SHELF=[('guest',dict(top=('button','#c9463a','#fff0d8','#8a2f26'),sleeve='#c9463a',seed=71))]

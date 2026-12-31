@@ -10,8 +10,10 @@ clamp=lambda x,a=0,b=1:min(b,max(a,x)); lerp=lambda a,b,u:a+(b-a)*u
 def ease(t,a=0,b=1): u=clamp((t-a)/(b-a)); return u*u*(3-2*u)
 def rgb(h): h=h.lstrip('#'); return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/255/12.92 for i in(0,2,4))
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear(); real._col.clear()
-_m={}; _i={}
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _i.clear(); TICK.clear(); real._col.clear()
+_m={}; _i={}; TICK=[]
+def tick(t):                                            # things that move by themselves: falling snow
+    for f in TICK: f(t)
 def img(name,a,filt=True):
     """numpy/PIL picture -> packed Blender image"""
     if isinstance(a,Image.Image): a=np.asarray(a.convert('RGBA'),np.float32)/255
@@ -416,12 +418,64 @@ def world(top,hor,amb=.3,ambc=None,mid=None,stars=0):
     if mid: m=e.new(.18); m.color=(*rgb(mid),1)
     l.new(co.outputs['Generated'],sp.inputs[0]); l.new(sp.outputs[2],r.inputs[0]); src=r.outputs[0]
     l.new(src,b.inputs[0]); b.inputs[1].default_value=1; ad=n.new('ShaderNodeMath'); ad.use_clamp=True; l.new(lp.outputs['Is Camera Ray'],ad.inputs[0]); l.new(lp.outputs['Is Glossy Ray'],ad.inputs[1]); l.new(ad.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
-def panorama(name,amb,ambc,level=None,tint=None,turn=None):
+def panorama(name,amb,ambc,level=None,tint=None,turn=None,magic=0):
     """a real photographed sky and horizon behind the set; a flat ambient colour still lights it, so there is no extra noise"""
     a0,lv,tn,tr=real.SKYHDR[name]; im,L,u=real.hdri(a0); lv=(level or lv)*.55/L; tn=tint or tn; tr=tr if turn is None else turn
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; n.clear(); o=n.new('ShaderNodeOutputWorld'); a=n.new('ShaderNodeBackground'); b=n.new('ShaderNodeBackground'); mx=n.new('ShaderNodeMixShader'); lp=n.new('ShaderNodeLightPath'); co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); t=n.new('ShaderNodeTexEnvironment'); t.image=im; v=n.new('ShaderNodeVectorMath'); v.operation='MULTIPLY'; v.inputs[1].default_value=tn
     mp.inputs['Rotation'].default_value=(0,0,(.5-u)*2*pi+pi/2+math.radians(tr)); a.inputs[0].default_value=(*rgb(ambc),1); a.inputs[1].default_value=amb*.82; b.inputs[1].default_value=lv
-    l.new(co.outputs['Generated'],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0]); l.new(t.outputs[0],v.inputs[0]); l.new(v.outputs[0],b.inputs[0]); ad=n.new('ShaderNodeMath'); ad.use_clamp=True; l.new(lp.outputs['Is Camera Ray'],ad.inputs[0]); l.new(lp.outputs['Is Glossy Ray'],ad.inputs[1]); l.new(ad.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
+    l.new(co.outputs['Generated'],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0]); l.new(t.outputs[0],v.inputs[0]); src=v.outputs[0]
+    if magic:                                           # the hidden hour: a milky way over a pink and violet sky, only where the photograph shows sky
+        def N(op,*q):
+            z=n.new('ShaderNodeMath'); z.operation=op; z.use_clamp=op=='MULTIPLY_ADD'
+            for i,e in enumerate(q):
+                if isinstance(e,(int,float)): z.inputs[i].default_value=e
+                else: l.new(e,z.inputs[i])
+            return z.outputs[0]
+        si,sl,su=real.hdri('rogland_clear_night'); m3=n.new('ShaderNodeMapping'); m3.inputs['Rotation'].default_value=(-.5,.15,math.radians(200)); l.new(co.outputs['Generated'],m3.inputs[0]); st=n.new('ShaderNodeTexEnvironment'); st.image=si; l.new(m3.outputs[0],st.inputs[0]); sv=n.new('ShaderNodeVectorMath'); s0=n.new('ShaderNodeVectorMath'); s0.operation='SUBTRACT'; s0.inputs[1].default_value=(.38,.38,.38); l.new(st.outputs[0],s0.inputs[0]); s1=n.new('ShaderNodeVectorMath'); s1.operation='MAXIMUM'; s1.inputs[1].default_value=(0,0,0); l.new(s0.outputs[0],s1.inputs[0]); sv.operation='MULTIPLY'; sv.inputs[1].default_value=tuple(q*2.2/lv*magic for q in(1.,.9,1.25)); l.new(s1.outputs[0],sv.inputs[0])
+        sp=n.new('ShaderNodeSeparateXYZ'); l.new(co.outputs['Generated'],sp.inputs[0]); r=n.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=(.62,.17,.34,1); e[1].position=.62; e[1].color=(.035,.03,.15,1); q=e.new(.22); q.color=(.30,.085,.33,1); l.new(sp.outputs[2],r.inputs[0]); gv=n.new('ShaderNodeVectorMath'); gv.operation='SCALE'; gv.inputs['Scale'].default_value=.62/lv*magic; l.new(r.outputs[0],gv.inputs[0]); big=None
+        for sc,sz,pw in((38,.085,2.6),(95,.13,1.5)):      # bright near stars, then fine star dust
+            vo=n.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=sc; l.new(co.outputs['Generated'],vo.inputs[0]); rn=n.new('ShaderNodeSeparateColor'); l.new(vo.outputs['Color'],rn.inputs[0]); k=N('MULTIPLY',N('POWER',rn.outputs[0],1.8),sz); d=N('MULTIPLY_ADD',N('DIVIDE',vo.outputs['Distance'],N('MAXIMUM',k,.001)),-1.,1.); d=N('MULTIPLY',d,pw/lv*magic); big=N('ADD',big,d) if big else d
+        cs=n.new('ShaderNodeVectorMath'); cs.operation='SCALE'; cs.inputs[0].default_value=(1.,.94,1.); l.new(big,cs.inputs['Scale']); a3=n.new('ShaderNodeVectorMath'); a3.operation='ADD'; l.new(cs.outputs[0],a3.inputs[0]); l.new(sv.outputs[0],a3.inputs[1])
+        ad2=n.new('ShaderNodeVectorMath'); ad2.operation='ADD'; l.new(a3.outputs[0],ad2.inputs[0]); l.new(gv.outputs[0],ad2.inputs[1])
+        bw=n.new('ShaderNodeRGBToBW'); l.new(t.outputs[0],bw.inputs[0]); mk=N('MULTIPLY_ADD',bw.outputs[0],-90.,1.45) if name=='town' else N('MULTIPLY_ADD',bw.outputs[0],5.,-1.6); mk=N('MULTIPLY',mk,N('MULTIPLY_ADD',sp.outputs[2],14.,-.7)); mm=n.new('ShaderNodeMix'); mm.data_type='RGBA'; A=[q for q in mm.inputs if q.type=='RGBA']; l.new(mk,mm.inputs[0]); l.new(v.outputs[0],A[0]); l.new(ad2.outputs[0],A[1]); src=[q for q in mm.outputs if q.type=='RGBA'][0]
+    l.new(src,b.inputs[0]); ad=n.new('ShaderNodeMath'); ad.use_clamp=True; l.new(lp.outputs['Is Camera Ray'],ad.inputs[0]); l.new(lp.outputs['Is Glossy Ray'],ad.inputs[1]); l.new(ad.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
+def fullmoon(x,y,z,r,c='#fff4dc',glow='#b8c4ff',e=1.7):
+    """a big full moon with seas and craters, and a halo"""
+    im=_i.get('moon')
+    if not im:
+        n=512; Y,X=np.mgrid[-1:1:n*1j,-1:1:n*1j]; R2=X*X+Y*Y; rs=np.random.default_rng(4); h=np.zeros((n,n),np.float32)
+        for o,k in((4,1.),(8,.6),(16,.35),(40,.18),(90,.10)): a=Image.fromarray(rs.random((o,o)).astype('float32')).resize((n,n),Image.BICUBIC); h+=k*(np.asarray(a)-.5)
+        sea=np.clip((h-.05)*3.2,0,1); v=1-.34*sea-.10*np.clip(-h,0,1)
+        for _ in range(110):
+            a,b,q=rs.uniform(-.95,.95),rs.uniform(-.95,.95),rs.uniform(.01,.03)+.05*rs.random()**6; d=np.sqrt((X-a)**2+(Y-b)**2)/q; v+=.13*np.exp(-((d-1)/.22)**2)*(1 if b<2 else 0)-.09*(d<.85); v+=.05*np.exp(-d/3)
+        v*=.80+.20*np.sqrt(np.clip(1-R2,0,1)); g=np.zeros((n,n,4),np.float32); g[...,:3]=np.clip(v,0,1)[...,None]*np.float32([1,.985,.95]); g[...,3]=np.clip((1-np.sqrt(R2))*n*.35,0,1); im=_i['moon']=img('moon',g)
+    m=bpy.data.materials.new('moon'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); t=n.new('ShaderNodeTexImage'); t.image=im; mu=n.new('ShaderNodeVectorMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=rgb(c); em=n.new('ShaderNodeEmission'); em.inputs[1].default_value=e; tr=n.new('ShaderNodeBsdfTransparent'); mx=n.new('ShaderNodeMixShader'); o=n.new('ShaderNodeOutputMaterial'); l.new(t.outputs[0],mu.inputs[0]); l.new(mu.outputs[0],em.inputs[0]); l.new(t.outputs[1],mx.inputs[0]); l.new(tr.outputs[0],mx.inputs[1]); l.new(em.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0])
+    s=1 if y>0 else -1; q=(pi/2,0,0 if y>0 else pi); a=plane(2*r,2*r,m,x,y,z,q); b=plane(7*r,7*r,glowmat(glow,.42),x,y+.5*s,z,q)
+    for k in(a,b): k.visible_diffuse=k.visible_shadow=False
+    return a
+def snowfall(n=700,x=5.5,y0=-13,y1=-.95,h=5.,z0=-.4,seed=5,keep=None):
+    """soft flakes that drift down and loop; those right at the lens fade out"""
+    r=random.Random(seed); vs=[];fs=[]
+    for i in range(n):
+        X,Y,Z=r.uniform(-x,x),r.uniform(y0,y1),r.uniform(0,h); q=r.uniform(.005,.010)*(1+.11*abs(Y))
+        for dz in(0,h): b=len(vs); vs+=[(X,Y,Z+dz-q)]+[(X+q*.87*cos(k*pi/3.5),Y+q*.87*sin(k*pi/3.5),Z+dz+s*q*.5) for s in(-1,1) for k in range(7)]+[(X,Y,Z+dz+q)]; fs+=[(b,b+1+(k+1)%7,b+1+k) for k in range(7)]+[(b+1+k,b+1+(k+1)%7,b+8+(k+1)%7,b+8+k) for k in range(7)]+[(b+8+k,b+8+(k+1)%7,b+15) for k in range(7)]
+    m=bpy.data.materials.new('flake'); m.use_nodes=True; nn=m.node_tree.nodes; l=m.node_tree.links; p=nn['Principled BSDF']; p.inputs['Base Color'].default_value=(.95,.96,1,1); p.inputs['Emission Color'].default_value=(.9,.93,1,1); p.inputs['Emission Strength'].default_value=.45; t=nn.new('ShaderNodeBsdfTransparent'); lp=nn.new('ShaderNodeLightPath'); k=nn.new('ShaderNodeMath'); k.operation='GREATER_THAN'; k.inputs[1].default_value=2.0; mx=nn.new('ShaderNodeMixShader'); l.new(lp.outputs['Ray Length'],k.inputs[0]); l.new(k.outputs[0],mx.inputs[0]); l.new(t.outputs[0],mx.inputs[1]); l.new(p.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],nn['Material Output'].inputs[0])
+    o=obj('snowfall',vs,fs,m); o.visible_shadow=False
+    def f(t): o.location=(.14*sin(t*.7),.08*cos(t*.5),z0-((t*.55+1.3)%h))
+    TICK.append(f); f(0); return o
+def drift(w,d,h,x,y,z,seed=1,parent=None):
+    """a soft bank of snow lying on a flat surface"""
+    N1,N2=36,14; rs=np.random.default_rng(seed); p=rs.uniform(0,6,6); vs=[]
+    for i in range(N1+1):
+        for j in range(N2+1):
+            u,v=i/N1*2-1,j/N2*2-1; k=(1-abs(u)**7)*(1-abs(v)**5); q=.75+.25*sin(u*5+p[0])*cos(v*3+p[1])+.10*sin(u*13+p[2]); s=1+.03*sin(v*7+u*9+p[3]); vs.append((u*w/2*s,v*d/2*(1+.05*sin(u*8+p[4])),h*q*max(0,k)**.5-.004))
+    o=obj('drift',vs,[(i*(N2+1)+j,(i+1)*(N2+1)+j,(i+1)*(N2+1)+j+1,i*(N2+1)+j+1) for i in range(N1) for j in range(N2)],snowmat(),parent=parent); o.location=(x,y,z); return o
+def snowmat():                                         # clean powder: soft lumps, fine grain, a few glints
+    if 'snow' not in _m:
+        m=_m['snow']=bpy.data.materials.new('snow'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Base Color'].default_value=(.80,.86,.97,1); b.inputs['Roughness'].default_value=.62; b.inputs['Sheen Weight'].default_value=.3; g=n.new('ShaderNodeNewGeometry'); q=None
+        for sc,st,d in((2.2,.5,.12),(14,.35,.03),(120,.45,.006)): z=n.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=sc; l.new(g.outputs['Position'],z.inputs[0]); p=n.new('ShaderNodeBump'); p.inputs['Strength'].default_value=st; p.inputs['Distance'].default_value=d; l.new(z.outputs[0],p.inputs['Height']); q and l.new(q.outputs[0],p.inputs['Normal']); q=p
+        l.new(q.outputs[0],b.inputs['Normal'])
+    return _m['snow']
 def camera(lens=45):
     c=bpy.data.cameras.new('c'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=lens; c.clip_start=.02; c.clip_end=300; o=bpy.data.objects.new('c',c); s=bpy.context.scene; s.collection.objects.link(o); s.camera=o; return o
 def glowmat(c,a,add=1.):                                  # soft additive card for light shafts and halos

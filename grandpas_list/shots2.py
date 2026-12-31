@@ -12,9 +12,9 @@ def crowd(L):
         for n,(c,x,y,a) in enumerate(C): c.pose(**dict(dict(x=x,y=y,yaw=a,t=t+n*1.3,head=(-.20,.08*sin(t*.6+n),0),hl=(.06,-.2,.18),hr=(-.06,-.21,.16),**SAD),**k))
     return f
 def wakelight(e=1.):                                  # the wake, seen from outside
-    house('gold',hour=(8,0)); sky('gold',.38,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',140*e,1.2); deco(.7)
+    house('snow',hour=(8,0)); sky('snow',.38,'#b9b0a4'); light('AREA',(-1.8,-3,3),(0,.5,.8),'#fff0da',140*e,1.2); deco(.7)
 def inside(e=1.):                                     # the wake, seen from inside
-    house('gold',hour=(8,0)); sky('gold',.30,'#b9b0a4'); shaft('#ffe6b8',.14,0,.2,1.2,2.8,3); light('AREA',(0,-2.0,1.7),(0,1.2,.6),'#ffe2ae',130*e,1.1); light('AREA',(1.2,4.1,2.4),(-.1,1.0,.9),'#e6dccf',55*e,1.1)
+    house('snow',hour=(8,0)); sky('snow',.30,'#b9b0a4'); shaft('#ffe6b8',.14,0,.2,1.2,2.8,3); light('AREA',(0,-2.0,1.7),(0,1.2,.6),'#ffe2ae',130*e,1.1); light('AREA',(1.2,4.1,2.4),(-.1,1.0,.9),'#e6dccf',55*e,1.1)
 def ephone(c): p=phone(); c.hold('p',p,1); tilt(p,(-.03,-.0,.055),(0,.15,-pi/2)); return p
 EEAR=(.30,-.02,.55)
 # ================================================================== the morning after
@@ -26,7 +26,7 @@ def i2(D,talk):
     f0=i1(D,talk); c=bpy.context.scene.camera; c.data.lens=58; e=None
     def f(t): f0(1.5+t*.2); u=ease(t,0,D); aim(c,(.1,1.55+.3*u,1.0),(.02,3.3,.98))
     return f
-def lonely(): house('noon',hour=(4,20)); sky('gold',.32,'#a8a090'); deco(.5); light('AREA',(-2.0,-3,2.6),(0,.1,.8),'#ffe9c8',150,1); stool(-.66,-.40)
+def lonely(): house('snow',hour=(4,20)); sky('snow',.32,'#a8a090'); deco(.5); light('AREA',(-2.0,-3,2.6),(0,.1,.8),'#ffe9c8',150,1); stool(-.66,-.40)
 def i3(D,talk):
     lonely(); e=Char('ellie'); c=camera(40); cm=cam_move(c,(.9,-3.0,1.15),(.75,-2.8,1.12),(-.38,0,.84),(-.38,0,.84),D)
     def f(t): cm(t); two(e,t,yaw=.15,head=(-.1,.55*ease(t,.8,1.6),0),brow=.8,curve=-.4,px=.4,eye=.8)
@@ -36,13 +36,13 @@ def i4(D,talk):
     def f(t): cm(t); two(e,t,head=(-.25,0,0),brow=.9,curve=-.6,eye=.6,py=.6)
     return f
 # ================================================================== her calls
-def ehome(): house('gold',hour=(9,30)); sky('gold',.24,'#a89a88'); shaft('#ffe6b8',.10,0,.2,1.2,2.8,3); light('AREA',(-.2,-1.8,1.9),(0,1.6,.6),'#ffdca4',120,1); light('AREA',(1.5,3.9,2.2),(-.2,1.8,.8),'#ffd0a0',48,.8)
+def ehome(): house('snow',hour=(9,30)); sky('snow',.24,'#a89a88'); shaft('#ffe6b8',.10,0,.2,1.2,2.8,3); light('AREA',(-.2,-1.8,1.9),(0,1.6,.6),'#ffdca4',120,1); light('AREA',(1.5,3.9,2.2),(-.2,1.8,.8),'#ffd0a0',48,.8)
 def j1(D,talk):
     ehome(); e=Char('ellie'); p=phone(); e.hold('p',p,1); tilt(p,(0,-.05,.03),(-1.0,0,.2)); c=camera(46); cm=cam_move(c,(.30,3.85,1.12),(.22,3.55,1.1),(0,1.7,.82),(0,1.7,.86),D)
     def f(t): cm(t); u=ease(t,.2,.8); e.pose(x=0,y=1.7,yaw=pi,t=t,hl=V((.22,-.04,.02)).lerp(V((.05,-.27,.36)),u),hr=V((-.22,-.04,.02)).lerp(V((-.09,-.26,.33)),u),head=(-.28*u,0,0),py=.8*u,brow=.6,curve=-.3)
     return f
 def j2(D,talk):
-    house('gold',hour=(9,32),extra=True); sky('gold',.24,'#a89a88'); light('AREA',(.6,2.8,2.4),(-.9,.3,1.3),'#ffd9ac',70,.8); light('AREA',(.2,-1.8,1.6),(-.3,.9,.8),'#ffdca4',80,.8); e=Char('ellie'); ephone(e); c=camera(38); cm=cam_move(c,(-.1,3.0,1.2),(-.3,2.75,1.22),(-.72,.3,1.16),(-.80,.3,1.2),D)
+    house('snow',hour=(9,32),extra=True); sky('snow',.24,'#a89a88'); light('AREA',(.6,2.8,2.4),(-.9,.3,1.3),'#ffd9ac',70,.8); light('AREA',(.2,-1.8,1.6),(-.3,.9,.8),'#ffdca4',80,.8); e=Char('ellie'); ephone(e); c=camera(38); cm=cam_move(c,(-.1,3.0,1.2),(-.3,2.75,1.22),(-.72,.3,1.16),(-.80,.3,1.2),D)
     def f(t): cm(t); e.pose(x=-.55,y=.85,yaw=pi+.55,t=t,hl=EEAR,hr=(-.14,-.28,.45),head=(.22,.1,0),brow=.5,curve=-.2,py=-.4)
     return f
 def j3(D,talk):
@@ -77,7 +77,7 @@ def j9(D,talk):
     return f
 # ================================================================== they came home
 def k1(D,talk):
-    outside(15000); sky('gold',.5,'#c0b090'); sundisc('#fff0c8',5,9,3); light('SUN',(5,-40,12),(0,-10,0),'#ffe0ae',2.4,.05); light('AREA',(-2,-3.5,3.4),(0,-8,.9),'#fff0dc',420,2.5); C=[(sib(i),x,y) for i,x,y in((0,.02,-7.6),(1,.55,-8.1),(2,-.5,-8.4),(3,.1,-9.1),(4,.6,-9.8),(5,-.45,-10.0),(6,.05,-10.8))]; c=camera(48); cm=cam_move(c,(.5,-2.6,.75),(.35,-2.8,.85),(0,-8,.75),(0,-7.6,.72),D,.01)
+    outside(15000,snow=True); snowfall(900,y0=-14,y1=-3.6); sky('snow',.5,'#c0b090'); sundisc('#fff0c8',5,9,3); light('SUN',(5,-40,12),(0,-10,0),'#ffe0ae',2.4,.05); light('AREA',(-2,-3.5,3.4),(0,-8,.9),'#fff0dc',420,2.5); C=[(sib(i),x,y) for i,x,y in((0,.02,-7.6),(1,.55,-8.1),(2,-.5,-8.4),(3,.1,-9.1),(4,.6,-9.8),(5,-.45,-10.0),(6,.05,-10.8))]; c=camera(48); cm=cam_move(c,(.5,-2.6,.75),(.35,-2.8,.85),(0,-8,.75),(0,-7.6,.72),D,.01)
     def f(t):
         cm(t)
         for n,(a,x,y) in enumerate(C): ph=t*5.2+n*1.9; a.pose(x=x,y=y+t*.62,z=-.31+.018*abs(sin(ph)),yaw=pi,t=t+n,side=.025*sin(ph),head=(-.10,.06*sin(t+n),0),hl=(.25,-.03-.07*sin(ph),.0),hr=(-.25,-.03+.07*sin(ph),.0),feet=((.1,-.17*sin(ph),.055+.07*max(0,cos(ph))),(-.1,.17*sin(ph),.055+.07*max(0,-cos(ph)))),brow=.7,curve=-.5,eye=.75)
@@ -102,7 +102,7 @@ def k5(D,talk):
 def k6(D,talk): return A.a1(D,talk)
 def k7(D,talk): return A.a2(D,talk)
 def k8(D,talk):
-    wakelight(); m=sib(MARK); c=camera(48); sky('gold',.4,'#b9b0a4'); cm=cam_move(c,(-.35,-.05,.85),(-.3,-.15,.88),(.05,-1.9,1.30),(.05,-1.9,1.32),D); light('AREA',(-1.4,.0,2.6),(0,-1.8,1.2),'#fff0dc',60,.9)
+    wakelight(); m=sib(MARK); c=camera(48); sky('snow',.4,'#b9b0a4'); cm=cam_move(c,(-.35,-.05,.85),(-.3,-.15,.88),(.05,-1.9,1.30),(.05,-1.9,1.32),D); light('AREA',(-1.4,.0,2.6),(0,-1.8,1.2),'#fff0dc',60,.9)
     def f(t): cm(t); m.pose(x=.05,y=-1.9,yaw=pi-.1,z=-.06,t=t,hl=(.24,-.05,0),hr=(-.18,-.34,.46+.03*sin(t*9)),lean=.10,head=(-.10,.05,0),talk=talk(t),brow=-.9,curve=-.7,py=.4)
     return f
 def k9(D,talk): return A.a3(D,talk)
@@ -146,7 +146,7 @@ def m2(D,talk):
     def f(t): cm(t); g(t,head=(-.32,0,0),eye=.35); e.pose(x=0,y=-.05,z=-.12,yaw=pi,t=t,lean=.4,hl=(.13,-.36,.33),hr=(-.13,-.36,.33),head=(-.3,0,.03*sin(t*7)),feet=((.1,.16,.1),(-.1,.16,.1)))
     return f
 def m3(D,talk):                                       # her hand ticks every empty box
-    house('sunset',listing=False,field=False,chair_at=False); sky('sunset',.26,'#9a7a80'); light('SPOT',(-.5,1.7,2.4),(-1.1,.08,1.4),'#ffd6a0',34,.08,55); light('AREA',(-2,1.1,1.4),(-1.1,.08,1.4),'#ff9f78',7,.5); PP=[plane(.62/1.4,.62,mat('#ffffff',.8,tex=handlist(True,done=n),uv=True),-1.1,.075,1.45,(pi/2,0,pi)) for n in range(8)]
+    house('pinksnow',listing=False,field=False,chair_at=False); sky('pinksnow',.26,'#9a7a80'); light('SPOT',(-.5,1.7,2.4),(-1.1,.08,1.4),'#ffd6a0',34,.08,55); light('AREA',(-2,1.1,1.4),(-1.1,.08,1.4),'#ff9f78',7,.5); PP=[plane(.62/1.4,.62,mat('#ffffff',.8,tex=handlist(True,done=n),uv=True),-1.1,.075,1.45,(pi/2,0,pi)) for n in range(8)]
     k=CAST['ellie']; h=ball(.040,mat(k['skin'],.6)); a=tube(mat(k['skin'],.6),.026,.023); sl=tube(mat(k['sleeve'],.85),.05,.045); p=tube(mat('#d24a32',.4),.0065,.0065); tip=tube(mat('#2a1b14',.5),.005,.0015); c=camera(50); T0,T1=.35,D-1.5
     def f(t):
         q=clamp((t-T0)/(T1-T0))*7; i=min(6,int(q)); u=q-i if q<7 else 1; n=0 if t<T0 else min(7,i+(u>.55 or q>=7))
@@ -155,11 +155,11 @@ def m3(D,talk):                                       # her hand ticks every emp
         v=ease(t,.1,D-1.2); aim(c,(-1.12,1.34-.14*v,1.50-.09*v),(-1.12,.08,1.50-.13*v))
     return f
 def m4(D,talk):
-    house('sunset',extra=True,hour=(5,50)); sky('sunset',.24,'#9a7a70'); sundisc('#ffdf9a',-1.4,8,2.6); shaft('#ffb870',.12,0,.2,1.2,2.8,3); light('AREA',(0,-1.9,1.8),(-.3,1.3,.6),'#ffba80',140,1); light('AREA',(1.2,3.8,2.2),(-.3,.8,.8),'#ffcfa8',45,.8); e=Char('ellie'); c=camera(42); cm=cam_move(c,(.45,3.4,1.05),(.38,3.15,1.03),(-.36,.8,.86),(-.38,.8,.88),D)
+    house('pinksnow',extra=True,hour=(5,50)); sky('pinksnow',.24,'#9a7a70'); sundisc('#ffdf9a',-1.4,8,2.6); shaft('#ffb870',.12,0,.2,1.2,2.8,3); light('AREA',(0,-1.9,1.8),(-.3,1.3,.6),'#ffba80',140,1); light('AREA',(1.2,3.8,2.2),(-.3,.8,.8),'#ffcfa8',45,.8); e=Char('ellie'); c=camera(42); cm=cam_move(c,(.45,3.4,1.05),(.38,3.15,1.03),(-.36,.8,.86),(-.38,.8,.88),D)
     def f(t): cm(t); u=ease(t,D-1.0,D-.4); e.pose(x=-.58,y=.85,yaw=pi-.55,t=t,hl=(.28,-.06,.30),hr=(-.2,-.03,.02),head=(-.02,.55,.08),talk=talk(t),tear=.35,brow=.6,curve=.25+.3*u,px=.4,py=.2,eye=.95)
     return f
 def m5(D,talk):
-    house('sunset',extra=True); sky('sunset',.28,'#9a7a70'); deco(.8); light('AREA',(-1.7,-2.4,2.0),(-.2,.4,.8),'#ffc48c',110,.8); e=Char('ellie'); c=camera(42); cm=cam_move(c,(.35,-1.95,1.0),(.30,-1.7,1.0),(-.42,.5,.86),(-.42,.5,.90),D)
+    house('pinksnow',extra=True); sky('pinksnow',.28,'#9a7a70'); deco(.8); light('AREA',(-1.7,-2.4,2.0),(-.2,.4,.8),'#ffc48c',110,.8); e=Char('ellie'); c=camera(42); cm=cam_move(c,(.35,-1.95,1.0),(.30,-1.7,1.0),(-.42,.5,.86),(-.42,.5,.90),D)
     def f(t): cm(t); e.pose(x=-.60,y=.30,yaw=.25,t=t,hl=(.32,.10,.34),hr=(-.2,-.03,.02),head=(-.02,.35,.08),talk=talk(t),tear=.5,brow=.8,curve=.35,px=.5,py=.3,eye=.9)
     return f
 # ------------------------------------------------------------------ fireworks: glowing streaks that open, fall and fade
@@ -179,7 +179,7 @@ def stars(n=160,y=-90):
     for i in range(n): x,z,q=r.uniform(-60,60),r.uniform(6,80),r.uniform(.05,.14); b=len(vs); vs+=[(x-q,y,z),(x,y,z-q),(x+q,y,z),(x,y,z+q)]; fs.append((b,b+1,b+2,b+3))
     obj('stars',vs,fs,mat('#dfe8ff',1,emit=1.2),smooth=False)
 def n1(D,talk):                                       # the photo everyone waited for
-    house('night',extra=True); sky('night',.32,'#4a5aa0'); deco(1.2); light('AREA',(-1.8,-4.6,2.8),(0,0,1),'#ffd9b0',190,1.2); F=light('AREA',(1.8,-5,4),(0,0,1),'#ff9f80',0,1.5); K=[(MARK,-.72,-.35,.05),(CAROL,.66,-.35,-.05),(DIANE,1.22,-.30,-.1),(PETE,-1.28,-.30,.1)]; g=[(sib(i),x,y,a) for i,x,y,a in K]; h=[(sib(i),x,y,a) for i,x,y,a in((WALT,-.40,1.3,0),(JUNE,.40,1.3,0),(SAM,0,1.75,0))]; e=Char('ellie'); stool(-.05,-.75); c=camera(38); cm=cam_move(c,(0,-5.6,1.2),(0,-5.1,1.2),(0,0,1.08),(0,0,1.08),D)
+    house('snownight',extra=True); sky('snownight',.32,'#4a5aa0'); deco(1.2); light('AREA',(-1.8,-4.6,2.8),(0,0,1),'#ffd9b0',190,1.2); F=light('AREA',(1.8,-5,4),(0,0,1),'#ff9f80',0,1.5); K=[(MARK,-.72,-.35,.05),(CAROL,.66,-.35,-.05),(DIANE,1.22,-.30,-.1),(PETE,-1.28,-.30,.1)]; g=[(sib(i),x,y,a) for i,x,y,a in K]; h=[(sib(i),x,y,a) for i,x,y,a in((WALT,-.40,1.3,0),(JUNE,.40,1.3,0),(SAM,0,1.75,0))]; e=Char('ellie'); stool(-.05,-.75); c=camera(38); cm=cam_move(c,(0,-5.6,1.2),(0,-5.1,1.2),(0,0,1.08),(0,0,1.08),D)
     def f(t):
         cm(t); k=abs(sin(t*2.6)); F.data.energy=140*k; F.data.color=(1,.55+.3*sin(t*3),.5+.4*cos(t*2.3))
         for n,(a,x,y,w) in enumerate(g): a.pose(x=x,y=y,yaw=w,t=t+n,hl=(.07,-.19,.18),hr=(-.07,-.2,.16),head=(.0,-.12*(1 if x>0 else -1),0),brow=.6,curve=.25,eye=.85)
@@ -189,7 +189,7 @@ def n1(D,talk):                                       # the photo everyone waite
 def backs(sp=1.):
     ch=chair(0,-1.0,yaw=0); C=[(sib(i),x,y) for i,x,y in((CAROL,.95,-1.15),(MARK,-.98,-1.1),(PETE,-1.6,-1.4),(DIANE,1.55,-1.4))]; e=Char('ellie'); return C,e
 def n2(D,talk):
-    outside(9000); sky('night',.18,'#4a5aa0'); stars(); C,e=backs(); B=show(12.5,-44,.95,7.5,0,13); box(5,3.4,.12,mat('#8d7a63',.8,tex=wood('porch','#8c6b49',5,.12,.35,seed=3),scale=.5),0,-.6,-.14); light('AREA',(0,2.4,2.3),(0,-1.2,.8),'#ffb878',26,1); c=camera(30); cm=cam_move(c,(0,2.6,1.05),(0,2.3,1.0),(0,-4,2.1),(0,-4,2.35),D)
+    outside(9000,snow=True); snowfall(700); fullmoon(8.5,-60,27,3.8); sky('snownight',.18,'#4a5aa0'); C,e=backs(); B=show(12.5,-44,.95,7.5,0,13); box(5,3.4,.12,mat('#8d7a63',.8,tex=wood('porch','#8c6b49',5,.12,.35,seed=3),scale=.5),0,-.6,-.14); light('AREA',(0,2.4,2.3),(0,-1.2,.8),'#ffb878',26,1); c=camera(30); cm=cam_move(c,(0,2.6,1.05),(0,2.3,1.0),(0,-4,2.1),(0,-4,2.35),D)
     def f(t):
         cm(t); [b.at(t+.35,9000) for b in B]
         for n,(a,x,y) in enumerate(C): a.pose(x=x,y=y,t=t+n,head=(.28,.1*(1 if x<0 else -1),0))
@@ -223,11 +223,11 @@ def o4(D,talk):
     def f(t): cm(t); seated(g,t,hl=EAR,hr=(-.16,-.33,.24+.012*sin(t*9)*(t<1)),head=(.06+.03*sin(t*5),.05,.08),eye=.35,squint=.5,mouth=.45,curve=1,brow=.4,bh=.5); tilt(p,(.05,.22,.80),(.95,0,.1))
     return f
 def o5(D,talk):
-    f0=A.b8(D,talk); 
+    f0=A.b8(D,talk,snow=True); snowfall(900,y0=-16,y1=-5.2,h=7); fullmoon(-7.5,-66,40,4.4); 
     for o in list(bpy.data.objects):
         if o.type=='LIGHT' and o.data.type in('SUN','AREA'): o.data.energy*=.10
     for n in('ball',): pass
-    sky('night',.30,'#4a5aa0'); [bpy.data.objects.remove(o) for o in A.SUN]; stars(120,-88); B=show(13.5,-40,.85,6.5,0,18); C=[(Char('grandpa' if 0 else n,**k),x,y) for n,k,x,y in(('ellie',{},-.55,-13.4),)]
+    sky('night',.30,'#4a5aa0'); [bpy.data.objects.remove(o) for o in A.SUN]; B=show(13.5,-40,.85,6.5,0,18); C=[(Char('grandpa' if 0 else n,**k),x,y) for n,k,x,y in(('ellie',{},-.55,-13.4),)]
     c=bpy.context.scene.camera; c.data.lens=30
     def f(t):
         u=ease(t,0,D); aim(c,(1.0-.3*u,-4.2-.9*u,1.5),(0,-17,4.1)); [b.at(t+.5,16000) for b in B]
