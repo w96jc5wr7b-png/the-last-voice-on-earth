@@ -1,0 +1,66 @@
+"""Grandpa's List: spoken lines in order. (speaker, text, pause after in seconds, shot id)
+A shot starts at its first line; silent shots are given as (None, '', seconds, shot)."""
+KIDS=['Mark','Carol','Pete','Diane','Walt','June','Sam']      # Grandpa's seven children
+L=[
+ # --- the wake (almost black and white)
+ ('ellie_cry',"Don't sit there!",.12,'a1'),
+ ('ellie_cry',"That's Grandpa's chair!",.12,'a2'),
+ ('ellie_cry',"He sat there every single day, all dressed up!",.12,'a3'),
+ ('ellie_cry',"He was waiting for you!",.15,'a4'),
+ ('ellie_cry',"Where were you?!",.8,'a5'),
+ # --- the calls
+ ('ellie',"Before that day, Grandpa still called them.",.35,'b1'),
+ ('mark',"Dad, you just called me yesterday!",.2,'b2'),
+ ('grandpa',"Just one question, son.",.15,'b3'),
+ ('grandpa',"Are you coming home for New Year's?",.35,'b4'),
+ ('mark',"I'm swamped, Dad. Maybe next year.",.4,'b5'),
+ ('grandpa',"Oh. Okay, okay.",.35,'b6'),
+ ('grandpa',"You take care, son.",.7,'b6'),
+ ('ellie',"My grandpa had seven children.",.25,'b7'),
+ ('ellie',"He called them, one by one.",.35,'b8'),
+ ('carol',"I'm at a party, Dad! Tomorrow, okay?",.45,'c1'),
+ ('pete',"Flights are so expensive, Dad.",.2,'c2'),
+ ('pete',"Hey! The beach house is booked!",.6,'c3'),
+ ('diane',"Why me? Ask Mark. He lives closer.",.5,'c4'),
+ (None,'',1.9,'c5'),
+ ('grandpa',"Sam must be asleep already.",.7,'c6'),
+ ('ellie',"Seven calls.",.35,'c7'),
+ ('ellie',"And on his list, the only check mark was his own.",.7,'c7'),
+ # --- grumpy
+ ('ellie',"Then Grandpa got grumpy.",.2,'d1'),
+ ('grandpa_mad',"Who moved my slippers?!",.25,'d2'),
+ ('ellie_talk',"Grandpa, you're wearing them.",.5,'d3'),
+ ('ellie',"He wouldn't eat.",.25,'d4'),
+ ('ellie',"He wouldn't sleep.",.3,'d5'),
+ ('ellie',"One little noise, and he'd get mad.",.35,'d6'),
+ ('ellie',"The grown-ups said that's just how old people get.",.5,'d7'),
+ # --- the door
+ ('ellie',"But he was always dressed up.",.3,'e1'),
+ ('ellie',"Always sitting by the door.",.3,'e2'),
+ ('ellie',"And every time a truck drove by,",.2,'e3'),
+ ('ellie',"he stood up.",.9,'e4'),
+ ('ellie',"So I sat down next to him.",.35,'e5'),
+ ('ellie',"Now there were two of us waiting.",.7,'e6'),
+ ('ellie_talk',"Grandpa, are you waiting for someone?",.5,'e7'),
+ ('grandpa',"No, sweetheart.",.35,'e8'),
+ ('grandpa',"Just getting some air.",.8,'e8'),
+ # --- quiet
+ ('ellie',"Then one day, he stopped calling.",.5,'f1'),
+ ('ellie',"He wasn't grumpy anymore. He was just quiet.",.4,'f2'),
+ ('ellie',"We thought he was only tired.",.6,'f3'),
+ ('ellie_talk',"Grandpa, wanna play checkers?",.45,'f4'),
+ ('grandpa',"Tomorrow, sweetheart.",.3,'f5'),
+ ('grandpa',"Grandpa's tired.",1.0,'f5'),
+ # --- the morning
+ ('ellie',"When I woke up, I ran to find him.",.35,'g1'),
+ ('ellie_talk',"Grandpa? It's tomorrow!",.2,'g2'),
+ ('ellie_talk',"Let's play!",.5,'g2'),
+ ('ellie',"He wasn't at the table.",.35,'g3'),
+ ('ellie',"He wasn't in his chair.",.7,'g4'),
+ ('ellie_talk',"Grandpa? Are you awake?",.9,'g5'),
+ (None,'',2.6,'g6'),
+ # --- new ending: the last name on the list
+ ('ellie',"He had added one more name to his list.",.7,'h1'),
+ ('ellie',"Mine.",2.4,'h2'),
+ (None,'',5.2,'h3'),
+]
