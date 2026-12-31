@@ -22,6 +22,7 @@ def mat(c,rough=.6,emit=0,tex=None,scale=1,sss=0,bump=0,uv=False,metal=0):
     if isinstance(tex,Tag): _m[key]=pbr(*tex.spec,base=tex.base,rough=rough); return _m[key]
     m=bpy.data.materials.new('m'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']
     b.inputs['Base Color'].default_value=(*rgb(c),1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
+    if rough<=.3 and not metal and not emit: b.inputs['Coat Weight'].default_value=.6; b.inputs['Coat Roughness'].default_value=.05
     if sss and SSS: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Scale'].default_value=.05
     if emit: b.inputs['Emission Color'].default_value=(*rgb(c),1); b.inputs['Emission Strength'].default_value=emit
     if tex:
@@ -32,6 +33,25 @@ def mat(c,rough=.6,emit=0,tex=None,scale=1,sss=0,bump=0,uv=False,metal=0):
         if emit: l.new(t.outputs[0],b.inputs['Emission Color'])
         if bump: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=.01; l.new(t.outputs[0],bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
     _m[key]=m; return m
+def cloth(c,scan='cotton_jersey',size=.16,tex=None,z=1.,fold=.20):
+    """woven cloth: a scanned weave and soft creases in relief, a little sheen at the edges; z undoes the stretch of the limbs"""
+    key=('cloth',c,scan,size,tex and tex.name,z)
+    if key in _m: return _m[key]
+    f=real.fetch('tex',scan); m=bpy.data.materials.new('cloth'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.78; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4
+    co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/size,1/size,z/size); l.new(co.outputs['Object'],mp.inputs[0])
+    def im(k,cs): t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f[k],check_existing=True); t.image.colorspace_settings.name=cs; t.projection='BOX'; t.projection_blend=.2; l.new(mp.outputs[0],t.inputs[0]); return t.outputs[0]
+    a=np.asarray(Image.open(f['diff']).convert('L').resize((64,64)),np.float32)/255; k=float((a**2.2).mean()); bw=n.new('ShaderNodeRGBToBW'); l.new(im('diff','sRGB'),bw.inputs[0]); g=n.new('ShaderNodeMath'); g.operation='MULTIPLY_ADD'; g.inputs[1].default_value=.6/k; g.inputs[2].default_value=.4; l.new(bw.outputs[0],g.inputs[0])
+    mx=n.new('ShaderNodeVectorMath'); mx.operation='SCALE'; mx.inputs[0].default_value=rgb(c); l.new(g.outputs[0],mx.inputs['Scale'])
+    if tex: t=n.new('ShaderNodeTexImage'); t.image=tex; l.new(co.outputs['UV'],t.inputs[0]); l.new(t.outputs[0],mx.inputs[0])
+    l.new(mx.outputs[0],b.inputs['Base Color']); nz=n.new('ShaderNodeTexNoise'); nz.inputs['Detail'].default_value=1.; nz.inputs['Distortion'].default_value=1.2; m2=n.new('ShaderNodeMapping'); m2.inputs['Scale'].default_value=(5,5,8*z); l.new(co.outputs['Object'],m2.inputs[0]); l.new(m2.outputs[0],nz.inputs[0])
+    p=n.new('ShaderNodeBump'); p.inputs['Strength'].default_value=fold; p.inputs['Distance'].default_value=.05; l.new(nz.outputs[0],p.inputs['Height']); q=n.new('ShaderNodeBump'); q.inputs['Strength'].default_value=.4; q.inputs['Distance'].default_value=.006; l.new(im('disp' if 'disp' in f else 'diff','Non-Color'),q.inputs['Height']); l.new(p.outputs[0],q.inputs['Normal']); l.new(q.outputs[0],b.inputs['Normal'])
+    _m[key]=m; return m
+def lens(k=.05,edge=.5):
+    """clear shell that only adds reflections: corneas, spectacles"""
+    key=('lens',k,edge)
+    if key in _m: return _m[key]
+    m=bpy.data.materials.new('lens'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); t=n.new('ShaderNodeBsdfTransparent'); g=n.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.06; w=n.new('ShaderNodeLayerWeight'); w.inputs[0].default_value=.12; a=n.new('ShaderNodeMath'); a.operation='MULTIPLY_ADD'; a.inputs[1].default_value=edge; a.inputs[2].default_value=k; l.new(w.outputs[0],a.inputs[0]); x=n.new('ShaderNodeMixShader'); l.new(a.outputs[0],x.inputs[0]); l.new(t.outputs[0],x.inputs[1]); l.new(g.outputs[0],x.inputs[2]); o=n.new('ShaderNodeOutputMaterial'); l.new(x.outputs[0],o.inputs[0]); _m[key]=m; return m
+GLOSS=dict(wood_floor=.45,herringbone_parquet=.5,floor_tiles_06=.8,long_white_tiles=.7,wood_table_worn=.5,dark_wood=.3,oak_veneer_01=.3,cobblestone_pavement=.3)
 class Tag:
     def __init__(s,name,base,spec): s.name=f'{name}{base}'; s.base=base; s.spec=spec
 def pbr(asset,size=1.,turn=0,keep=0,base='#ffffff',rough=.6,bump=1.,wet=0):
@@ -45,6 +65,10 @@ def pbr(asset,size=1.,turn=0,keep=0,base='#ffffff',rough=.6,bump=1.,wet=0):
     l.new(c,b.inputs['Base Color'])
     if 'rough' in f:
         r=im('rough','Non-Color'); mr=n.new('ShaderNodeMath'); mr.operation='MULTIPLY'; mr.inputs[1].default_value=1-wet; l.new(r,mr.inputs[0]); l.new(mr.outputs[0],b.inputs['Roughness'])
+    if asset in GLOSS: b.inputs['Coat Weight'].default_value=GLOSS[asset]; b.inputs['Coat Roughness'].default_value=.10      # polish that mirrors the room
+    if wet:                                             # rain puddles: dark, flat and mirror-like
+        nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=.75; nz.inputs['Detail'].default_value=2.; l.new(co.outputs['Object'],nz.inputs[0]); mr2=n.new('ShaderNodeMapRange'); mr2.inputs[1].default_value=.50; mr2.inputs[2].default_value=.60; l.new(nz.outputs[0],mr2.inputs[0]); pd=mr2.outputs[0]; b.inputs['Coat Roughness'].default_value=.03; l.new(pd,b.inputs['Coat Weight'])
+        dk=n.new('ShaderNodeMath'); dk.operation='MULTIPLY_ADD'; dk.inputs[1].default_value=-.45; dk.inputs[2].default_value=1.; l.new(pd,dk.inputs[0]); sc=n.new('ShaderNodeVectorMath'); sc.operation='SCALE'; l.new(c,sc.inputs[0]); l.new(dk.outputs[0],sc.inputs['Scale']); l.new(sc.outputs[0],b.inputs['Base Color'])
     if 'disp' in f: bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8*bump*(1-wet*.7); bp.inputs['Distance'].default_value=.02*size; l.new(im('disp','Non-Color'),bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal'])
     return m
 def obj(name,verts,faces,m,uvs=None,smooth=True,parent=None):
@@ -174,7 +198,7 @@ def cap(R,line,m,parent,off=1.02):
     return obj('cap',vs,fs,m,parent=parent)
 def wrap(a): return (a+pi)%(2*pi)-pi
 def hair(style,R,c,parent,seed=1):
-    r=random.Random(seed); m=mat(c,.42); P=[]
+    r=random.Random(seed); m=mat(c,.36); m.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value=.45; m.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value=.16; P=[]
     side=lambda az,f,s,b:(lambda q:lerp(f,s,ease(q,.55,1.15)) if q<1.5 else lerp(s,b,ease(q,1.5,2.4)))(abs(wrap(az)))
     if style in('bowl','pig','short','bob','long'):
         F={'bowl':(.52,.05,-.55),'pig':(.56,.12,-.5),'short':(.78,.2,-.45),'bob':(.62,-.35,-.75),'long':(.66,-.3,-.7)}[style]; line=lambda az:side(az,*F)
@@ -237,10 +261,11 @@ def hair(style,R,c,parent,seed=1):
 S=2; N=512
 class Face:
     def __init__(s,k):
-        s.k=k; s.im=bpy.data.images.new('face',N,N,alpha=True); s.im.alpha_mode='STRAIGHT'; s.last=None
+        s.k=k; s.im=bpy.data.images.new('face',N,N,alpha=True); s.im.alpha_mode='STRAIGHT'; s.last=None; s.dome=[]
     def draw(s,**e):
         k=s.k; g=dict(eye=1,px=0,py=0,brow=0,bh=0,mouth=0,curve=.3,tear=0,squint=0,blush=k.get('blush',0)); g.update(e); key=tuple(round(v,2) for v in g.values())
         if key==s.last: return
+        for o in s.dome: v=33*g['eye']*(1-.45*g['squint']); o.hide_render=v<9; o.scale[2]=max(.05,v/33)
         s.last=key; im=Image.new('RGBA',(N*S,N*S),(0,0,0,0)); d=ImageDraw.Draw(im); q=N*S/512; X=lambda x:x*q
         ink='#1c1210'; el=lambda x,y,a,b,f:d.ellipse([X(x-a),X(y-b),X(x+a),X(y+b)],fill=f)
         def path(p,w,c): p=[(X(a),X(b)) for a,b in p]; d.line(p,fill=c,width=int(X(w)),joint='curve'); [d.ellipse([a-X(w)/2,b-X(w)/2,a+X(w)/2,b+X(w)/2],fill=c) for a,b in(p[0],p[-1])]
@@ -280,12 +305,12 @@ class Face:
         a=np.array(im.resize((N,N),Image.LANCZOS),np.float32)/255
         s.im.pixels.foreach_set(np.ascontiguousarray(a[::-1]).ravel()); s.im.update()
 def skinface(c,face,R):
-    m=bpy.data.materials.new('skin'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.7; b.inputs['Specular IOR Level'].default_value=.08; b.inputs['Subsurface Weight'].default_value=0; b.inputs['Subsurface Scale'].default_value=.04
+    m=bpy.data.materials.new('skin'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; b.inputs['Roughness'].default_value=.46; b.inputs['Specular IOR Level'].default_value=.32; b.inputs['Subsurface Weight'].default_value=0; b.inputs['Subsurface Scale'].default_value=.04
     co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); cb=n.new('ShaderNodeCombineXYZ'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.5/R,.5/R,1); mp.inputs['Location'].default_value=(.5,.5,0)
     t=n.new('ShaderNodeTexImage'); t.image=face.im; t.extension='CLIP'; lt=n.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=0; mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'
     mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; A=[i for i in mx.inputs if i.type=='RGBA']; A[0].default_value=(*rgb(c),1)
     l.new(co.outputs['Object'],sp.inputs[0]); l.new(sp.outputs[0],cb.inputs[0]); l.new(sp.outputs[2],cb.inputs[1]); l.new(sp.outputs[1],lt.inputs[0]); l.new(cb.outputs[0],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0])
-    l.new(t.outputs[1],mu.inputs[0]); l.new(lt.outputs[0],mu.inputs[1]); l.new(mu.outputs[0],mx.inputs[0]); l.new(t.outputs[0],A[1]); l.new([o for o in mx.outputs if o.type=='RGBA'][0],b.inputs['Base Color']); return m
+    l.new(t.outputs[1],mu.inputs[0]); l.new(lt.outputs[0],mu.inputs[1]); l.new(mu.outputs[0],mx.inputs[0]); l.new(t.outputs[0],A[1]); l.new([o for o in mx.outputs if o.type=='RGBA'][0],b.inputs['Base Color']); nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=95; bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.10; bp.inputs['Distance'].default_value=.004; l.new(co.outputs['Object'],nz.inputs[0]); l.new(nz.outputs[0],bp.inputs['Height']); l.new(bp.outputs[0],b.inputs['Normal']); return m
 # ------------------------------------------------------------------ characters (they look towards -y)
 CAST=dict(
  grandpa=dict(h=1,R=.31,skin='#e9b893',hair=('swept','#e6e3dd'),top=('vest','#5b3b34','#f3ead8','#2c1a17'),sleeve='#f3ead8',legs='#3d3f4c',shoe='#7a4a32',old=1,browc='#d5d0c8',bw=15,specs=1,tash=1,bow='#b3261d',seed=2,iris='#5a4632',lip='#6b3029'),
@@ -308,8 +333,10 @@ def ik(a,t,l1,l2,pole):
 class Char:
     def __init__(s,name,**over):
         k=dict(CAST[name.split(':')[0]]); k.update(over); s.k=k; h=k['h']; R=k['R']; s.R=R; s.gray=k.get('gray')
-        sk=mat(k['skin'],.5,sss=.1); s.leg=.60*h if h>.8 else .40; s.tor=.50 if h>.8 else .38; w=1 if h>.8 else .78; s.w=w
+        sk=mat(k['skin'],.44,sss=.1); s.leg=.60*h if h>.8 else .40; s.tor=.50 if h>.8 else .38; w=1 if h>.8 else .78; s.w=w
         s.head=empty(); s.body=empty(); s.face=Face(k); ball(R,skinface(k['skin'],s.face,R),parent=s.head,n=56,s=(1.03,1,.98))
+        for q in(-1,1) if not k.get('specs') else ():    # wet, rounded corneas catch the lights
+            e=V((q*78/256*1.03,0,10/256*.98)); e.y=-math.sqrt(1-e.x**2-e.z**2); o=ball(R*.119,lens(.018,.22),*(e*R*.985),parent=s.head,n=24); o.data.transform(M.Diagonal((1,.42,1.07,1))); o.rotation_euler=(0,0,q*.30); s.face.dome.append(o)
         for q in(-1,1): ball(.062*R/.3,sk,q*R*1.03,.02,-.03,(.55,1,1.25),s.head,16)
         ball(.034*R/.3,sk,0,-R*1.0,-.045,(1.15,.9,.95),s.head,18); hair(k['hair'][0],R,k['hair'][1],s.head,k['seed'])
         if k.get('specs'):
@@ -320,12 +347,12 @@ class Char:
                     for j in range(K): a,b=2*pi*i/N1,2*pi*j/K; r=.066+.0055*cos(b); x,z=cx+r*cos(a),cz+r*sin(a); vs.append((x,-math.sqrt(max(0,(R*1.075)**2-x*x*.8-z*z*.6))+.0055*sin(b),z))
                 for i in range(N1):
                     for j in range(K): fs.append((i*K+j,((i+1)%N1)*K+j,((i+1)%N1)*K+(j+1)%K,i*K+(j+1)%K))
-                obj('rim',vs,fs,f,parent=s.head); a=V((q*(R*.305+.064),-R*.93,cz)); b=V((q*R*1.04,0,.0)); t=tube(f,.0055,.0055,s.head); t.matrix_local=M.Translation(a)@(b-a).to_track_quat('Z','Y').to_matrix().to_4x4()@M.Diagonal((1,1,(b-a).length,1))
+                obj('rim',vs,fs,f,parent=s.head); N2=28; gv=[(cx,-math.sqrt((R*1.075)**2-cx*cx*.8-cz*cz*.6)-.004,cz)]+[(cx+.064*cos(2*pi*i/N2),-math.sqrt(max(0,(R*1.075)**2-(cx+.064*cos(2*pi*i/N2))**2*.8-(cz+.064*sin(2*pi*i/N2))**2*.6)),cz+.064*sin(2*pi*i/N2)) for i in range(N2)]; obj('glass',gv,[(0,1+i,1+(i+1)%N2) for i in range(N2)],lens(.012,.20),parent=s.head); a=V((q*(R*.305+.064),-R*.93,cz)); b=V((q*R*1.04,0,.0)); t=tube(f,.0055,.0055,s.head); t.matrix_local=M.Translation(a)@(b-a).to_track_quat('Z','Y').to_matrix().to_4x4()@M.Diagonal((1,1,(b-a).length,1))
             t=tube(f,.0055,.0055,s.head); t.matrix_local=M.Translation(V((-.03,-R*1.075,cz)))@M.Rotation(pi/2,4,'Y')@M.Diagonal((1,1,.06,1))
         if k.get('beret'):
-            b=mat(k['beret'],.9); o=ball(R*1.05,b,R*.10,R*.12,R*.74,(1.02,1.0,.42),s.head,40); o.rotation_euler=(.12,.16,0); cyl(.012,.05,b,R*.18,R*.12,R*1.12,parent=s.head)
+            b=cloth(k['beret'],'wool_boucle',.22,fold=.1); o=ball(R*1.05,b,R*.10,R*.10,R*.76,(1.10,1.10,.50),s.head,40); o.rotation_euler=(.12,.16,0); cyl(.012,.05,b,R*.18,R*.12,R*1.22,parent=s.head)
         if k.get('scarf'):
-            b=mat(k['scarf'],.9); g=lathe([(-.02,.085,.085),(.0,.135,.125),(.045,.145,.135),(.085,.12,.115),(.10,.08,.08)],b,30,s.body); g.location=(0,-.005,s.tor*.86); x=box(.075,.03,.22,b,.05,-.150,s.tor*.52,bev=.012,rot=(-.06,0,-.05),parent=s.body)
+            b=cloth(k['scarf'],'knitted_fleece',.14,fold=.2); g=lathe([(-.02,.085,.085),(.0,.135,.125),(.045,.145,.135),(.085,.12,.115),(.10,.08,.08)],b,30,s.body); g.location=(0,-.005,s.tor*.86); x=box(.075,.03,.22,b,.05,-.150,s.tor*.52,bev=.012,rot=(-.06,0,-.05),parent=s.body)
         if k.get('tash'):
             r=random.Random(8); P=[]
             for q in(-1,1):
@@ -335,16 +362,16 @@ class Char:
             f=mat('#17130f',.12)
             for q in(-1,1): e=ball(.075,f,q*.085,-R*.62,R*.86,(1,.75,.35),s.head,20); e.rotation_euler=(.75,0,0)
         # clothes
-        tx=shirt(*k['top']); tm=mat('#ffffff',.85,tex=tx,uv=True)
+        tx=shirt(*k['top']); tm=cloth('#ffffff',tex=tx)
         H=s.tor; s.torso=lathe([(-.02,.165*w,.125*w),(0,.185*w,.14*w),(H*.3,.19*w,.148*w),(H*.62,.178*w,.138*w),(H*.86,.155*w,.115*w),(H*.96,.11*w,.088*w),(H,.075*w,.07*w)],tm,40,s.body)
-        if k.get('skirt'): lathe([(-.30,.30,.26),(-.29,.305,.265),(-.1,.23,.18),(.05,.188,.143)],mat(k['skirt'],.85),40,s.body)
+        if k.get('skirt'): lathe([(-.30,.30,.26),(-.29,.305,.265),(-.1,.23,.18),(.05,.188,.143)],cloth(k['skirt'],'poly_wool_herringbone' if k.get('beret') else 'cotton_jersey',.16,fold=.6),40,s.body)
         cyl(.05,.09,sk,0,0,H-.03,parent=s.body)
         if k.get('bow'):
-            b=mat(k['bow'],.5); ball(.024,b,0,-.105,H*.93,parent=s.body)
+            b=mat(k['bow'],.3); ball(.024,b,0,-.105,H*.93,parent=s.body)
             for q in(-1,1): cyl(.012,.075,b,0,-.105,H*.93,r2=.045,rot=(0,q*pi/2,0),parent=s.body)
         else:
-            for q in(-1,1): c=ball(.05*w,mat(k['sleeve'],.85),q*.045*w,-.075*w,H*.95,(1.25,.5,.55),s.body,16); c.rotation_euler=(0,q*.5,0)
-        sl=mat(k['sleeve'],.85); lg=mat(k['legs'],.85); tl=mat(k['skirt'],.85) if k.get('beret') and k.get('skirt') else lg; sh=mat(k['shoe'],.5); s.L={}
+            for q in(-1,1): c=ball(.05*w,cloth(k['sleeve']),q*.045*w,-.075*w,H*.95,(1.25,.5,.55),s.body,16); c.rotation_euler=(0,q*.5,0)
+        sl=cloth(k['sleeve'],z=.3); lg=cloth(k['legs'],'denim_fabric',.20,z=.35); tl=cloth(k['skirt'],'poly_wool_herringbone',.16,z=.35) if k.get('beret') and k.get('skirt') else lg; sh=mat(k['shoe'],.2); s.L={}
         for q in(-1,1):
             s.L[q]=dict(up=tube(sl,.066*w,.06*w),lo=tube(sl if not k.get('short') else sk,.058*w if not k.get('short') else .034,.05*w if not k.get('short') else .03),el=ball(.06*w,sl if not k.get('short') else sk,n=16,s=(.97,.97,.97) if not k.get('short') else (.75,.75,.75)),sh=ball(.068*w,sl,n=16),hand=ball(.058*(w*.5+.5),sk,n=20),
               th=tube(tl,.105*w if k.get('beret') else .092*w,.095*w if k.get('beret') else .078*w),kn=ball((.095 if k.get('beret') else .078)*w,tl,n=16),sn=tube(lg,.078*w,.07*w),foot=ball(.075*w,sh,n=20,s=(.85,1.55,.72)))
@@ -374,6 +401,7 @@ class Char:
 # ------------------------------------------------------------------ light and camera
 def aim(o,p,tg): o.location=p; o.rotation_euler=(V(tg)-V(p)).to_track_quat('-Z','Y').to_euler()
 def light(kind,p,tg,c,e,size=.5,ang=60,blend=.6):
+    size*=.55 if kind=='AREA' else 1
     d=bpy.data.lights.new('l',kind); d.color=rgb(c); d.energy=e; o=bpy.data.objects.new('l',d); bpy.context.scene.collection.objects.link(o); aim(o,p,tg)
     if kind=='AREA': d.size=size
     if kind=='SPOT': d.spot_size=math.radians(ang); d.spot_blend=blend; d.shadow_soft_size=size
@@ -384,16 +412,16 @@ def world(top,hor,amb=.3,ambc=None,mid=None,stars=0):
     """painted sky seen by the camera; a flat ambient colour lights the scene"""
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; n.clear()
     o=n.new('ShaderNodeOutputWorld'); a=n.new('ShaderNodeBackground'); b=n.new('ShaderNodeBackground'); mx=n.new('ShaderNodeMixShader'); lp=n.new('ShaderNodeLightPath'); co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); r=n.new('ShaderNodeValToRGB')
-    a.inputs[0].default_value=(*rgb(ambc or top),1); a.inputs[1].default_value=amb; e=r.color_ramp.elements; e[0].position=0; e[0].color=(*rgb(hor),1); e[1].position=.55; e[1].color=(*rgb(top),1)
+    a.inputs[0].default_value=(*rgb(ambc or top),1); a.inputs[1].default_value=amb*.82; e=r.color_ramp.elements; e[0].position=0; e[0].color=(*rgb(hor),1); e[1].position=.55; e[1].color=(*rgb(top),1)
     if mid: m=e.new(.18); m.color=(*rgb(mid),1)
     l.new(co.outputs['Generated'],sp.inputs[0]); l.new(sp.outputs[2],r.inputs[0]); src=r.outputs[0]
-    l.new(src,b.inputs[0]); b.inputs[1].default_value=1; l.new(lp.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
+    l.new(src,b.inputs[0]); b.inputs[1].default_value=1; ad=n.new('ShaderNodeMath'); ad.use_clamp=True; l.new(lp.outputs['Is Camera Ray'],ad.inputs[0]); l.new(lp.outputs['Is Glossy Ray'],ad.inputs[1]); l.new(ad.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
 def panorama(name,amb,ambc,level=None,tint=None,turn=None):
     """a real photographed sky and horizon behind the set; a flat ambient colour still lights it, so there is no extra noise"""
     a0,lv,tn,tr=real.SKYHDR[name]; im,L,u=real.hdri(a0); lv=(level or lv)*.55/L; tn=tint or tn; tr=tr if turn is None else turn
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; n.clear(); o=n.new('ShaderNodeOutputWorld'); a=n.new('ShaderNodeBackground'); b=n.new('ShaderNodeBackground'); mx=n.new('ShaderNodeMixShader'); lp=n.new('ShaderNodeLightPath'); co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); t=n.new('ShaderNodeTexEnvironment'); t.image=im; v=n.new('ShaderNodeVectorMath'); v.operation='MULTIPLY'; v.inputs[1].default_value=tn
-    mp.inputs['Rotation'].default_value=(0,0,(.5-u)*2*pi+pi/2+math.radians(tr)); a.inputs[0].default_value=(*rgb(ambc),1); a.inputs[1].default_value=amb; b.inputs[1].default_value=lv
-    l.new(co.outputs['Generated'],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0]); l.new(t.outputs[0],v.inputs[0]); l.new(v.outputs[0],b.inputs[0]); l.new(lp.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
+    mp.inputs['Rotation'].default_value=(0,0,(.5-u)*2*pi+pi/2+math.radians(tr)); a.inputs[0].default_value=(*rgb(ambc),1); a.inputs[1].default_value=amb*.82; b.inputs[1].default_value=lv
+    l.new(co.outputs['Generated'],mp.inputs[0]); l.new(mp.outputs[0],t.inputs[0]); l.new(t.outputs[0],v.inputs[0]); l.new(v.outputs[0],b.inputs[0]); ad=n.new('ShaderNodeMath'); ad.use_clamp=True; l.new(lp.outputs['Is Camera Ray'],ad.inputs[0]); l.new(lp.outputs['Is Glossy Ray'],ad.inputs[1]); l.new(ad.outputs[0],mx.inputs[0]); l.new(a.outputs[0],mx.inputs[1]); l.new(b.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); return w
 def camera(lens=45):
     c=bpy.data.cameras.new('c'); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=lens; c.clip_start=.02; c.clip_end=300; o=bpy.data.objects.new('c',c); s=bpy.context.scene; s.collection.objects.link(o); s.camera=o; return o
 def glowmat(c,a,add=1.):                                  # soft additive card for light shafts and halos
