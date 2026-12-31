@@ -58,6 +58,8 @@ def model(n,x=0,y=0,z=0,yaw=0,h=None,s=None,parent=None,rot=None,only='',paint=N
     if key not in _col:
         with bpy.data.libraries.load(fetch('model',n),link=False) as (a,b): b.objects=list(a.objects)
         O=[o for o in b.objects if o and o.type=='MESH' and only in o.name]; T=[o for o in b.objects if o]; col=bpy.data.collections.new(n)
+        for o in O:
+            if any(m.type=='SUBSURF' for m in o.modifiers) and len(O)*len(o.data.polygons)>4000: [o.modifiers.remove(m) for m in list(o.modifiers) if m.type in('SUBSURF','DISPLACE')]   # shelves full of these would eat all the memory
         for o in T: col.objects.link(o)
         sc=bpy.context.scene; sc.collection.children.link(col); bpy.context.view_layer.update()
         P=[(o,o.matrix_world.copy()) for o in O]; lo=V((1e9,)*3); hi=-lo
@@ -74,14 +76,14 @@ def model(n,x=0,y=0,z=0,yaw=0,h=None,s=None,parent=None,rot=None,only='',paint=N
     return g
 # painted-texture name in the sets -> (scan, metres per tile, turned 90 degrees, how much of the set's own colour to keep)
 TEX=dict(wall=('wood_cabinet_worn_long',1.5,0,.0),floor=('wood_floor',2.0,0,0),dark=('dark_wood',.8,0,0),blue=('blue_painted_planks',1.2,0,0),door=('blue_painted_planks',1.5,0,1),porch=('weathered_planks',1.8,0,0),stool=('oak_veneer_01',.8,0,0),tab=('wood_table_worn',1.3,0,0),cab=('dark_wood',.9,0,0),
- ext=('weathered_brown_planks',2.2,0,0),roof=('roof_slates_02',2.,0,0),nt=('dark_wooden_planks',1.4,0,0),bw=('blue_painted_planks',1.6,0,0),road=('asphalt_02',3.,0,0),walk=('concrete_pavement',2.4,0,0),stone=('castle_brick_07',2.4,0,0),sw=('white_planks_clean',1.6,0,1),ctr=('wood_planks',1.4,0,0),lb=('dark_wood',1.2,0,0),bn=('weathered_planks',1.2,0,0),dk=('oak_veneer_01',.9,0,0),
+ ext=('weathered_brown_planks',2.2,0,0),roof=('roof_slates_02',2.,0,0),nt=('dark_wooden_planks',1.4,0,0),bw=('blue_painted_planks',1.6,0,0),road=('cobblestone_floor_08',2.6,0,0),roadday=('concrete_pavement',2.4,0,0),shoptile=('floor_tiles_06',1.6,0,0),wtile=('long_white_tiles',1.6,0,0),plank=('wood_floor',2.,0,0),walk=('concrete_pavement',2.4,0,0),stone=('castle_brick_07',2.4,0,0),sw=('white_planks_clean',1.6,0,1),ctr=('wood_planks',1.4,0,0),lb=('dark_wood',1.2,0,0),bn=('weathered_planks',1.2,0,0),dk=('oak_veneer_01',.9,0,0),
  r=('painted_plaster_wall',2.4,0,1),f=('herringbone_parquet',1.8,0,0),soil=('brown_mud_leaves_01',3.,0,0),track=('dirt_floor',2.5,0,0),brick=('brick_wall_006',2.6,0,0),brick2=('red_brick_03',2.2,0,0),brick3=('white_bricks',2.4,0,0),rug=('quatrefoil_jacquard_fabric',.55,0,1),fabric=('terry_cloth',.5,0,1),sand=('aerial_beach_01',5.,0,0),wood2=('wood_table_worn',1.,0,0))
 def texof(name):
     if name[:2] in('r#','f#'): return TEX[name[0]]
     for k in(name,name.replace('True','').replace('False','')):
         if k in TEX: return TEX[k]
 # sky name -> (panorama, brightness, tint, turn in degrees from having its sun straight out of the front door)
-SKYHDR=dict(sunset=('plains_sunset',.75,(1,.80,.66),-14),gold=('magalies_field_sunset',1.0,(1,.95,.84),-12),dusk=('evening_field',.42,(.78,.72,1),10),noon=('dry_hay_field',.95,(1,1,1),40),fog=('farmland_overcast',1.0,(1,.97,.90),0),night=('magalies_field_sunset',.045,(.42,.62,1.5),150),town=('vignaioli_night',.8,(1,.95,.95),0),beach=('spiaggia_di_mondello',1.0,(1,.99,.95),0),street=('cobblestone_street_night',.8,(1,1,1),0))
+SKYHDR=dict(sunset=('plains_sunset',.75,(1,.80,.66),-14),gold=('magalies_field_sunset',1.0,(1,.95,.84),-12),dusk=('evening_field',.42,(.78,.72,1),10),noon=('dry_hay_field',.95,(1,1,1),40),fog=('farmland_overcast',1.0,(1,.97,.90),0),night=('magalies_field_sunset',.045,(.42,.62,1.5),150),town=('vignaioli_night',.8,(1,.95,.95),0),quay=('venice_dawn_1',.20,(.50,.70,1.5),0),noonsq=('quattro_canti',1.0,(1,.98,.93),0),park=('piazza_martin_lutero',1.1,(1,1,.95),40),beach=('spiaggia_di_mondello',1.0,(1,.99,.95),0),street=('cobblestone_street_night',.8,(1,1,1),0))
 NEED_TEX=sorted({v[0] for v in TEX.values()}); NEED_HDR=sorted({v[0] for v in SKYHDR.values()})
 _sky={}
 def hdri(n,res='4k'):
