@@ -1,0 +1,11 @@
+{"title":"The Wow! Signal","voice":"am_michael","speed":1.14,
+ "scenes":[
+ {"id":"hook","text":"In 1977, something in space called us. For seventy-two seconds!","gap":0.25},
+ {"id":"ear","text":"August fifteenth. Ohio. A giant radio telescope, called Big Ear, is listening to the sky.","gap":0.15},
+ {"id":"hit","text":"Then a signal hits! Thirty times louder than empty space.","gap":0.3},
+ {"id":"wow","text":"Days later, astronomer Jerry Ehman reads the printout. He grabs a red pen, circles six characters, and writes one word. Wow!","gap":0.5},
+ {"id":"stars","text":"It came from the direction of Sagittarius, right near the frequency where scientists hoped to hear aliens.","gap":0.3},
+ {"id":"again","text":"So they listened again. And again. For decades. Nothing. It never came back.","gap":0.4},
+ {"id":"cloud","text":"Some scientists now blame a cold cloud of hydrogen, lighting up for a moment. But nobody has proven it.","gap":0.3},
+ {"id":"golf","text":"And Big Ear? They tore it down, to make room for houses, and a golf course.","gap":0.5},
+ {"id":"end","text":"So if they ever called back, who was listening?","gap":1.3}]}

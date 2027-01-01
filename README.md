@@ -9,6 +9,7 @@ All three parts are finished as blocky, Roblox-style 3D animations (`episodes/`)
 ## Contents
 - `production/story.py` - full script, character designs and shot list for all three episodes (contains the ending)
 - `blocky/` - the 3D engine (three.js), the scenes of all three parts and renderer: `npm install`, then `render_all.sh`; `production/cut3d.sh` edits the result
+- `explainer/` - faceless mystery explainers drawn in code (first one: The Wow! Signal, `episodes/storyvoid_wow_signal.mp4`). Give a topic and the `make-episode` skill in `.claude/skills/` walks through the steps
 - `production/` - local, CPU-only pipeline scripts
   - `download_models.py` - fetch a model from Hugging Face
   - `encode_prompts.py`, `generate_images.py` - scene frames (Z-Image-Turbo, Apache-2.0).

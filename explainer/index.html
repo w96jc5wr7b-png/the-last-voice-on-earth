@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Bebas;src:url(node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// draws any moment of an episode: window.start(ep, timeline, scale) then window.frame(seconds) -> jpeg
+import {THREE,captions,text,rng} from './stage.js';
+window.start=async(ep,T,k)=>{window.PX=k;await document.fonts.load('60px Bebas');const{SHOTS}=await import(`./${ep}/scenes.js`),W=1080*k,H=1920*k;
+ const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),lo=document.createElement('canvas');lo.width=W/6|0;lo.height=H/6|0;const lg=lo.getContext('2d');
+ const R=rng(8),grain=document.createElement('canvas');grain.width=grain.height=256;{const q=grain.getContext('2d'),d=q.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=R()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=14}q.putImageData(d,0,0)}
+ const caps=T.scenes.flatMap(s=>captions(s.words).map((c,i,a)=>({...c,end:Math.min(c.end,i==a.length-1?s.t1-.05:1e9)})));
+ // a shot starts at a scene, or on a spoken word of it: {at:['hook','seventy-two']}
+ const cue=(id,w,n=0)=>{const s=T.scenes.find(s=>s.id==id);if(!w)return s.t0;const q=s.words.filter(x=>x[0].toLowerCase().startsWith(w.toLowerCase()))[n];if(!q)throw Error('no word '+w+' in '+id);return q[1]};
+ const L=SHOTS.map(s=>({...s,t0:cue(...s.at)}));L.forEach((s,i)=>s.t1=L[i+1]?L[i+1].t0:T.dur);window.cuts=L.map(s=>s.t0);let live=null;
+ window.frame=(t,q=.93)=>{const s=L.findLast(s=>t>=s.t0-1e-6)||L[0];
+  if(live?.s!==s){live?.S.traverse(o=>{o.geometry?.dispose();[o.material].flat().forEach(m=>{m?.map?.dispose?.();m?.dispose?.()})});const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,W/H,.05,900);r.toneMappingExposure=s.exposure||1.1;const c=(w,n,id=s.at[0])=>cue(id,w,n)-s.t0;live={s,S,C,tick:s.build({S,C,R:r,c,dur:s.t1-s.t0})}}
+  const u=t-s.t0;g.setTransform(1,0,0,1,0,0);const over=live.tick(u);r.render(live.S,live.C);g.globalCompositeOperation='source-over';g.filter='none';g.globalAlpha=1;g.drawImage(r.domElement,0,0);
+  lg.filter='brightness(.8) contrast(1.9)';lg.drawImage(r.domElement,0,0,lo.width,lo.height);g.globalCompositeOperation='lighter';g.globalAlpha=s.bloom??.45;g.filter=`blur(${22*k}px)`;g.drawImage(lo,0,0,W,H);g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  const v=g.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.48,H*.68);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,8,.62)');g.fillStyle=v;g.fillRect(0,0,W,H);
+  const f=Math.round(t*30);g.save();g.translate(-(f*73%256),-(f*151%256));g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(0,0,W+256,H+256);g.restore();
+  g.setTransform(k,0,0,k,0,0);if(typeof over=='function')over(g);
+  const c=caps.find(c=>t>=c.t0-.03&&t<c.end-.03);if(c)text(g,c.tx.toUpperCase(),540,1560,62,{ls:1.5,blur:14});
+  const fl=Math.max(0,1-u/.1)*(s.flash||0);if(fl){g.fillStyle=`rgba(255,240,215,${fl})`;g.fillRect(0,0,1080,1920)}
+  return cv.toDataURL('image/jpeg',q).split(',')[1]}};window.ready=1</script>
