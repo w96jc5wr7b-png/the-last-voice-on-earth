@@ -48,3 +48,20 @@ The voice said "don't open the door." The knock said something else. 🚪 Watch 
 #StoryVoid #HorrorStory #SciFi #Mystery #Reels
 
 **Pinned comment:** Did you see it coming? Go back to Part 1 and look at the screens again. 👀📻
+
+# The Wow! Signal (faceless mystery explainer)
+
+**YouTube Shorts title:** Something in Space Called Us in 1977… Then Went Silent
+
+**YouTube description:**
+On August 15, 1977, a radio telescope in Ohio caught a 72-second signal, 30 times louder than empty space. An astronomer circled it and wrote one word: Wow! It was never heard again.
+Some scientists now think a cloud of hydrogen lit up for a moment. It has not been proven.
+STORYVOID: Where Every Story Hides a Secret.
+Animation made in code, with an AI-generated voice. Scenes are illustrations, not real footage.
+#shorts #space #mystery #wowsignal
+
+**Facebook Reels caption:**
+72 seconds. Then nothing, ever again. 📡 If they called back today, who would be listening? Follow STORYVOID for more.
+#StoryVoid #Space #Mystery #WowSignal #Reels
+
+**Pinned comment:** Aliens, or a cloud of hydrogen? 👀 What do you think it was?

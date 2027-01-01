@@ -1,8 +1,8 @@
 {"bpm":104,"silence":[["again","Nothing"],["cloud",null]],
  "effects":[["hook",null,0,"boom",0.55],["hook","something",-0.1,"call",0.3],["hook","For",-0.02,"boom",0.6],
- ["ear",null,0,"wind",0.2],["ear","called",0,"click",0.25],["hit","hits",-1.05,"riser",0.3],["hit","hits",0,"boom",0.9],["hit","Thirty",0,"call",0.35],
+ ["ear",null,0,"wind",0.2],["ear","called",0,"click",0.25],["hit","hits",-1.05,"riser",0.16],["hit","hits",0,"boom",0.9],["hit","Thirty",0,"call",0.35],
  ["wow",null,0.05,"paper",0.35],["wow","circles",-0.1,"scratch",0.4],["wow","word",0.35,"scratch",0.4],["wow","Wow",-0.12,"scratch",0.4],["wow","Wow",0.3,"boom",0.45],
  ["stars","Sagittarius",-0.25,"call",0.22],["stars","right",0,"static",0.16],["stars","frequency",0.25,"click",0.45],
  ["again",null,0,"click",0.3],["again","And",0,"click",0.3],["again","For",0,"click",0.3],["again","Nothing",0,"static",0.12],
  ["cloud","lighting",-0.1,"thunder",0.3],["golf","tore",-0.1,"creak",0.35],["golf","tore",0.15,"thunder",0.5],["golf","make",-0.2,"city",0.22],["golf","golf",0.12,"click",0.5],
- ["end",null,0,"heart",0.3],["end","back",0.25,"boom",0.7],["end","back",0.35,"call",0.35]]}
+ ["end",null,0,"heart",0.18],["end","back",0.15,"boom",0.35],["end","listening",0.55,"call",0.35]]}
